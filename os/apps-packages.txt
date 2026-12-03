@@ -1,0 +1,9 @@
+wine
+wine64
+wine32:i386
+fonts-wine
+winbind
+udisks2
+udiskie
+weston
+curl

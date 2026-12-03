@@ -85,6 +85,16 @@ Change files (for example replace `site/app/index.html` with a newer version) an
 - **Driver portal**: the driver turns on live view for the families on the bus; it lasts until the end of term and stops by itself if a child leaves the bus, a parent leaves or the driver changes (the new driver turns it on again). Transfer requests are accepted by the receiving driver or the administration. Only the driver, head teacher, class teachers and families registered on a bus can see it.
 - **Trip photos**: the driver or staff upload photos of a trip; families on that bus view and download them (one by one or all as a zip). Photos delete themselves after 7 days.
 
+### App Center: Android and Windows apps on Shule Connect OS
+Parent controls → **📲 Apps** (parent PIN):
+- **Android apps (.apk):** press **Set up Android** once (downloads about 1 GB; tick "Include Google Play" only if you want the Play Store and have a Google account). Then **Install an app** and choose the .apk. Android runs with Waydroid in its own full-screen window. Android's own web browser is switched off.
+- **Windows apps (.exe, .msi):** **Install an app** and choose the installer; follow its steps. Windows apps run with Wine. Many programs work (for example GeoGebra, Scratch Desktop, Notepad++, many school programs); some do not, especially games with anti-cheat, drivers and hardware tools.
+- **Mac apps:** cannot run on Shule Connect OS (or any non-Apple computer). Use the app's Android, Windows or web version.
+- **Where to get the files:** a USB stick (it opens by itself) or the Safe browser while Parent controls are unlocked (downloads go to *Downloads › Apps*).
+- Installed apps appear as tiles on the home screen. While one is open, a **🏠 Close app · Home** button stays in the corner.
+- **Safety:** only a parent can install or remove apps. All apps use the family-safe DNS filter (Android included), but an app that brings its own encrypted DNS or VPN can get round it — install only apps you trust.
+- Android needs a computer with 4 GB RAM or more and working graphics; it may not start inside virtual machines.
+
 ## Shule Office (Docs, Sheets, Slides and typing tutor)
 Open it from the app (Learn → **Shule Office**), from `office.html`, or from the Docs, Sheets, Slides and Typing tiles on the desktop launcher and Shule Connect OS.
 - **Folder:** everything is kept in **Shule Data › Office** (Documents, Spreadsheets, Presentations). On Windows, Mac, Linux and the OS, files saved with 💾 land in *Documents › Shule Data › Office*.

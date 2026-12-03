@@ -1,0 +1,32 @@
+#!/bin/bash
+# Shule Connect OS: the only admin jobs the App Center may start (the launcher asks for the parent PIN first).
+#   shule-apps android-setup VANILLA|GAPPS   download and set up Android (Waydroid), about 1 GB
+#   shule-apps android-lockdown              hide Android's own web browser (the family DNS filter still covers all apps)
+#   shule-apps android-reset                 remove Android and all Android apps
+set -u
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+command -v waydroid >/dev/null || { echo "Android support is not installed on this computer."; exit 3; }
+case "${1:-}" in
+  android-setup)
+    kind="${2:-VANILLA}"; [[ "$kind" =~ ^(VANILLA|GAPPS)$ ]] || exit 2
+    modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null || true
+    systemctl start waydroid-container.service || true
+    echo "Downloading the Android system ($kind)…"
+    waydroid init -s "$kind" -f 2>&1 | sed -u 's/\r/\n/g'
+    rc=${PIPESTATUS[0]}
+    systemctl restart waydroid-container.service || true
+    [ "$rc" -eq 0 ] && [ -f /var/lib/waydroid/waydroid.cfg ] && echo "Android is ready." || { echo "Android set-up failed (code $rc)."; exit 1; }
+    ;;
+  android-lockdown)
+    for p in org.lineageos.jelly com.android.browser org.chromium.webview_shell; do
+      timeout 20 waydroid shell -- pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
+    done
+    ;;
+  android-reset)
+    sudo -u student waydroid session stop >/dev/null 2>&1 || true
+    systemctl stop waydroid-container.service || true
+    rm -rf /var/lib/waydroid /home/student/.local/share/waydroid
+    echo "Android removed."
+    ;;
+  *) echo "usage: shule-apps android-setup VANILLA|GAPPS | android-lockdown | android-reset"; exit 2 ;;
+esac

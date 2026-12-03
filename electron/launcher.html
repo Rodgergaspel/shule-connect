@@ -285,8 +285,14 @@ async function refresh(){
  $('#vShield').hidden=!ST.safe;$('#setupBanner').hidden=ST.safe||ST.isOS||!ST.setupDone;$('#wifiPill').hidden=!ST.isOS;
  if(ST.isOS)wifiStatus();drawTiles();ownerCard();if(document.body.dataset.layout==='sidebar')sidePanel();
 }
-function drawTiles(){$('#tiles').innerHTML=TILES.map((t,i)=>`<button class="tile ${i>=6?'extra':''}" data-id="${t.id}"><span class="e" style="background:${t.bg}">${t.e}</span>${t.t}<small>${t.s}</small></button>`).join('')}
-$('#tiles').onclick=e=>{const b=e.target.closest('[data-id]');if(b){poke();TILES.find(t=>t.id===b.dataset.id).go()}};
+let APPS={apps:[]};
+async function drawTiles(){
+ $('#tiles').innerHTML=TILES.map((t,i)=>`<button class="tile ${i>=6?'extra':''}" data-id="${t.id}"><span class="e" style="background:${t.bg}">${t.e}</span>${t.t}<small>${t.s}</small></button>`).join('');
+ if(!ST.isOS||!api.appsInfo)return;try{APPS=await api.appsInfo()}catch(e){APPS={apps:[]}}
+ $('#tiles').insertAdjacentHTML('beforeend',(APPS.apps||[]).map(a=>`<button class="tile extra" data-app="${esc(a.id)}"><span class="e" style="background:${a.kind==='android'?'#E3F5EC':'#E8F0FE'}">${a.icon?`<img src="${a.icon}" alt="" style="width:44px;height:44px;border-radius:10px">`:a.kind==='android'?'🤖':'🪟'}</span>${esc(a.name)}<small>${a.kind==='android'?'Android app':'Windows app'}</small></button>`).join(''))}
+$('#tiles').onclick=async e=>{const a=e.target.closest('[data-app]');if(a){poke();toast('Opening '+a.querySelector('small').previousSibling.textContent+'…');const r=await api.appsLaunch(a.dataset.app);if(!r.ok)toast(r.err||'Could not open the app');return}
+ const b=e.target.closest('[data-id]');if(b){poke();TILES.find(t=>t.id===b.dataset.id).go()}};
+if(api.onAppsChanged)api.onAppsChanged(()=>refresh());
 $('#moreBtn').onclick=()=>{document.body.classList.toggle('all');$('#moreBtn').textContent=document.body.classList.contains('all')?'▲ Fewer apps':'▦ All apps'};
 async function sidePanel(){const F=(await api.files()).slice(0,5);/* Shule Data › Office */$('#sideExtra').innerHTML=`<div class="card2"><h3>📁 Recent files</h3>${F.length?F.map(f=>`<button class="row" style="width:100%;color:#fff;border:0" data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':'📝'}</span><span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.f)}</span></button>`).join(''):'<div style="opacity:.75;font-size:14px">No files yet — try Docs.</div>'}</div>
  <div class="card2"><h3>⚡ Quick start</h3><div class="row"><button class="btn" style="flex:1" onclick="document.querySelector('[data-id=lesson]').click()">🎥 Online lesson</button></div><div class="row"><button class="btn ghost" style="flex:1" onclick="document.querySelector('[data-id=docs]').click()">📝 New document</button></div></div>
@@ -387,7 +393,7 @@ $('#parentBtn').onclick=async()=>{await refresh();if(!ST.hasPin)return createPin
 $('#setupBtn').onclick=()=>{if(!ST.hasPin)createPin(async()=>{await api.save({safe:true,autostart:true});settings('safety')});else $('#parentBtn').click()};
 async function settings(tab){
  await refresh();const O=ST.owner||{};
- const T={safety:'🛡️ Safety',look:'🎨 Look',owner:'🎒 Student & lock',computer:'💻 Computer',pin:'🔑 PIN'};
+ const T={safety:'🛡️ Safety',look:'🎨 Look',owner:'🎒 Student & lock',...(ST.isOS?{apps:'📲 Apps'}:{}),computer:'💻 Computer',pin:'🔑 PIN'};
  const head=`<h2>Parent controls</h2><p class="mut">Unlocked for 5 minutes. Close to lock again.</p><div class="tabs">${Object.entries(T).map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div>`;
  let body='';
  if(tab==='safety')body=`
@@ -413,6 +419,15 @@ async function settings(tab){
   <div class="row"><div><b>Setup again</b><span class="mut">Colours, home look, student details and lock.</span></div><button class="btn ghost" id="reSetup">Run setup</button></div>
   <div class="row"><div><b>For stronger protection</b><span class="mut">Give your child their own computer account without admin rights, and set this app to start with it.</span></div></div>
   <div class="row"><div><b>Close Shule Connect</b><span class="mut">Leaves the app until it is opened again.</span></div><button class="btn red" id="quitBtn">Close app</button></div>`;
+ if(tab==='apps'){const I=await api.appsInfo();body=`<p class="mut">Install Android and Windows apps for your child. Only you can add or remove apps; your child opens them from the home screen. Websites inside apps still go through the family-safe internet filter.</p>
+  <div class="row"><div><b>🤖 Android apps</b><span class="mut">${!I.android?'Not part of this copy of Shule Connect OS.':I.androidReady?'Ready. Install .apk files below.':'Needs a one-time download of about 1 GB.'}</span></div>${I.android&&!I.androidReady?'<button class="btn dark" id="aSetup">Set up Android</button>':''}</div>
+  ${I.android&&!I.androidReady?'<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px"><input type="checkbox" id="aGapps"> Include Google Play (needs a Google account; leave off for a simpler, safer Android)</label>':''}
+  <div class="row"><div><b>🪟 Windows apps</b><span class="mut">${I.wine?'Ready. Many Windows programs work; some (especially games and anti-cheat or hardware tools) do not.':'Not part of this copy of Shule Connect OS.'}</span></div></div>
+  <div class="row"><div><b>🍎 Mac apps</b><span class="mut">Mac apps cannot run on Shule Connect OS (or on any non-Apple computer). Look for the app's Android, Windows or web version instead.</span></div></div>
+  <div class="foot" style="justify-content:flex-start"><button class="btn" id="aInst">➕ Install an app (.apk, .exe or .msi)</button></div>
+  <p class="mut" style="font-size:13px">Put the app file on a USB stick, or download it in the Safe browser while Parent controls are unlocked (it is saved in Downloads › Apps).</p>
+  <div class="log" id="alog" hidden></div>
+  <div style="max-height:220px;overflow:auto;margin-top:8px">${(I.apps||[]).length?I.apps.map(a=>`<div class="row" style="padding:8px 4px"><span style="font-size:22px">${a.icon?`<img src="${a.icon}" style="width:32px;height:32px;border-radius:8px">`:a.kind==='android'?'🤖':'🪟'}</span><div><b>${esc(a.name)}</b><span class="mut">${a.kind==='android'?'Android':'Windows'}</span></div><button class="btn ghost" style="width:auto;flex:none;display:inline-flex" data-rm="${esc(a.id)}">Remove</button></div>`).join(''):'<p class="mut" style="padding:8px">No apps installed yet.</p>'}</div>`}
  if(tab==='pin')body=`<p class="mut" style="margin-bottom:12px">Change the parent PIN.</p><button class="btn dark" id="chPin">Change PIN</button>`;
  open(head+body+`<div class="foot"><button class="btn ghost" id="sClose">Close and lock</button>${['safety','owner'].includes(tab)?'<button class="btn" id="sSave">Save</button>':''}</div>`);
  panel.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)settings(b.dataset.t)};
@@ -428,6 +443,10 @@ async function settings(tab){
   if(ST.isOS){$('#wScan').onclick=scanWifi;scanWifi();$('#instBtn').onclick=installFlow;$('#pRestart').onclick=()=>api.power('restart');$('#pOff').onclick=()=>api.power('off')}
   else{$('#sAuto').onchange=e=>api.save({autostart:e.target.checked});$('#quitBtn').onclick=()=>api.quit()}}
  if(tab==='pin')$('#chPin').onclick=()=>createPin(()=>settings('pin'));
+ if(tab==='apps'){const lg=t=>{const l=$('#alog');if(!l)return;l.hidden=false;l.textContent+=t;l.scrollTop=l.scrollHeight};window._alg=lg;if(!window._algOn&&api.onAppsLog){window._algOn=1;api.onAppsLog(t=>window._alg&&window._alg(t))}
+  if($('#aSetup'))$('#aSetup').onclick=async()=>{$('#aSetup').disabled=true;const r=await api.androidSetup($('#aGapps')&&$('#aGapps').checked?'GAPPS':'VANILLA');lg(r.ok?'\n✅ Android is ready.\n':'\n⚠️ Android set-up did not finish. Check the internet and try again.\n');if(r.ok)setTimeout(()=>settings('apps'),1500);else $('#aSetup').disabled=false};
+  $('#aInst').onclick=async()=>{$('#aInst').disabled=true;const r=await api.appsInstall();$('#aInst').disabled=false;if(r.canceled)return;if(r.ok){toast(r.names&&r.names.length?'Installed: '+r.names.join(', '):'Installer finished');if(r.note)lg(r.note+'\n');setTimeout(()=>settings('apps'),800)}else lg('⚠️ '+(r.err||'Could not install the app')+'\n')};
+  panel.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this app?'))return;await api.appsRemove(b.dataset.rm);settings('apps')})}
 }
 
 /* ===== lock screen (shows who owns the computer if it is lost) ===== */
@@ -526,6 +545,7 @@ function mockApi(){let s={safe:false,mode:'filter',allow:['wikipedia.org','khana
  const m=location.hash.match(/theme-(\w+)/);if(m)s.theme=m[1];const l=location.hash.match(/look-(\w+)/);if(l)s.layout=l[1];
  return{state:async()=>s,verifyPin:async()=>true,verifyStudentPin:async()=>true,setStudentPin:async p=>{s.hasStudentPin=!!p;return true},lock:async()=>true,setPin:async()=>{s.hasPin=true;return true},save:async p=>{Object.assign(s,p);return{ok:true}},quit:async()=>true,openExternal:async()=>{},power:async()=>{},
   office:async k=>({ok:true,file:'Document.docx'}),files:async()=>[{f:'Science notes.docx',t:Date.now()},{f:'Marks.xlsx',t:Date.now()-864e5}],openFile:async()=>({ok:true}),savePhoto:async()=>true,
+  appsInfo:async()=>({os:true,wine:true,android:true,androidReady:/aready/.test(location.hash),apps:/aready/.test(location.hash)?[{id:'apk:org.khanacademy.android',kind:'android',name:'Khan Academy',icon:''},{id:'win:x',kind:'windows',name:'GeoGebra Classic',icon:''}]:[]}),appsInstall:async()=>({ok:true,names:['Khan Academy']}),appsLaunch:async()=>({ok:true}),appsRemove:async()=>({ok:true}),androidSetup:async()=>({ok:true}),onAppsLog:()=>{},onAppsChanged:()=>{},
   wifiList:async()=>({ok:true,online:true,list:[{ssid:'Home WiFi',signal:82,secure:true,on:true},{ssid:'School-Lab',signal:54,secure:true}]}),wifiConnect:async()=>({ok:true}),disks:async()=>[{name:'sda',size:256e9,model:'Samsung SSD',tran:'sata'}],install:async()=>({ok:true}),onBlocked:()=>{},onInstallLog:()=>{}}}
 </script>
 </body>

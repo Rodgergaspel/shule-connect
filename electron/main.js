@@ -80,6 +80,8 @@ function setupSession() {
     // Shule Office saves (Word, Excel, PowerPoint, PDF, pictures) go straight into Documents › Shule Data › Office, even in Safe Mode
     let from = ''; try { from = wc.getURL(); } catch (err) {}
     if (from.startsWith('app://')) { const name = path.basename(item.getFilename() || 'file'); const dir = path.join(DOCS(), SUB(name)); fs.mkdirSync(dir, { recursive: true }); let fp = path.join(dir, name), i = 1; while (fs.existsSync(fp)) fp = path.join(dir, name.replace(/(\.[^.]+)?$/, ` (${i++})$1`)); item.setSavePath(fp); return; }
+    // parents (PIN unlocked) may download Android and Windows apps on Shule Connect OS; they land in Downloads › Apps
+    if (APPS && unlocked() && /\.(apk|exe|msi)$/i.test(item.getFilename() || '')) { fs.mkdirSync(APPS.downloadsDir, { recursive: true }); item.setSavePath(path.join(APPS.downloadsDir, path.basename(item.getFilename()))); item.once('done', (ev, st) => win && win.webContents.send('appsLog', st === 'completed' ? `Downloaded ${item.getFilename()} — install it from Parent controls → Apps.\n` : 'Download stopped.\n')); return; }
     if (S.safe) { e.preventDefault(); win && win.webContents.send('blocked', { url: item.getURL(), reason: 'Downloads are switched off in Safe Mode' }); } });
   ses.setPermissionRequestHandler((wc, perm, cb) => cb(['geolocation', 'media', 'notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(perm)));
   ses.protocol.handle('app', serveApp);
@@ -206,6 +208,15 @@ ipcMain.handle('disks', async () => {
   const r = await run('lsblk', ['-J', '-d', '-b', '-o', 'NAME,SIZE,MODEL,TYPE,RM,TRAN']);
   try { return JSON.parse(r.out).blockdevices.filter(d => d.type === 'disk' && !/^(loop|sr|zram)/.test(d.name) && d.size > 16e9); } catch (err) { return []; }
 });
+// ---------- Shule Connect OS only: App Center (Android apps with Waydroid, Windows apps with Wine) ----------
+const APPS = IS_OS ? require('./apps')({ getWin: () => win, S, persist, unlocked, applyWindowMode, preload: path.join(__dirname, 'preload.js') }) : null;
+ipcMain.handle('appsInfo', () => APPS ? APPS.info() : { os: false, apps: [] });
+ipcMain.handle('appsInstall', () => APPS ? APPS.pickAndInstall() : { ok: false });
+ipcMain.handle('appsLaunch', (e, id) => APPS ? APPS.launch(id) : { ok: false });
+ipcMain.handle('appsRemove', (e, id) => APPS ? APPS.remove(id) : { ok: false });
+ipcMain.handle('androidSetup', (e, kind) => APPS ? APPS.setupAndroid(kind) : { ok: false });
+ipcMain.handle('appsHome', () => APPS ? APPS.home() : false);
+
 ipcMain.handle('install', (e, disk) => new Promise(resolve => {
   if (!IS_OS || !unlocked() || !/^[a-z0-9]+$/.test(String(disk))) return resolve({ ok: false });
   const p = spawn('sudo', ['-n', '/usr/local/sbin/shule-install', '/dev/' + disk]);

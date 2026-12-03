@@ -18,6 +18,14 @@ contextBridge.exposeInMainWorld('shule', {
   files: () => ipcRenderer.invoke('files'),
   openFile: f => ipcRenderer.invoke('openFile', f),
   savePhoto: (name, data) => ipcRenderer.invoke('savePhoto', { name, data }),
+  appsInfo: () => ipcRenderer.invoke('appsInfo'),
+  appsInstall: () => ipcRenderer.invoke('appsInstall'),
+  appsLaunch: id => ipcRenderer.invoke('appsLaunch', id),
+  appsRemove: id => ipcRenderer.invoke('appsRemove', id),
+  androidSetup: kind => ipcRenderer.invoke('androidSetup', kind),
+  appsHome: () => ipcRenderer.invoke('appsHome'),
+  onAppsLog: cb => ipcRenderer.on('appsLog', (e, d) => cb(d)),
+  onAppsChanged: cb => ipcRenderer.on('appsChanged', () => cb()),
   onBlocked: cb => ipcRenderer.on('blocked', (e, d) => cb(d)),
   onInstallLog: cb => ipcRenderer.on('installLog', (e, d) => cb(d))
 });

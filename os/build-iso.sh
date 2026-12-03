@@ -24,16 +24,23 @@ cleanup() { for m in sys proc dev/pts dev; do umount -lf "$R/$m" 2>/dev/null || 
 trap cleanup EXIT
 
 # 2. Packages + the Shule Connect app
-cp "$HERE/packages.txt" "$R/tmp/packages.txt"; cp "$HERE/office-packages.txt" "$R/tmp/office-packages.txt" 2>/dev/null || true
+cp "$HERE/packages.txt" "$R/tmp/packages.txt"; cp "$HERE/office-packages.txt" "$R/tmp/office-packages.txt" 2>/dev/null || true; cp "$HERE/apps-packages.txt" "$R/tmp/apps-packages.txt" 2>/dev/null || true
 cp "$DEB" "$R/tmp/shule.deb"
 chroot "$R" /bin/bash -e <<'EOF'
 export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 # no snaps, no recommended extras
 printf 'APT::Install-Recommends "false";\nAPT::Install-Suggests "false";\n' > /etc/apt/apt.conf.d/99shule
+dpkg --add-architecture i386
 apt-get update -qq
 apt-get install -y $(cat /tmp/packages.txt) zstd
 # LibreOffice without optional extras keeps the ISO small enough for GitHub (under 2 GiB)
 [ -s /tmp/office-packages.txt ] && apt-get install -y --no-install-recommends $(cat /tmp/office-packages.txt)
+# App Center: Windows apps (Wine, 64- and 32-bit), USB sticks mount by themselves, Android window (Weston)
+[ -s /tmp/apps-packages.txt ] && { apt-get install -y $(cat /tmp/apps-packages.txt) || echo "WARNING: Windows app support could not be installed"; }
+# Android apps (Waydroid, from its official repository)
+if curl -fsSL https://repo.waydro.id -o /tmp/waydroid-repo.sh && bash /tmp/waydroid-repo.sh -s noble && apt-get update -qq && apt-get install -y waydroid dnsmasq-base; then
+  systemctl enable waydroid-container.service >/dev/null 2>&1 || true
+else echo "WARNING: Android support (Waydroid) could not be installed"; fi
 apt-get install -y /tmp/shule.deb
 apt-get -y upgrade
 locale-gen en_US.UTF-8 >/dev/null
@@ -65,6 +72,7 @@ cat > "$R/home/student/.xinitrc" <<'EOF'
 xset s off -dpms
 xsetroot -solid '#0E3B5C'
 openbox &
+command -v udiskie >/dev/null && udiskie --no-notify --no-tray --no-file-manager &
 while true; do
   /opt/Shule\ Connect/shule-connect --os >/tmp/shule.log 2>&1
   sleep 1
@@ -109,8 +117,24 @@ table inet shule {
     tcp dport 853 drop
     udp dport 853 drop
   }
+  chain forward {
+    type filter hook forward priority 0; policy accept;
+    udp dport 53 ip daddr @family_dns4 accept
+    tcp dport 53 ip daddr @family_dns4 accept
+    udp dport 53 ip6 daddr @family_dns6 accept
+    tcp dport 53 ip6 daddr @family_dns6 accept
+    udp dport 53 drop
+    tcp dport 53 drop
+    tcp dport 853 drop
+    udp dport 853 drop
+  }
 }
 EOF
+# Android (Waydroid) starts after the firewall, so its traffic is filtered too
+install -d "$R/etc/systemd/system/waydroid-container.service.d" "$R/etc/modules-load.d" "$R/etc/modprobe.d"
+printf '[Unit]\nAfter=nftables.service network-online.target\n' > "$R/etc/systemd/system/waydroid-container.service.d/10-shule.conf"
+echo binder_linux > "$R/etc/modules-load.d/shule-binder.conf"
+echo 'options binder_linux devices=binder,hwbinder,vndbinder' > "$R/etc/modprobe.d/shule-binder.conf"
 chroot "$R" systemctl enable nftables.service NetworkManager.service >/dev/null 2>&1
 
 # let the learner account join Wi-Fi from the launcher (the launcher asks for the parent PIN first)
@@ -124,7 +148,8 @@ EOF
 
 # installing to the hard drive is the only admin task the launcher can start (behind the parent PIN)
 install -m 0755 "$HERE/shule-install" "$R/usr/local/sbin/shule-install"
-echo 'student ALL=(root) NOPASSWD: /usr/local/sbin/shule-install' > "$R/etc/sudoers.d/shule"
+install -m 0755 "$HERE/shule-apps" "$R/usr/local/sbin/shule-apps"
+printf 'student ALL=(root) NOPASSWD: /usr/local/sbin/shule-install\nstudent ALL=(root) NOPASSWD: /usr/local/sbin/shule-apps\n' > "$R/etc/sudoers.d/shule"
 chmod 0440 "$R/etc/sudoers.d/shule"
 
 # live system: use our own learner account instead of casper's (casper's has admin rights)
