@@ -118,14 +118,23 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
       - name: Build Shule Connect OS
         run: sudo WORK=/mnt/shuleos bash os/build-iso.sh linux/ShuleConnect-amd64.deb ShuleConnectOS.iso
-      - run: sha256sum ShuleConnectOS.iso > ShuleConnectOS.iso.sha256
+      - name: Checksum, and split the ISO if it is too big for GitHub (2 GiB per file)
+        run: |
+          sha256sum ShuleConnectOS.iso > ShuleConnectOS.iso.sha256
+          SIZE=$(stat -c %s ShuleConnectOS.iso); echo "ISO size: $((SIZE/1048576)) MB"
+          mkdir -p osout; mv ShuleConnectOS.iso.sha256 osout/
+          if [ "$SIZE" -gt 2000000000 ]; then
+            split -b 1900M -d -a 1 ShuleConnectOS.iso osout/ShuleConnectOS.iso.part
+            printf 'The ISO is in parts because GitHub allows 2 GB per file.\nDownload every ShuleConnectOS.iso.part file into one folder, then join them:\n\nWindows (Command Prompt in that folder):\n  copy /b ShuleConnectOS.iso.part0 + ShuleConnectOS.iso.part1 ShuleConnectOS.iso\n  (add + ShuleConnectOS.iso.part2 if there is a third part)\n\nMac or Linux (Terminal in that folder):\n  cat ShuleConnectOS.iso.part* > ShuleConnectOS.iso\n\nThen write ShuleConnectOS.iso to a USB stick with balenaEtcher or Rufus.\n' > osout/HOW-TO-JOIN-THE-ISO.txt
+          else
+            mv ShuleConnectOS.iso osout/
+          fi
+          ls -la osout
       - uses: actions/upload-artifact@v4
         with:
           name: os
           compression-level: 0
-          path: |
-            ShuleConnectOS.iso
-            ShuleConnectOS.iso.sha256
+          path: osout/*
 
   release:
     needs: [android, windows, mac, linux, os]
@@ -144,8 +153,7 @@ jobs:
             out/mac/ShuleConnect-Mac.dmg
             out/linux/ShuleConnect-Linux.AppImage
             out/linux/ShuleConnect-amd64.deb
-            out/os/ShuleConnectOS.iso
-            out/os/ShuleConnectOS.iso.sha256
+            out/os/*
 
   website:
     needs: android

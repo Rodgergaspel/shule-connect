@@ -24,7 +24,7 @@ cleanup() { for m in sys proc dev/pts dev; do umount -lf "$R/$m" 2>/dev/null || 
 trap cleanup EXIT
 
 # 2. Packages + the Shule Connect app
-cp "$HERE/packages.txt" "$R/tmp/packages.txt"
+cp "$HERE/packages.txt" "$R/tmp/packages.txt"; cp "$HERE/office-packages.txt" "$R/tmp/office-packages.txt" 2>/dev/null || true
 cp "$DEB" "$R/tmp/shule.deb"
 chroot "$R" /bin/bash -e <<'EOF'
 export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
@@ -32,6 +32,8 @@ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 printf 'APT::Install-Recommends "false";\nAPT::Install-Suggests "false";\n' > /etc/apt/apt.conf.d/99shule
 apt-get update -qq
 apt-get install -y $(cat /tmp/packages.txt) zstd
+# LibreOffice without optional extras keeps the ISO small enough for GitHub (under 2 GiB)
+[ -s /tmp/office-packages.txt ] && apt-get install -y --no-install-recommends $(cat /tmp/office-packages.txt)
 apt-get install -y /tmp/shule.deb
 apt-get -y upgrade
 locale-gen en_US.UTF-8 >/dev/null

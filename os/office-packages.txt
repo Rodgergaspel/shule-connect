@@ -1,0 +1,7 @@
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+fonts-liberation2
+fonts-crosextra-carlito
+fonts-crosextra-caladea

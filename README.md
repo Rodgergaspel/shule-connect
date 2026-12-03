@@ -123,7 +123,7 @@ A complete operating system (Ubuntu 24.04 base) that starts straight into Shule 
 
 **Which computers:** one ISO starts in both **UEFI** and **Legacy (BIOS/CSM)** mode, with or without Secure Boot, and installs so the disk also starts in either mode. Windows PCs and laptops with Intel/AMD 64-bit chips (BIOS or UEFI, Secure Boot supported), Intel Macs and iMacs (2008–2020). Intel Chromebooks only after replacing their firmware (MrChromebox, advanced). **Not:** Apple M1–M4 Macs, ARM Chromebooks, phones or tablets; use the app or web app there.
 
-**Make the USB stick:** download `ShuleConnectOS.iso` (about 2 GB) → write it to a USB stick of 8 GB+ with **balenaEtcher** (Windows/Mac) or **Rufus** (Windows, choose "DD image" if asked).
+**Make the USB stick:** download `ShuleConnectOS.iso` (about 1.5–2 GB) from **Releases**. If GitHub shows it in parts (`ShuleConnectOS.iso.part0`, `.part1` …, because GitHub allows 2 GB per file), download all the parts and follow `HOW-TO-JOIN-THE-ISO.txt` to join them → write it to a USB stick of 8 GB+ with **balenaEtcher** (Windows/Mac) or **Rufus** (Windows, choose "DD image" if asked).
 
 **Start from the USB stick:** plug it in, switch on and press the boot-menu key: F12 (Dell, Lenovo), F9 (HP), Esc or F8 (Asus), F11 (MSI), F12/F2 (Acer). On a Mac hold **Option (⌥)** and pick "EFI Boot". Macs with the T2 chip (2018–2020): first allow external boot in Startup Security Utility. If a PC refuses, turn off Secure Boot in its settings.
 

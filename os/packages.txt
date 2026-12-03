@@ -40,11 +40,4 @@ grub-efi-amd64-signed
 shim-signed
 grub2-common
 efibootmgr
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-libreoffice-gtk3
 xdg-utils
-fonts-liberation2
-fonts-crosextra-carlito
-fonts-crosextra-caladea
