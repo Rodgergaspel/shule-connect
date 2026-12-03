@@ -1,0 +1,164 @@
+# Shule Connect — deploy kit
+
+Created by Angel. This folder is everything needed to put Shule Connect live:
+
+| Folder / file | What it is |
+|---|---|
+| `site/index.html` | The website (home page) |
+| `site/privacy.html` | Privacy policy (needed for Google Play and the App Store) |
+| `site/app/` | The web app (also used inside the Android and Windows apps) |
+| `site/app/config.js` | Live settings: logins, SMS, M-Pesa, video. Empty = demo mode |
+| `electron/` | The Windows, Mac and Linux app, with Parent Safe Mode (launcher + web filter) |
+| `os/` | Builds Shule Connect OS, the bootable ISO |
+| `scripts/fill.sh` | Fills in your website address and repository name during builds |
+| `capacitor.config.json` | The Android (and later iPhone) app |
+| `.github/workflows/build.yml` | Robot that builds the apps and publishes the website on every update |
+| `assets/` | App icon and splash screen |
+
+After setup, your links are:
+
+| | Link |
+|---|---|
+| Website | `https://YOUR-NAME.github.io/shule-connect/` |
+| Web app (and iPhone) | `https://YOUR-NAME.github.io/shule-connect/app/` |
+| Android | `https://YOUR-NAME.github.io/shule-connect/download/ShuleConnect.apk` |
+| Windows | `https://github.com/YOUR-NAME/shule-connect/releases/latest/download/ShuleConnect-Setup.exe` |
+| Mac & iMac | `…/releases/latest/download/ShuleConnect-Mac.dmg` |
+| Linux | `…/releases/latest/download/ShuleConnect-Linux.AppImage` |
+| Chromebook | Open the web app in Chrome → Install (or the Android APK) |
+| Shule Connect OS | `…/releases/latest/download/ShuleConnectOS.iso` |
+
+With your own domain (step 6) they become `https://shuleconnect.co.ke`, `/app/`, `/download/ShuleConnect.apk`.
+
+---
+
+## Step 1 — Unzip
+Unzip `shule-connect.zip` on a computer. You get one folder, `shule-connect`.
+
+## Step 2 — Make the GitHub repository (5 minutes)
+1. Sign in at github.com.
+2. Top right **+** → **New repository**.
+3. Name: `shule-connect`. Choose **Public** (free website hosting and public download links need it). Tick nothing else. **Create repository**.
+
+## Step 3 — Upload the files
+Easiest: install **GitHub Desktop** (desktop.github.com), sign in, **File → Clone repository → shule-connect**, copy everything from the unzipped folder into the cloned folder (including the hidden `.github` folder), then **Commit to main** → **Push origin**.
+
+In the browser instead: on the repository page click **uploading an existing file**, drag in everything inside the `shule-connect` folder, **Commit changes**. Then check that `.github/workflows/build.yml` is there. If it is missing (some computers hide folders starting with a dot): **Add file → Create new file**, type the name `.github/workflows/build.yml`, paste the text from the kit page's “Copy build robot” button, **Commit changes**.
+
+## Step 4 — Switch on the website
+Repository → **Settings → Pages** → under **Source** pick **GitHub Actions**.
+
+## Step 5 — Build everything
+Repository → **Actions** tab → **Build and deploy** → **Run workflow** (it also runs by itself on every upload). It takes about 30–40 minutes (the OS image is the slowest). When all seven steps are green, open your links from the table above.
+
+Test before telling anyone:
+- Website opens, Download section shows your phone's platform first.
+- Android: download the APK on a phone, open it, allow “install unknown apps” for your browser, install, sign in.
+- Windows: download the installer, “More info → Run anyway”, install, open from the Start menu.
+- iPhone: open the web app link in **Safari** → Share → **Add to Home Screen**.
+- Mac: open the .dmg, drag Shule Connect to Applications, then right-click it → **Open** the first time (the app is not yet signed by Apple).
+- Chromebook: open the web app in Chrome → the **Install** icon at the right of the address bar.
+- Shule Connect OS: see the section below.
+
+## Step 6 — Your own domain (recommended, about KSh 1,000–1,500 a year)
+1. Buy a domain, e.g. `shuleconnect.co.ke` (check it is free at a KENIC registrar such as Truehost, HostPinnacle or Safaricom), or a `.com`.
+2. At the registrar's DNS settings add:
+   - `CNAME` record, name `www`, value `YOUR-NAME.github.io`
+   - four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+3. Repository → **Settings → Secrets and variables → Actions → Variables → New repository variable**: name `DOMAIN`, value `shuleconnect.co.ke`.
+4. Optional variable `WHATSAPP` with the number that receives school demo requests, e.g. `254723116088`.
+5. **Actions → Run workflow** again. Then **Settings → Pages**: tick **Enforce HTTPS** once it allows it (can take up to a day).
+
+## Step 7 — Updating the app later
+Change files (for example replace `site/app/index.html` with a newer version) and upload/commit again. The robot rebuilds the website, Android and Windows apps automatically. Installed web/iPhone apps update themselves; Android and Windows users download the new version.
+
+---
+
+## School office (in the app)
+- **Bursar / Accounts** role (given by the administrator): fees office with billed, collected and outstanding totals, per-learner balances, record bank/cash payments, statements as PDF (print, download or send inside the app), automatic reminders 14, 7, 3 and 1 days before the due date and the day after, and the school’s own M-Pesa Paybill.
+- **Parents**: fee balance and due date on Home, pay by M-Pesa prompt or from the M-Pesa menu (Paybill + admission number), receipts in their Messages.
+- **Messages & calls**: every update (fees, results, absences, notices, bus) arrives in the app’s Messages. Parents, teachers, the bursar, the head teacher and drivers can chat, send photos and PDFs, and make voice or video calls inside the app — no phone numbers shared. Students can message their class teacher (parents can read it); calls are for adults only.
+- **Results**: class teachers enter marks and publish; parents get them in Messages; report cards as PDF.
+- **Absences**: marking a learner absent messages the parent.
+- **Notices & alerts** posted by staff also go to parents’ Messages.
+- **Songs, videos & games**: original sing-along songs (animated, read aloud to a beat) and learning games for PP1–Grade 3, Grades 4–6, 7–9 and 10–12.
+- **Driver portal**: the driver turns on live view for the families on the bus; it lasts until the end of term and stops by itself if a child leaves the bus, a parent leaves or the driver changes (the new driver turns it on again). Transfer requests are accepted by the receiving driver or the administration. Only the driver, head teacher, class teachers and families registered on a bus can see it.
+- **Trip photos**: the driver or staff upload photos of a trip; families on that bus view and download them (one by one or all as a zip). Photos delete themselves after 7 days.
+
+## Shule Office (Docs, Sheets, Slides and typing tutor)
+Open it from the app (Learn → **Shule Office**), from `office.html`, or from the Docs, Sheets, Slides and Typing tiles on the desktop launcher and Shule Connect OS.
+- **Folder:** everything is kept in **Shule Data › Office** (Documents, Spreadsheets, Presentations). On Windows, Mac, Linux and the OS, files saved with 💾 land in *Documents › Shule Data › Office*.
+- **Docs (like Word):** styles and headings, fonts, colours, bullets, tables, pictures, links, page breaks, find and replace, spell check (English and Kiswahili), word count. Saves as **.docx**, PDF, .html or .txt; opens .docx, .html and .txt.
+- **Sheets (like Excel):** formulas (SUM, AVERAGE, MIN, MAX, COUNT, IF, ROUND, RANK, COUNTIF, SUMIF and more), AutoSum, number formats (KSh, %), sorting, rows, charts (bar, line, pie). Saves as **.xlsx** or .csv; opens .xlsx and .csv. Templates: budget, marks list with CBC levels, timetable.
+- **Slides (like PowerPoint):** 4 layouts, 8 designs, pictures, speaker notes, full-screen presenting. Saves as **.pptx** or PDF.
+- **✨ Shule AI (works offline):** check my writing, summarise, outline, better words, make a quiz, turn a document into slides, read aloud, dictate; spreadsheet insights, smart fill, explain a formula, CBC levels, best chart; slides from notes or a topic, design ideas, speaker notes, slide check.
+- **Typing tutor:** 12 lessons from the home row to a 1-minute speed test, a colour keyboard showing which finger to use, words per minute, accuracy and stars. "Practise typing this" in Docs turns your own writing into a lesson.
+- **Online Shule AI (optional):** the "Ask Shule AI" box (improve, shorter, simpler, to Kiswahili, feedback) needs a server. Set `AI: true` and `API_BASE` in `site/app/config.js`, and make your server answer `POST /api/ai` with JSON `{task, text}` → `{text}`, calling an AI service with your secret key kept on the server. Keep its instructions student-safe (tutor, not cheat). Until then the offline helpers work everywhere.
+
+## AI & Future Skills (in the app)
+Learn → **AI & Future Skills**: lessons for PP1–Grade 3, Grade 4–6, Grade 7–9 and Grade 10–12 on understanding AI, prompting (the **KAZI** recipe: Kazi/task, About, Zoom in on format, Inspect), human skills that don't need AI (unplugged challenges), and living with AI and new technology. Includes a Prompt coach, a quiz, "My AI promise" and a teacher guide.
+
+## Parent Safe Mode (Windows, Mac, Linux apps)
+1. Open Shule Connect → **Set up Safe Mode** (or the **🔒 Parent** button) → create a parent PIN.
+2. Safe Mode makes the app full screen, starts it with the computer, and filters the web:
+   - Cloudflare for Families secure DNS blocks adult and malware sites;
+   - a built-in list blocks betting, dating, proxy and piracy sites and unsafe words in addresses;
+   - SafeSearch is forced on Google, Bing and DuckDuckGo, and YouTube runs in Restricted Mode;
+   - downloads are switched off;
+   - **Only sites I allow** mode for young children.
+3. Parent controls (PIN): allowed/blocked sites, colour, home look, student details and lock, start with the computer, close the app.
+
+### What's on the student's home screen (Windows, Mac, Linux and the OS)
+- **Setup when installing:** 10 colours (Navy, Forest, Purple, Sunset, Ocean, Rose, Kenya, Midnight, Coffee, Teal) → 6 home looks → student details → student lock → parent PIN (→ Wi-Fi on the OS).
+- **6 home looks:** Grid (big tiles), Glass (frosted panels), Dock (big clock, apps in a dock), Sidebar (apps on the left, files and quick start on the right), Focus (clock, search and six favourites), Neon (dark, futuristic glow).
+- **Lock screen if lost:** clock plus "This computer belongs to…" with the student's name, admission number, school and a phone/email to call if found. Locks at start-up and after 5–30 minutes idle; unlocks with the student PIN (or parent PIN), or a tap if no student PIN.
+- **Docs, Sheets, Slides and Typing tutor:** open the built-in **Shule Office** (see above). Saved files go to Documents › Shule Data › Office and are listed in **My files**, where they can also be opened in LibreOffice (built into the OS) or Microsoft Office.
+- **Online lesson / Join a meeting:** opens today's class from the app timetable, or joins with a code or a meet.jit.si link from the teacher.
+- **Voice search 🎤:** works offline (English) using a small speech pack the robot downloads while building.
+- **Lens 📷:** point the camera at a book, board or worksheet (or choose a photo) → it reads the text offline (English and Kiswahili) → Search it, Copy it, save the photo, or **Type into new document**.
+4. Be honest with yourself about limits: on Windows and Mac a determined child can still press Ctrl+Alt+Delete or Cmd+Option+Esc. For real protection give the child their **own account without admin rights** and set Shule Connect to start in it; add Microsoft Family Safety or Apple Screen Time for time limits.
+
+## Shule Connect OS (the bootable ISO)
+A complete operating system (Ubuntu 24.04 base) that starts straight into Shule Connect in Safe Mode. There is no desktop, no terminal and no other screen to switch to; the whole computer uses family-safe DNS; only the parent PIN opens settings.
+
+**Which computers:** one ISO starts in both **UEFI** and **Legacy (BIOS/CSM)** mode, with or without Secure Boot, and installs so the disk also starts in either mode. Windows PCs and laptops with Intel/AMD 64-bit chips (BIOS or UEFI, Secure Boot supported), Intel Macs and iMacs (2008–2020). Intel Chromebooks only after replacing their firmware (MrChromebox, advanced). **Not:** Apple M1–M4 Macs, ARM Chromebooks, phones or tablets; use the app or web app there.
+
+**Make the USB stick:** download `ShuleConnectOS.iso` (about 2 GB) → write it to a USB stick of 8 GB+ with **balenaEtcher** (Windows/Mac) or **Rufus** (Windows, choose "DD image" if asked).
+
+**Start from the USB stick:** plug it in, switch on and press the boot-menu key: F12 (Dell, Lenovo), F9 (HP), Esc or F8 (Asus), F11 (MSI), F12/F2 (Acer). On a Mac hold **Option (⌥)** and pick "EFI Boot". Macs with the T2 chip (2018–2020): first allow external boot in Startup Security Utility. If a PC refuses, turn off Secure Boot in its settings.
+
+**First start:** the setup asks for the colour, home look, student details, student lock and parent PIN, then Wi-Fi. LibreOffice Writer, Calc and Impress are built in. Everything works from the USB stick (settings are lost at shutdown unless installed).
+
+**Install to the computer:** Parent controls → Computer → **Install…** → choose the disk → type ERASE. ⚠️ This erases the whole disk, including Windows/macOS and files. It keeps the PIN, theme and Wi-Fi you set.
+
+**Build it yourself:** the robot builds it on every update. On any Ubuntu 24.04 computer: `sudo bash os/build-iso.sh ShuleConnect-amd64.deb`.
+
+## Turning on the live services (from demo mode to real)
+Today the app runs in **demo mode**: every screen works, but sign-in codes, SMS, M-Pesa and live video are simulated and data stays on each phone. To go live, open accounts and fill `site/app/config.js`:
+
+| Service | What it does | Where |
+|---|---|---|
+| Supabase | Phone logins and shared school data, live on all phones | supabase.com (free plan to start) |
+| Africa's Talking | Sign-in codes and SMS alerts | africastalking.com |
+| Safaricom Daraja | M-Pesa STK push for lessons and donations | developer.safaricom.co.ke (needs a Till or Paybill) |
+| MTN MoMo | Mobile money in Uganda, Rwanda, Ghana | momodeveloper.mtn.com |
+| Jitsi as a Service (8x8) | Safe live classes | jaas.8x8.vc (free tier) |
+| Firebase Cloud Messaging (free) | Phone/computer notifications when a message arrives in Shule Connect | console.firebase.google.com |
+| School M-Pesa Paybill | Parents pay fees straight to the school | Each school’s own Paybill on Safaricom Daraja (shortcode, passkey, confirmation URL) |
+
+SMS, M-Pesa, MoMo and video tokens use secret keys, so they need a small server (`API_BASE`) — for example Supabase Edge Functions or Cloudflare Workers — with the routes `/api/sms`, `/api/pay/mpesa`, `/api/pay/momo`, `/api/pay/status/:id`, `/api/video/token` and `/api/push` (sends a notification when someone gets a message). For fees, `/api/pay/mpesa` receives `purpose: "fees"`, `paybill` and `account`: send the STK push to the **school’s own** Paybill, and record payments from the Daraja confirmation URL so they show in the bursar’s office automatically. Shule Connect never holds fee money. All messages, chats and calls stay inside Shule Connect (no WhatsApp, SMS or email needed); with Supabase connected they reach every phone instantly, and calls run on the same video service as live classes. Never put secret keys in `config.js`.
+
+---
+
+## Google Play Store (optional, US$25 once)
+1. Make a Google Play Console account (play.google.com/console), as an organisation if you can.
+2. The robot makes a test APK. For the store you need a signed release bundle (`.aab`) with an upload key — ask Claude to add a “release build” step with a keystore stored in GitHub Secrets.
+3. Upload the `.aab`, add screenshots, the privacy policy link (`/privacy.html`), and complete **Data safety** and **Target audience**. Because children use the app, follow the **Families** policy.
+
+## Apple App Store (optional, US$99 a year)
+- Needs an Apple Developer account and a Mac (or a cloud Mac service such as Codemagic). Run `npx cap add ios`, open in Xcode, sign, upload.
+- The name **“Shule Connect” is already used by another App Store app**, so the store listing needs a different name, e.g. “Shule Connect KE – School Bus & Learning”. Do a trademark search before registering the name.
+- Until then, iPhone users install from Safari (Add to Home Screen); it has every feature.
+
+## Help
+If a build step turns red, open it, copy the red error text and paste it to Claude.

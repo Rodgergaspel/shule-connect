@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: file: data: blob:; script-src 'self' app: file: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' app: file: blob:; connect-src 'self' app: file: data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' app: file: data: blob:; media-src 'self' blob: mediastream:">
+<title>Shule Connect</title>
+<style>
+/* colour themes: --a main, --b light, --c deep, --acc accent */
+:root{--a:#0E3B5C;--b:#14557F;--c:#0B2A44;--acc:#F5B700;--ink:#14212B;--mut:#5D6B76;--line:#E3EAF0;--red:#D93A3A;--green:#1E9E6A;--tile:rgba(255,255,255,.96);--tileInk:#14212B}
+body[data-theme=forest]{--a:#0F5132;--b:#1E7A4E;--c:#0A3B24;--acc:#F5B700}
+body[data-theme=purple]{--a:#3B2A7A;--b:#5B44B0;--c:#271A57;--acc:#FFC94A}
+body[data-theme=sunset]{--a:#8A2E2E;--b:#C2563A;--c:#5E1E1E;--acc:#FFD166}
+body[data-theme=ocean]{--a:#035E7B;--b:#0A8BA8;--c:#023E52;--acc:#FFD166}
+body[data-theme=rose]{--a:#8C2155;--b:#C23A7B;--c:#5C1238;--acc:#FFD6E8}
+body[data-theme=kenya]{--a:#1A1A1A;--b:#0B6B3A;--c:#0A0A0A;--acc:#E03C31}
+body[data-theme=midnight]{--a:#141B2D;--b:#2A3555;--c:#0A0E1A;--acc:#7DD3FC}
+body[data-theme=coffee]{--a:#4A3426;--b:#7A5A43;--c:#2E2018;--acc:#F2C57C}
+body[data-theme=teal]{--a:#0F766E;--b:#14B8A6;--c:#0B4F4A;--acc:#FDE68A}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{font:16px/1.45 "Noto Sans","Segoe UI",system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,var(--c),var(--a) 55%,var(--b));user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.road{position:fixed;left:0;right:0;bottom:0;height:44px;background:rgba(0,0,0,.28)}
+.road:before{content:"";position:absolute;left:0;right:0;top:20px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 46px,transparent 46px 92px)}
+.bus{position:fixed;bottom:22px;left:-120px;font-size:44px;animation:drive 26s linear infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+@keyframes drive{to{left:110%}}
+.top{display:flex;align-items:center;gap:10px;padding:16px 26px;position:relative;z-index:3}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.logo img{width:38px;height:38px;border-radius:11px}
+.clock{margin-left:auto;text-align:right;line-height:1.15}
+.clock b{font-size:22px;display:block}
+.clock span{font-size:13px;opacity:.8}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;min-height:40px;white-space:nowrap}
+.pill.on{background:rgba(30,158,106,.9)}
+.home{height:calc(100% - 74px);overflow:auto;padding:10px 26px 100px;position:relative;z-index:1}
+.hero{display:flex;flex-direction:column}
+.big{display:none;font-weight:200;font-size:clamp(64px,9vw,120px);line-height:1;letter-spacing:-2px}
+.bigd{display:none;font-size:18px;opacity:.85;margin:6px 0 18px}
+.hello{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:10px 0 18px}
+.search{display:flex;gap:8px;max-width:760px;width:100%;background:#fff;border-radius:18px;padding:8px 8px 8px 18px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.2);margin-bottom:26px}
+.search input{flex:1;border:0;outline:0;font-size:18px;color:var(--ink);background:none;min-height:44px}
+.search .ib{width:44px;height:44px;border-radius:12px;background:#EEF2F6;color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center}
+.search .go{background:var(--acc);color:var(--ink);font-weight:800;border-radius:12px;padding:10px 18px;min-height:44px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1100px}
+.tile{background:var(--tile);color:var(--tileInk);border-radius:22px;padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:15px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-4px)}
+.tile .e{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.tile small{font-weight:600;opacity:.7;font-size:12.5px}
+.more{display:none}
+.side-extra{display:none}
+.banner{max-width:1100px;margin:0 0 22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner b{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:14px;font-weight:800;background:var(--acc);color:var(--ink)}
+.btn.ghost{background:#EEF2F6;color:var(--ink)}
+.btn.dark{background:var(--a);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+
+/* ===== home looks ===== */
+/* 2. Glass: frosted panels over the colour */
+body[data-layout=glass] .tile{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+body[data-layout=glass] .tile .e{background:rgba(255,255,255,.18)!important;border-radius:50%}
+body[data-layout=glass] .search{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px)}
+body[data-layout=glass] .search input{color:#fff}body[data-layout=glass] .search input::placeholder{color:rgba(255,255,255,.75)}
+body[data-layout=glass] .search .ib{background:rgba(255,255,255,.18);color:#fff}
+body[data-layout=glass]:before{content:"";position:fixed;width:60vw;height:60vw;border-radius:50%;right:-15vw;top:-20vw;background:radial-gradient(var(--acc),transparent 65%);opacity:.25;pointer-events:none}
+/* 3. Dock: big clock in the middle, apps in a dock at the bottom */
+body[data-layout=dock] .clock,body[data-layout=focus] .clock,body[data-layout=neon] .clock{display:none}
+body[data-layout=dock] .hero{align-items:center;text-align:center;margin-top:7vh}
+body[data-layout=dock] .big,body[data-layout=dock] .bigd{display:block}
+body[data-layout=dock] .hello{font-size:22px;font-weight:600;opacity:.9}
+body[data-layout=dock] .tiles{position:fixed;left:50%;transform:translateX(-50%);bottom:56px;display:flex;gap:10px;max-width:calc(100vw - 40px);overflow-x:auto;padding:12px;border-radius:26px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);scrollbar-width:none}
+body[data-layout=dock] .tile{background:none;color:#fff;box-shadow:none;padding:4px;min-width:84px;font-size:11.5px;gap:6px}
+body[data-layout=dock] .tile .e{width:56px;height:56px;font-size:28px;border-radius:16px}
+body[data-layout=dock] .tile small{display:none}
+body[data-layout=dock] .tile:hover{transform:translateY(-8px) scale(1.06)}
+body[data-layout=dock] .banner{margin:0 auto 20px}
+/* 4. Sidebar: apps in a rail on the left, today on the right */
+body[data-layout=sidebar] .home{display:grid;grid-template-columns:290px 1fr;gap:28px;align-items:start}
+body[data-layout=sidebar] .tiles{grid-column:1;grid-row:1/9;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.18);border-radius:22px;padding:12px;max-height:calc(100vh - 150px);overflow:auto}
+body[data-layout=sidebar] .tile{flex-direction:row;padding:8px 12px;background:none;color:#fff;box-shadow:none;border-radius:14px;font-size:14.5px;text-align:left;gap:12px}
+body[data-layout=sidebar] .tile:hover{background:rgba(255,255,255,.12);transform:none}
+body[data-layout=sidebar] .tile .e{width:40px;height:40px;font-size:21px;border-radius:12px}
+body[data-layout=sidebar] .tile small{display:none}
+body[data-layout=sidebar] .hero,body[data-layout=sidebar] .banner,body[data-layout=sidebar] .side-extra{grid-column:2}
+body[data-layout=sidebar] .side-extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card2{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:16px}
+.card2 h3{font-size:15px;margin-bottom:8px;opacity:.9}
+.card2 .row{display:flex;gap:10px;align-items:center;padding:6px 0}
+/* 5. Focus: clock, search and six favourites — everything else under "All apps" */
+body[data-layout=focus] .hero{align-items:center;text-align:center;margin-top:8vh}
+body[data-layout=focus] .big,body[data-layout=focus] .bigd{display:block}
+body[data-layout=focus] .hello{font-size:20px;font-weight:600;opacity:.85}
+body[data-layout=focus] .search{margin:0 auto 30px}
+body[data-layout=focus] .tiles{max-width:880px;margin:0 auto;grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-layout=focus] .tile{background:none;box-shadow:none;color:#fff;padding:6px}
+body[data-layout=focus] .tile .e{border-radius:50%;width:70px;height:70px}
+body[data-layout=focus] .tile small{display:none}
+body[data-layout=focus] .tile.extra{display:none}
+body[data-layout=focus].all .tile.extra{display:flex}
+body[data-layout=focus] .more{display:flex;margin:18px auto 0;width:max-content}
+/* 6. Neon: dark, grid lines and glowing outlines */
+body[data-layout=neon]{background:radial-gradient(1200px 600px at 70% -10%,color-mix(in srgb,var(--b) 45%,transparent),transparent),#05070F}
+body[data-layout=neon]:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+body[data-layout=neon] .hero{margin-top:2vh}
+body[data-layout=neon] .big,body[data-layout=neon] .bigd{display:block;color:var(--acc);text-shadow:0 0 24px color-mix(in srgb,var(--acc) 60%,transparent)}
+body[data-layout=neon] .big{font-size:clamp(54px,7vw,92px)}
+body[data-layout=neon] .hello{font-size:20px;font-weight:600;letter-spacing:.5px;opacity:.85}
+body[data-layout=neon] .tile{background:rgba(255,255,255,.03);color:#fff;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 0 18px color-mix(in srgb,var(--acc) 22%,transparent) inset}
+body[data-layout=neon] .tile:hover{box-shadow:0 0 26px color-mix(in srgb,var(--acc) 55%,transparent)}
+body[data-layout=neon] .tile .e{background:rgba(255,255,255,.06)!important;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+body[data-layout=neon] .search{background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--acc) 25%,transparent)}
+body[data-layout=neon] .search input{color:#fff}
+body[data-layout=neon] .search .ib{background:rgba(255,255,255,.08);color:#fff}
+body[data-layout=neon] .road,body[data-layout=neon] .bus,body[data-layout=dock] .bus{display:none}
+
+/* viewer */
+.viewer{position:fixed;inset:0;background:#fff;z-index:5;display:none;flex-direction:column}
+.viewer.show{display:flex}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--c)}
+.bar button{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;font-weight:800}
+.bar button.home-b{width:auto;padding:0 14px;background:var(--acc);color:var(--ink);font-size:15px}
+.bar form{flex:1;display:flex}
+.bar input{flex:1;border:0;border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:0;min-height:42px}
+.shield{font-size:13px;font-weight:800;color:#bff3d9;white-space:nowrap;padding:0 6px}
+webview{flex:1;width:100%}
+.blocked{position:absolute;inset:58px 0 0 0;background:#fff;color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}
+.blocked.show{display:flex}
+.blocked .bigx{font-size:70px}
+.blocked h2{font-size:28px}
+.blocked p{color:var(--mut);max-width:520px}
+/* lock screen */
+.lock{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,var(--c),var(--a) 60%,var(--b));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.lock .lt{font-size:clamp(70px,11vw,140px);font-weight:200;line-height:1}
+.lock .ld{font-size:20px;opacity:.85;margin:8px 0 28px}
+.owner{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:18px 22px;max-width:460px;width:100%;text-align:left;backdrop-filter:blur(10px)}
+.owner b{font-size:20px}
+.owner .r{display:flex;gap:10px;margin-top:6px;font-size:15px}
+.owner .r span:first-child{opacity:.7;min-width:96px}
+.lost{margin-top:10px;font-size:14px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,15,25,.55);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.panel{background:#fff;color:var(--ink);border-radius:24px;width:min(680px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.panel h2{font-size:24px;margin-bottom:4px}
+.panel .mut{color:var(--mut);font-size:14.5px}
+.pinbox{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.pinbox i{width:18px;height:18px;border-radius:50%;border:2px solid var(--a)}
+.pinbox i.f{background:var(--a)}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:12px;justify-content:center}
+.pad button{height:64px;border-radius:18px;background:#EEF2F6;font-size:24px;font-weight:800}
+.err{color:var(--red);font-weight:700;text-align:center;min-height:24px;margin-top:8px}
+.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+.tabs button{padding:9px 14px;border-radius:999px;background:#EEF2F6;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--a);color:#fff}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row>div{flex:1}
+.row b{display:block}
+.sw{appearance:none;width:52px;height:30px;border-radius:15px;background:#C9D2D9;position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:checked{background:var(--green)}
+.sw:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw:checked:before{left:25px}
+.radio{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.radio label{flex:1;min-width:200px;border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.radio input{margin-right:6px}
+.radio label .mut{display:block;margin-top:4px}
+.radio label.on{border-color:var(--a);background:#F2F7FB}
+textarea,.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:15px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical;font-family:inherit}
+label.f{display:block;font-weight:700;font-size:14px;margin-top:10px}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+.sw2{border-radius:16px;height:64px;border:3px solid transparent;position:relative;display:flex;align-items:flex-end;padding:6px;font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.sw2 i{position:absolute;right:8px;top:8px;width:14px;height:14px;border-radius:50%}
+.sw2.on{border-color:var(--ink)}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.look{border:3px solid var(--line);border-radius:16px;padding:6px;text-align:center;font-weight:800;font-size:13px}
+.look.on{border-color:var(--a)}
+.look svg{width:100%;height:auto;display:block;border-radius:10px;margin-bottom:4px}
+.wl{max-height:240px;overflow:auto;margin-top:8px}
+.wl button{display:flex;width:100%;padding:10px;border-radius:10px;gap:10px;text-align:left}
+.wl button:hover{background:#F2F7FB}
+.log{background:#0B1621;color:#C8F7DC;font:12.5px/1.5 monospace;border-radius:12px;padding:10px;height:160px;overflow:auto;white-space:pre-wrap;margin-top:10px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}.steps i.on{background:var(--a)}
+video.cam{width:100%;border-radius:14px;background:#000;max-height:50vh}
+.listen{width:120px;height:120px;border-radius:50%;margin:16px auto;background:var(--a);display:flex;align-items:center;justify-content:center;font-size:48px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px color-mix(in srgb,var(--a) 20%,transparent)}}
+@media(max-width:700px){.top{padding:12px 14px;flex-wrap:wrap}.home{padding:8px 14px 100px}.tiles{grid-template-columns:repeat(2,1fr)}body[data-layout=sidebar] .home{grid-template-columns:1fr}body[data-layout=sidebar] .tiles{grid-row:auto;max-height:none}body[data-layout=focus] .tiles{grid-template-columns:repeat(3,1fr)}.pad{grid-template-columns:repeat(3,70px)}.themes{grid-template-columns:repeat(3,1fr)}.looks{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.bus,.listen{animation:none}.bus{left:20px}}
+</style>
+</head>
+<body data-theme="navy" data-layout="grid">
+<div class="top">
+ <div class="logo"><img src="../www/icons/icon-192.png" alt="">Shule Connect</div>
+ <div class="clock"><b id="time"></b><span id="date"></span></div>
+ <span class="pill" id="wifiPill" hidden>📶 <span id="wifiTxt">Wi-Fi</span></span>
+ <span class="pill" id="safePill">🛡️ <span id="safeTxt">Safe Mode</span></span>
+ <button class="pill" id="lockBtn" aria-label="Lock">🔒 Lock</button>
+ <button class="pill" id="parentBtn" aria-label="Parent controls">⚙️ Parent</button>
+</div>
+
+<main class="home" id="home">
+ <div class="hero"><div class="big" id="bigT"></div><div class="bigd" id="bigD"></div>
+  <h1 class="hello" id="hello">Karibu!</h1>
+  <form class="search" id="searchForm"><span aria-hidden="true">🔎</span><input id="q" placeholder="Search safely, type a website, or ask" autocomplete="off"><button type="button" class="ib" id="micBtn" aria-label="Voice search" title="Voice search">🎤</button><button type="button" class="ib" id="lensBtn" aria-label="Lens: scan text with the camera" title="Lens">📷</button><button class="go">Search</button></form>
+ </div>
+ <div class="banner" id="setupBanner" hidden><b>Parents: switch on Safe Mode to block unsuitable sites and keep this screen in front.</b><button class="btn" id="setupBtn">Set up Safe Mode</button></div>
+ <div class="tiles" id="tiles"></div>
+ <button class="pill more" id="moreBtn">▦ All apps</button>
+ <div class="side-extra" id="sideExtra"></div>
+</main>
+<div class="road" aria-hidden="true"></div><div class="bus" aria-hidden="true">🚌</div>
+
+<section class="viewer" id="viewer">
+ <div class="bar">
+  <button class="home-b" id="vHome">🏠 Home</button>
+  <button id="vBack" aria-label="Back">‹</button><button id="vFwd" aria-label="Forward">›</button><button id="vReload" aria-label="Reload">⟳</button>
+  <form id="addrForm"><input id="addr" autocomplete="off" spellcheck="false"></form>
+  <span class="shield" id="vShield">🛡️ Protected</span>
+ </div>
+ <webview id="wv" partition="persist:safe" allowpopups src="about:blank"></webview>
+ <div class="blocked" id="blocked"><div class="bigx">🛑</div><h2>This page is blocked</h2><p id="blockWhy"></p><p class="mut" id="blockUrl" style="font-size:13px;word-break:break-all"></p><button class="btn" id="blockBack">Go back</button></div>
+</section>
+
+<div class="lock" id="lock" hidden>
+ <div class="lt" id="lT"></div><div class="ld" id="lD"></div>
+ <div class="owner" id="ownerCard"></div>
+ <button class="btn" style="margin-top:22px;min-width:220px" id="unlockBtn">Unlock</button>
+</div>
+
+<div class="modal" id="modal"><div class="panel" id="panel"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const api=window.shule||mockApi();
+let ST={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const THEMES=[['navy','Navy','#0E3B5C','#F5B700'],['forest','Forest','#0F5132','#F5B700'],['purple','Purple','#3B2A7A','#FFC94A'],['sunset','Sunset','#C2563A','#FFD166'],['ocean','Ocean','#0A8BA8','#FFD166'],
+ ['rose','Rose','#C23A7B','#FFD6E8'],['kenya','Kenya','#0B6B3A','#E03C31'],['midnight','Midnight','#2A3555','#7DD3FC'],['coffee','Coffee','#7A5A43','#F2C57C'],['teal','Teal','#14B8A6','#FDE68A']];
+const LOOKS=[['grid','Grid','Big tiles, easy for young learners'],['glass','Glass','Frosted panels, modern'],['dock','Dock','Clock in the middle, apps in a dock'],['sidebar','Sidebar','Apps on the left, today on the right'],['focus','Focus','Clock, search and six favourites'],['neon','Neon','Dark, futuristic glow']];
+const lookSVG=k=>{const t='#fff',d='rgba(255,255,255,.5)';const bg=`<rect width="120" height="76" rx="8" fill="url(#g${k})"/><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A44"/><stop offset="1" stop-color="#14557F"/></linearGradient></defs>`;
+ const tiles=(x,y,w,h,n,c,fill)=>Array.from({length:n},(_,i)=>`<rect x="${x+(i%c)*(w+4)}" y="${y+Math.floor(i/c)*(h+4)}" width="${w}" height="${h}" rx="3" fill="${fill}"/>`).join('');
+ const body={grid:`<rect x="8" y="10" width="50" height="6" rx="3" fill="${t}"/><rect x="8" y="20" width="70" height="7" rx="3.5" fill="${t}"/>`+tiles(8,32,20,17,10,5,t),
+  glass:`<circle cx="105" cy="6" r="26" fill="#F5B700" opacity=".3"/><rect x="8" y="20" width="70" height="7" rx="3.5" fill="${d}"/>`+tiles(8,32,20,17,10,5,'rgba(255,255,255,.28)'),
+  dock:`<text x="60" y="34" text-anchor="middle" font-size="18" fill="${t}" font-weight="200">7:45</text><rect x="25" y="40" width="70" height="6" rx="3" fill="${t}"/><rect x="14" y="58" width="92" height="12" rx="6" fill="rgba(255,255,255,.3)"/>`+tiles(20,60,8,8,8,8,t),
+  sidebar:`<rect x="6" y="8" width="30" height="62" rx="5" fill="rgba(0,0,0,.25)"/>`+tiles(10,12,22,5,8,1,d)+`<rect x="42" y="10" width="60" height="7" rx="3.5" fill="${t}"/>`+tiles(42,24,34,20,4,2,'rgba(255,255,255,.25)'),
+  focus:`<text x="60" y="30" text-anchor="middle" font-size="18" fill="${t}" font-weight="200">7:45</text><rect x="25" y="36" width="70" height="6" rx="3" fill="${t}"/>`+Array.from({length:6},(_,i)=>`<circle cx="${22+i*15.2}" cy="56" r="5" fill="${t}"/>`).join(''),
+  neon:`<rect width="120" height="76" rx="8" fill="#05070F"/><text x="60" y="26" text-anchor="middle" font-size="14" fill="#F5B700">7:45</text><rect x="25" y="32" width="70" height="6" rx="3" fill="none" stroke="#F5B700"/>`+Array.from({length:8},(_,i)=>`<rect x="${12+(i%4)*25}" y="${44+Math.floor(i/4)*14}" width="21" height="10" rx="2" fill="none" stroke="#F5B700" stroke-width=".8"/>`).join('')}[k];
+ return `<svg viewBox="0 0 120 76">${k==='neon'?'':bg}${body}</svg>`};
+const TILES=[
+ {id:'app',e:'🎒',bg:'#FFF4D1',t:'Shule Connect',s:'Lessons, bus, homework',go:()=>openApp('')},
+ {id:'lesson',e:'🎥',bg:'#E3F5EC',t:'Online lesson',s:'Join today’s live class',go:()=>openApp('#calendar')},
+ {id:'docs',e:'📝',bg:'#E8F0FE',t:'Docs',s:'Write (Word)',go:()=>openOffice('new-doc')},
+ {id:'sheets',e:'📊',bg:'#E6F4EA',t:'Sheets',s:'Tables (Excel)',go:()=>openOffice('new-sheet')},
+ {id:'slides',e:'📽️',bg:'#FEF3E2',t:'Slides',s:'Present (PowerPoint)',go:()=>openOffice('new-slides')},
+ {id:'web',e:'🌐',bg:'#EAF3FA',t:'Safe browser',s:'Search the web safely',go:()=>openUrl('https://www.google.com/?safe=active')},
+ {id:'files',e:'🗂️',bg:'#F1ECFB',t:'Shule Office',s:'Shule Data › Office',go:()=>openOffice('')},
+ {id:'typing',e:'⌨️',bg:'#F1ECFB',t:'Typing tutor',s:'Learn to touch-type',go:()=>openOffice('typing')},
+ {id:'myfiles',e:'📁',bg:'#FFF4D1',t:'My files',s:'Saved on this computer',go:()=>filesSheet()},
+ {id:'meet',e:'👥',bg:'#E3F5EC',t:'Join a meeting',s:'Code from your teacher',go:()=>meetSheet()},
+ {id:'rev',e:'📄',bg:'#E3F5EC',t:'Revision papers',s:'PP1 to Grade 12',go:()=>openApp('#revision')},
+ {id:'hw',e:'✏️',bg:'#FFF4D1',t:'Homework',s:'Notes and tasks',go:()=>openApp('#homework')},
+ {id:'songs',e:'🎵',bg:'#FCE9F1',t:'Songs & games',s:'Learn by playing',go:()=>openApp('#library')},
+ {id:'games',e:'🎮',bg:'#F1ECFB',t:'Games',s:'Arcade',go:()=>openApp('#games')},
+ {id:'wiki',e:'📚',bg:'#EAF3FA',t:'Wikipedia',s:'Encyclopedia',go:()=>openUrl('https://en.wikipedia.org')},
+ {id:'khan',e:'🧮',bg:'#E3F5EC',t:'Khan Academy',s:'Maths and science',go:()=>openUrl('https://www.khanacademy.org')},
+ {id:'scratch',e:'🐱',bg:'#FDF0E6',t:'Scratch',s:'Learn to code',go:()=>openUrl('https://scratch.mit.edu')},
+ {id:'bbc',e:'🎓',bg:'#F1ECFB',t:'BBC Bitesize',s:'Lessons and videos',go:()=>openUrl('https://www.bbc.co.uk/bitesize')},
+ {id:'kicd',e:'🇰🇪',bg:'#E3F5EC',t:'KICD',s:'Curriculum resources',go:()=>openUrl('https://kicd.ac.ke')},
+ {id:'sos',e:'🆘',bg:'#FDECEC',t:'Emergency',s:'Get help fast',go:()=>openApp('#sos')}
+];
+
+/* clock */
+function tick(){const d=new Date(),t=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),dt=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});$('#time').textContent=t;$('#date').textContent=dt;$('#bigT').textContent=t;$('#bigD').textContent=dt;$('#lT').textContent=t;$('#lD').textContent=dt}
+tick();setInterval(tick,10000);
+function greet(){const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';const n=(ST.owner&&ST.owner.name)||ST.name;$('#hello').textContent=g+(n?', '+n.split(' ')[0]:'')+' 👋'}
+async function refresh(){
+ ST=await api.state();document.body.dataset.theme=ST.theme||'navy';document.body.dataset.layout=ST.layout||'grid';greet();
+ $('#safePill').className='pill '+(ST.safe?'on':'');$('#safeTxt').textContent=ST.safe?'Safe Mode on':'Safe Mode off';
+ $('#vShield').hidden=!ST.safe;$('#setupBanner').hidden=ST.safe||ST.isOS||!ST.setupDone;$('#wifiPill').hidden=!ST.isOS;
+ if(ST.isOS)wifiStatus();drawTiles();ownerCard();if(document.body.dataset.layout==='sidebar')sidePanel();
+}
+function drawTiles(){$('#tiles').innerHTML=TILES.map((t,i)=>`<button class="tile ${i>=6?'extra':''}" data-id="${t.id}"><span class="e" style="background:${t.bg}">${t.e}</span>${t.t}<small>${t.s}</small></button>`).join('')}
+$('#tiles').onclick=e=>{const b=e.target.closest('[data-id]');if(b){poke();TILES.find(t=>t.id===b.dataset.id).go()}};
+$('#moreBtn').onclick=()=>{document.body.classList.toggle('all');$('#moreBtn').textContent=document.body.classList.contains('all')?'▲ Fewer apps':'▦ All apps'};
+async function sidePanel(){const F=(await api.files()).slice(0,5);/* Shule Data › Office */$('#sideExtra').innerHTML=`<div class="card2"><h3>📁 Recent files</h3>${F.length?F.map(f=>`<button class="row" style="width:100%;color:#fff;border:0" data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':'📝'}</span><span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.f)}</span></button>`).join(''):'<div style="opacity:.75;font-size:14px">No files yet — try Docs.</div>'}</div>
+ <div class="card2"><h3>⚡ Quick start</h3><div class="row"><button class="btn" style="flex:1" onclick="document.querySelector('[data-id=lesson]').click()">🎥 Online lesson</button></div><div class="row"><button class="btn ghost" style="flex:1" onclick="document.querySelector('[data-id=docs]').click()">📝 New document</button></div></div>
+ <div class="card2"><h3>🛡️ Safety</h3><div style="font-size:14px;opacity:.9">${ST.safe?'Safe Mode is on: unsuitable sites are blocked and SafeSearch is forced.':'Safe Mode is off.'}</div></div>`;
+ $('#sideExtra').onclick=e=>{const b=e.target.closest('[data-f]');if(b)api.openFile(b.dataset.f)}}
+
+/* viewer */
+const wv=$('#wv');
+function show(){$('#viewer').classList.add('show');$('#blocked').classList.remove('show')}
+function openApp(hash){show();wv.src=ST.appUrl+(hash||'')}
+function openUrl(u){show();wv.src=u}
+function openOffice(h){show();wv.src=ST.appUrl.replace(/index\.html.*$/,'office.html')+(h?'#'+h:'')}
+function toUrl(q){q=q.trim();if(!q)return null;if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(q))return'https://'+q;return'https://www.google.com/search?safe=active&q='+encodeURIComponent(q)}
+$('#searchForm').onsubmit=e=>{e.preventDefault();const u=toUrl($('#q').value);if(u){openUrl(u);$('#q').value=''}};
+$('#addrForm').onsubmit=e=>{e.preventDefault();const u=toUrl($('#addr').value);if(u)openUrl(u)};
+$('#vHome').onclick=()=>{$('#viewer').classList.remove('show');wv.src='about:blank';refresh()};
+$('#vBack').onclick=()=>{try{if(wv.canGoBack())wv.goBack()}catch(e){}};
+$('#vFwd').onclick=()=>{try{if(wv.canGoForward())wv.goForward()}catch(e){}};
+$('#vReload').onclick=()=>{try{wv.reload()}catch(e){}};
+$('#blockBack').onclick=()=>{$('#blocked').classList.remove('show');try{if(wv.canGoBack())wv.goBack()}catch(e){}};
+wv.addEventListener('did-navigate',e=>{$('#addr').value=/^app:/.test(e.url)?(/office\.html/.test(e.url)?'Shule Office':'Shule Connect'):e.url;$('#blocked').classList.remove('show')});
+wv.addEventListener('did-navigate-in-page',e=>{if(!/^app:/.test(e.url))$('#addr').value=e.url});
+api.onBlocked(d=>{show();$('#blockWhy').textContent=d.reason+'. If you need it for school work, ask a parent or teacher.';$('#blockUrl').textContent=d.url;$('#blocked').classList.add('show')});
+
+/* modal helpers */
+const modal=$('#modal'),panel=$('#panel');
+function open(html){try{document.activeElement&&document.activeElement.blur()}catch(e){}panel.innerHTML=html;modal.style.zIndex=locked?40:"";modal.classList.add("show")}
+const mustSetUp=()=>ST.isOS&&!ST.hasPin;
+function close(){modal.classList.remove('show');api.lock();stopCam();refresh()}
+modal.onclick=e=>{if(e.target===modal&&!mustSetUp()&&!wiz)close()};
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#14212B;color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+/* PIN pad */
+function pinPad(title,sub,onDone,onCancel){
+ let pin='';
+ open(`<h2>${title}</h2><p class="mut">${sub}</p><div class="pinbox" id="pb"></div><div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="err" id="perr"></div><div class="foot"><button class="btn ghost" id="pcancel">${onCancel==='skip'?'Skip':'Cancel'}</button></div>`);
+ const draw=()=>{$('#pb').innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?'f':''}"></i>`).join('')};draw();
+ const press=async k=>{$('#perr').textContent='';if(k==='⌫')pin=pin.slice(0,-1);else if(k==='✓'){if(pin.length<4){$('#perr').textContent='Use at least 4 digits';return}const r=await onDone(pin);if(r===false){pin='';$('#perr').textContent='Wrong PIN, try again'}}else if(pin.length<8)pin+=k;draw()};
+ $('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+ $('#pcancel').onclick=async()=>{if(typeof onCancel==='function')return onCancel();await refresh();if(mustSetUp())return wizard(0);close()};
+ document.onkeydown=e=>{if(!modal.classList.contains('show')||!$('#pad'))return;const k=e.key;if(/^\d$/.test(k)){e.preventDefault();press(k)}else if(k==='Backspace'){e.preventDefault();press('⌫')}else if(k==='Enter'){e.preventDefault();press('✓')}};
+}
+function createPin(then,cancel){
+ pinPad('Create a parent PIN','Choose 4 to 8 numbers. Children must not know it.',async p=>{
+  await api.verifyPin('');const first=p;
+  pinPad('Type the PIN again','To make sure it is right.',async p2=>{if(p2!==first){$('#perr').textContent='The PINs did not match';setTimeout(()=>createPin(then,cancel),900);return}await api.setPin(p2);await api.verifyPin(p2);then&&then()},cancel);
+ },cancel);
+}
+
+/* ===== first-time setup (when installing) ===== */
+let wiz=false;
+async function wizard(step){
+ wiz=true;await refresh();const O=ST.owner||{};const N=ST.isOS?6:5;
+ const dots=s=>`<div class="steps">${Array.from({length:N},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+ if(step===0){let th=ST.theme||'navy';
+  open(dots(0)+`<h2>👋🏾 Welcome — pick a colour</h2><p class="mut">Choose the colour for this computer. You can change it later in Parent controls.</p><div class="themes" id="wt">${THEMES.map(([k,l,c,a])=>`<button class="sw2 ${k===th?'on':''}" data-t="${k}" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 55%,#000))"><i style="background:${a}"></i>${l}</button>`).join('')}</div>
+   <div class="foot">${ST.isOS?'':'<button class="btn ghost" id="wSkip">Skip setup</button>'}<button class="btn" id="wNext">Next ›</button></div>`);
+  $('#wt').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;th=b.dataset.t;document.body.dataset.theme=th;$('#wt').querySelectorAll('.sw2').forEach(x=>x.classList.toggle('on',x===b))};
+  if($('#wSkip'))$('#wSkip').onclick=async()=>{await api.save({setupDone:true});wiz=false;close()};
+  $('#wNext').onclick=async()=>{await api.save({theme:th});wizard(1)};return}
+ if(step===1){let lk=ST.layout||'grid';
+  open(dots(1)+`<h2>🖥️ Choose a home look</h2><p class="mut">How the home screen is arranged.</p><div class="looks" id="wl2">${LOOKS.map(([k,l,d])=>`<button class="look ${k===lk?'on':''}" data-l="${k}">${lookSVG(k)}${l}<div class="mut" style="font-size:11.5px;font-weight:600">${d}</div></button>`).join('')}</div>
+   <div class="foot"><button class="btn ghost" id="wBack">‹ Back</button><button class="btn" id="wNext">Next ›</button></div>`);
+  $('#wl2').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lk=b.dataset.l;document.body.dataset.layout=lk;$('#wl2').querySelectorAll('.look').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#wBack').onclick=()=>wizard(0);$('#wNext').onclick=async()=>{await api.save({layout:lk});wizard(2)};return}
+ if(step===2){
+  open(dots(2)+`<h2>🎒 Whose computer is this?</h2><p class="mut">Shown on the lock screen so that a lost computer can be returned.</p>
+   <label class="f">Student’s name<input class="in" id="oN" value="${esc(O.name)}" maxlength="40"></label>
+   <label class="f">Admission number<input class="in" id="oA" value="${esc(O.adm)}" maxlength="30"></label>
+   <label class="f">School<input class="in" id="oS" value="${esc(O.school)}" maxlength="60"></label>
+   <label class="f">Contact phone if found<input class="in" id="oP" value="${esc(O.phone)}" maxlength="20" inputmode="tel"></label>
+   <label class="f">Contact email (optional)<input class="in" id="oE" value="${esc(O.email)}" maxlength="60" inputmode="email"></label>
+   <div class="err" id="oErr"></div><div class="foot"><button class="btn ghost" id="wBack">‹ Back</button><button class="btn" id="wNext">Next ›</button></div>`);
+  $('#wBack').onclick=()=>wizard(1);
+  $('#wNext').onclick=async()=>{const o={name:$('#oN').value.trim(),adm:$('#oA').value.trim(),school:$('#oS').value.trim(),phone:$('#oP').value.trim(),email:$('#oE').value.trim()};if(!o.name||!o.school||!o.phone){$('#oErr').textContent='Add the student’s name, school and a contact phone.';return}await api.save({owner:o,name:o.name.split(' ')[0]});wizard(3)};return}
+ if(step===3){
+  open(dots(3)+`<h2>🔐 Student lock</h2><p class="mut">The screen locks when the computer starts and after a few minutes of no use. Give the student a PIN, or let anyone tap to unlock.</p>
+   <label class="f">Lock after<select class="in" id="lm">${[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes'],[0,'Never (only when I press Lock)']].map(([v,l])=>`<option value="${v}" ${v===(ST.lockMins??10)?'selected':''}>${l}</option>`).join('')}</select></label>
+   <div class="foot"><button class="btn ghost" id="wBack">‹ Back</button><button class="btn ghost" id="wNoPin">No student PIN</button><button class="btn" id="wPin">Set a student PIN</button></div>`);
+  $('#wBack').onclick=()=>wizard(2);
+  const nextS=async()=>{await api.save({lockMins:+$('#lm').value});};
+  $('#wNoPin').onclick=async()=>{await nextS();wizard(4)};
+  $('#wPin').onclick=async()=>{await nextS();pinPad('Student PIN','4 to 8 numbers the student will use to unlock.',async p=>{await api.verifyPin('');const ok=await api.setStudentPin(p);if(!ok)return false;toast('Student PIN set');wizard(4)},()=>wizard(3))};return}
+ if(step===4){
+  if(ST.hasPin){return wizard(5)}
+  open(dots(4)+`<h2>🛡️ Parent PIN</h2><p class="mut">Only someone with this PIN can change settings, turn off Safe Mode${ST.isOS?', join Wi-Fi or install':''}. Keep it secret from children.</p><div class="foot">${ST.isOS?'':'<button class="btn ghost" id="wLater">Later</button>'}<button class="btn" id="wPP">Create parent PIN</button></div>`);
+  if($('#wLater'))$('#wLater').onclick=()=>wizard(5);
+  $('#wPP').onclick=()=>createPin(async()=>{await api.save({safe:true,autostart:true});wizard(5)},()=>wizard(4));return}
+ if(step===5&&ST.isOS){
+  open(dots(5)+`<h2>📶 Connect to Wi-Fi</h2><p class="mut">Or plug in a network cable.</p><div class="wl" id="wl"></div><div class="foot"><button class="btn" id="wDone">Finish ✓</button></div>`);
+  scanWifi();$('#wDone').onclick=finish;return}
+ finish();
+}
+async function finish(){await api.save({setupDone:true});wiz=false;close();toast('All set! 🎉');}
+
+/* parent controls */
+$('#parentBtn').onclick=async()=>{await refresh();if(!ST.hasPin)return createPin(()=>settings('safety'));pinPad('Parent controls','Enter your parent PIN.',async p=>{if(!(await api.verifyPin(p)))return false;settings('safety')})};
+$('#setupBtn').onclick=()=>{if(!ST.hasPin)createPin(async()=>{await api.save({safe:true,autostart:true});settings('safety')});else $('#parentBtn').click()};
+async function settings(tab){
+ await refresh();const O=ST.owner||{};
+ const T={safety:'🛡️ Safety',look:'🎨 Look',owner:'🎒 Student & lock',computer:'💻 Computer',pin:'🔑 PIN'};
+ const head=`<h2>Parent controls</h2><p class="mut">Unlocked for 5 minutes. Close to lock again.</p><div class="tabs">${Object.entries(T).map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div>`;
+ let body='';
+ if(tab==='safety')body=`
+  <div class="row"><div><b>Safe Mode</b><span class="mut">${ST.isOS?'Always on in Shule Connect OS.':'Full screen, filtered web, starts with the computer.'}</span></div><input type="checkbox" class="sw" id="sSafe" ${ST.safe?'checked':''} ${ST.isOS?'disabled':''}></div>
+  <div style="padding:12px 0"><b>What children can open</b>
+   <div class="radio"><label class="${ST.mode!=='allow'?'on':''}"><input type="radio" name="mode" value="filter" ${ST.mode!=='allow'?'checked':''}><b>Block unsuitable sites</b><span class="mut">Adult, betting, dating, proxy and piracy sites are blocked. SafeSearch is forced.</span></label>
+   <label class="${ST.mode==='allow'?'on':''}"><input type="radio" name="mode" value="allow" ${ST.mode==='allow'?'checked':''}><b>Only sites I allow</b><span class="mut">Best for young children. Everything else is blocked.</span></label></div></div>
+  <label><b>Allowed sites</b> <span class="mut">one per line, e.g. khanacademy.org</span><textarea id="sAllow">${(ST.allow||[]).join('\n')}</textarea></label>
+  <label style="display:block;margin-top:12px"><b>Always blocked sites</b> <span class="mut">one per line, e.g. tiktok.com</span><textarea id="sBlock">${(ST.block||[]).join('\n')}</textarea></label>`;
+ if(tab==='look')body=`<b>Colour</b><div class="themes" id="lt">${THEMES.map(([k,l,c,a])=>`<button class="sw2 ${k===ST.theme?'on':''}" data-t="${k}" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 55%,#000))"><i style="background:${a}"></i>${l}</button>`).join('')}</div>
+  <div style="margin-top:16px"><b>Home look</b><div class="looks" id="ll">${LOOKS.map(([k,l,d])=>`<button class="look ${k===(ST.layout||'grid')?'on':''}" data-l="${k}">${lookSVG(k)}${l}<div class="mut" style="font-size:11.5px;font-weight:600">${d}</div></button>`).join('')}</div></div>`;
+ if(tab==='owner')body=`<p class="mut">Shown on the lock screen in case the computer is lost.</p>
+  <label class="f">Student’s name<input class="in" id="oN" value="${esc(O.name)}"></label><label class="f">Admission number<input class="in" id="oA" value="${esc(O.adm)}"></label><label class="f">School<input class="in" id="oS" value="${esc(O.school)}"></label><label class="f">Contact phone<input class="in" id="oP" value="${esc(O.phone)}"></label><label class="f">Contact email<input class="in" id="oE" value="${esc(O.email)}"></label>
+  <label class="f">Lock after<select class="in" id="lm">${[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes'],[0,'Never']].map(([v,l])=>`<option value="${v}" ${v===(ST.lockMins??10)?'selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="row" style="margin-top:8px"><div><b>Student PIN</b><span class="mut">${ST.hasStudentPin?'Set — the student unlocks with it.':'Not set — anyone can tap to unlock.'}</span></div><button class="btn ghost" id="spSet">${ST.hasStudentPin?'Change':'Set PIN'}</button>${ST.hasStudentPin?'<button class="btn ghost" id="spClr">Remove</button>':''}</div>`;
+ if(tab==='computer')body=ST.isOS?`
+  <div class="row"><div><b>Wi-Fi</b><span class="mut" id="wst">Checking…</span></div><button class="btn ghost" id="wScan">Find networks</button></div>
+  <div class="wl" id="wl"></div>
+  <div class="row"><div><b>Install on this computer</b><span class="mut">Run Shule Connect OS from the hard drive instead of the USB stick.</span></div><button class="btn dark" id="instBtn">Install…</button></div>
+  <div class="row"><div><b>Setup again</b><span class="mut">Colours, home look, student details and lock.</span></div><button class="btn ghost" id="reSetup">Run setup</button></div>
+  <div class="row"><div><b>Power</b></div><button class="btn ghost" id="pRestart">Restart</button><button class="btn red" id="pOff">Shut down</button></div>`:`
+  <div class="row"><div><b>Start with the computer</b><span class="mut">Opens Shule Connect full screen when the computer starts (Safe Mode only).</span></div><input type="checkbox" class="sw" id="sAuto" ${ST.autostart?'checked':''}></div>
+  <div class="row"><div><b>Setup again</b><span class="mut">Colours, home look, student details and lock.</span></div><button class="btn ghost" id="reSetup">Run setup</button></div>
+  <div class="row"><div><b>For stronger protection</b><span class="mut">Give your child their own computer account without admin rights, and set this app to start with it.</span></div></div>
+  <div class="row"><div><b>Close Shule Connect</b><span class="mut">Leaves the app until it is opened again.</span></div><button class="btn red" id="quitBtn">Close app</button></div>`;
+ if(tab==='pin')body=`<p class="mut" style="margin-bottom:12px">Change the parent PIN.</p><button class="btn dark" id="chPin">Change PIN</button>`;
+ open(head+body+`<div class="foot"><button class="btn ghost" id="sClose">Close and lock</button>${['safety','owner'].includes(tab)?'<button class="btn" id="sSave">Save</button>':''}</div>`);
+ panel.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)settings(b.dataset.t)};
+ $('#sClose').onclick=close;
+ const lines=id=>$(id).value.split(/[\s,]+/).map(x=>x.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/^www\./,'')).filter(Boolean);
+ if(tab==='safety'){panel.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>panel.querySelectorAll('.radio label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)));
+  $('#sSave').onclick=async()=>{await api.save({safe:ST.isOS||$('#sSafe').checked,mode:panel.querySelector('input[name=mode]:checked').value,allow:lines('#sAllow'),block:lines('#sBlock')});settings('safety');toast('Saved')}}
+ if(tab==='look'){$('#lt').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;await api.save({theme:b.dataset.t});settings('look')};$('#ll').onclick=async e=>{const b=e.target.closest('[data-l]');if(!b)return;await api.save({layout:b.dataset.l});settings('look')}}
+ if(tab==='owner'){$('#sSave').onclick=async()=>{await api.save({owner:{name:$('#oN').value.trim(),adm:$('#oA').value.trim(),school:$('#oS').value.trim(),phone:$('#oP').value.trim(),email:$('#oE').value.trim()},lockMins:+$('#lm').value});settings('owner');toast('Saved')};
+  $('#spSet').onclick=()=>pinPad('New student PIN','4 to 8 numbers.',async p=>{const ok=await api.setStudentPin(p);if(!ok)return false;toast('Student PIN set');settings('owner')},()=>settings('owner'));
+  if($('#spClr'))$('#spClr').onclick=async()=>{await api.setStudentPin('');settings('owner')}}
+ if(tab==='computer'){$('#reSetup').onclick=()=>wizard(0);
+  if(ST.isOS){$('#wScan').onclick=scanWifi;scanWifi();$('#instBtn').onclick=installFlow;$('#pRestart').onclick=()=>api.power('restart');$('#pOff').onclick=()=>api.power('off')}
+  else{$('#sAuto').onchange=e=>api.save({autostart:e.target.checked});$('#quitBtn').onclick=()=>api.quit()}}
+ if(tab==='pin')$('#chPin').onclick=()=>createPin(()=>settings('pin'));
+}
+
+/* ===== lock screen (shows who owns the computer if it is lost) ===== */
+function ownerCard(){const O=ST.owner||{};$('#ownerCard').innerHTML=O.name?`<div style="font-size:13px;opacity:.75;margin-bottom:4px">This computer belongs to</div><b>${esc(O.name)}</b>
+ ${O.adm?`<div class="r"><span>Admission</span><span>${esc(O.adm)}</span></div>`:''}${O.school?`<div class="r"><span>School</span><span>${esc(O.school)}</span></div>`:''}
+ <div class="lost">📞 If found, please call <b>${esc(O.phone||'the school')}</b>${O.email?` or email <b>${esc(O.email)}</b>`:''}. Thank you!</div>`:`<b>Shule Connect</b><div class="r">A safe learning computer</div>`;$('#ownerCard').hidden=false}
+let locked=false,idleT=0;
+function lockNow(){if(wiz)return;locked=true;$('#lock').hidden=false;stopCam();$('#unlockBtn').textContent=ST.hasStudentPin?'🔐 Unlock with PIN':'Tap to unlock'}
+function unlock(){locked=false;$('#lock').hidden=true;poke()}
+$('#lockBtn').onclick=lockNow;
+$('#unlockBtn').onclick=()=>{if(!ST.hasStudentPin)return unlock();
+ pinPad('Unlock','Student PIN (or parent PIN).',async p=>{if(await api.verifyStudentPin(p)||(ST.hasPin&&await api.verifyPin(p))){await api.lock();modal.classList.remove('show');unlock();return}return false},()=>{modal.classList.remove("show")})};
+function poke(){idleT=Date.now()}
+['mousemove','keydown','pointerdown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));
+setInterval(()=>{if(locked||!ST.lockMins||modal.classList.contains('show'))return;if(Date.now()-idleT>ST.lockMins*60000)lockNow()},15000);
+
+/* ===== office: Docs, Sheets, Slides and files ===== */
+async function office(kind,text){toast('Opening…');const r=await api.office(kind,text);if(!r.ok)open(`<h2>No office app found</h2><p class="mut" style="margin:8px 0 14px">${ST.isOS?'The office apps are missing from this copy of Shule Connect OS.':'Install Microsoft Office or the free LibreOffice to open Docs, Sheets and Slides. Files are kept in Documents › Shule Data › Office.'}</p><div class="foot"><button class="btn" onclick="document.getElementById('modal').classList.remove('show')">OK</button></div>`);else toast('📄 '+r.file)}
+async function filesSheet(){const F=await api.files();open(`<h2>📁 My files</h2><p class="mut">Documents › Shule Data › Office — files saved from Shule Office, Lens photos, and documents to open in Word or LibreOffice.</p><div class="foot" style="justify-content:flex-start"><button class="btn" data-off="">🗂️ Open Shule Office</button><button class="btn ghost" data-new="doc">Open a blank file in Word/LibreOffice</button></div>
+ <div class="wl" style="max-height:50vh" id="fl">${F.length?F.map(f=>`<button data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':/pdf/.test(f.f)?'📕':'📝'}</span><span style="flex:1">${esc(f.f)}</span><span class="mut">${new Date(f.t).toLocaleDateString()}</span></button>`).join(''):'<p class="mut" style="padding:10px">No files yet.</p>'}</div><div class="foot"><button class="btn ghost" id="fClose">Close</button></div>`);
+ panel.onclick=e=>{const n=e.target.closest('[data-new]'),f=e.target.closest('[data-f]'),o=e.target.closest('[data-off]');if(o){panel.onclick=null;modal.classList.remove('show');openOffice('');return}if(n){modal.classList.remove('show');office(n.dataset.new)}if(f)api.openFile(f.dataset.f)};$('#fClose').onclick=()=>{panel.onclick=null;modal.classList.remove('show')}}
+function meetSheet(){open(`<h2>👥 Join a meeting or online lesson</h2><p class="mut">Type the meeting code or paste the link your teacher sent.</p><input class="in" id="mc" placeholder="e.g. Grade7East-Maths or https://meet.jit.si/…"><div class="foot"><button class="btn ghost" id="mx">Cancel</button><button class="btn" id="mgo">Join</button></div>`);
+ $('#mx').onclick=()=>modal.classList.remove('show');$('#mgo').onclick=()=>{const v=$('#mc').value.trim();if(!v)return;const u=/^https:\/\/(meet\.jit\.si|8x8\.vc)\//.test(v)?v:'https://meet.jit.si/'+encodeURIComponent(v.replace(/\s+/g,''));modal.classList.remove('show');openUrl(u)}}
+
+/* ===== voice search (offline in the app; browser speech elsewhere) ===== */
+const loadScript=src=>new Promise((ok,no)=>{if([...document.scripts].some(s=>s.src.endsWith(src)))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('missing '+src));document.head.appendChild(s)});
+let VOSK=null,vStop=null;
+$('#micBtn').onclick=async()=>{poke();open(`<h2>🎤 Voice search</h2><div class="listen">🎙️</div><p style="text-align:center;font-size:20px;font-weight:700;min-height:30px" id="vt">Listening… say what you want to find</p><p class="mut" style="text-align:center" id="vs"></p><div class="foot"><button class="btn ghost" id="vx">Cancel</button><button class="btn" id="vok">Search</button></div>`);
+ let text='';const done=()=>{if(vStop)vStop();vStop=null;modal.classList.remove('show');if(text.trim()){$('#q').value=text.trim();$('#searchForm').requestSubmit()}};
+ $('#vx').onclick=()=>{if(vStop)vStop();vStop=null;modal.classList.remove('show')};$('#vok').onclick=done;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!window.shule&&SR){const r=new SR();r.lang='en-KE';r.interimResults=true;r.onresult=e=>{text=[...e.results].map(x=>x[0].transcript).join(' ');$('#vt').textContent=text;if(e.results[e.results.length-1].isFinal)setTimeout(done,600)};r.onerror=()=>{$('#vs').textContent='Voice search isn’t available here — please type.'};r.start();vStop=()=>{try{r.stop()}catch(e){}};return}
+ try{$('#vs').textContent='Loading offline voice engine…';await loadScript('vendor/vosk.js');
+  if(!VOSK)VOSK=await Vosk.createModel('vendor/vosk-model.tar.gz');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+  const ac=new AudioContext(),rec=new VOSK.KaldiRecognizer(ac.sampleRate);$('#vs').textContent='Speak now (English) — works without internet';
+  rec.on('partialresult',m=>{if(m.result.partial)$('#vt').textContent=m.result.partial});
+  rec.on('result',m=>{if(m.result.text){text=m.result.text;$('#vt').textContent=text;setTimeout(done,500)}});
+  const node=ac.createScriptProcessor(4096,1,1);node.onaudioprocess=ev=>{try{rec.acceptWaveform(ev.inputBuffer)}catch(e){}};
+  const src=ac.createMediaStreamSource(stream);src.connect(node);node.connect(ac.destination);
+  const t=setTimeout(done,9000);vStop=()=>{clearTimeout(t);try{src.disconnect();node.disconnect();stream.getTracks().forEach(x=>x.stop());ac.close();rec.remove&&rec.remove()}catch(e){}};
+ }catch(e){$('#vt').textContent='Voice search is not ready on this computer';$('#vs').textContent=/missing/.test(e.message)?'The offline voice pack is not installed.':'Check that a microphone is connected.'}};
+
+/* ===== lens: scan text with the camera, then search it or type it into a document ===== */
+let camStream=null;const stopCam=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}};
+let TESS=null;
+async function ocr(src){$('#lmsg').textContent='Reading the text… (works without internet)';await loadScript('vendor/tesseract/tesseract.min.js');
+ if(!TESS)TESS=await Tesseract.createWorker(['eng','swa'],1,{workerPath:'vendor/tesseract/worker.min.js',corePath:'vendor/tesseract-core/',langPath:'vendor/lang',gzip:true,workerBlobURL:false});
+ const {data}=await TESS.recognize(src);return(data.text||'').trim()}
+$('#lensBtn').onclick=async()=>{poke();open(`<h2>📷 Lens</h2><p class="mut">Point the camera at printed text — a book, a board or a worksheet — then capture. You can also choose a photo.</p>
+ <video class="cam" id="cv" autoplay playsinline muted></video><canvas id="cc" hidden></canvas><p class="mut" id="lmsg" style="margin-top:8px"></p>
+ <div class="foot"><label class="btn ghost" style="cursor:pointer">🖼️ Choose photo<input type="file" accept="image/*" id="lf" hidden></label><button class="btn ghost" id="lx">Cancel</button><button class="btn" id="lcap">📸 Capture</button></div>`);
+ $('#lx').onclick=()=>{stopCam();modal.classList.remove('show')};
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}}});$('#cv').srcObject=camStream}catch(e){$('#lmsg').textContent='No camera found — choose a photo instead.';$('#cv').hidden=true;$('#lcap').hidden=true}
+ const read=async src=>{try{const t=await ocr(src);stopCam();lensResult(t,src)}catch(e){$('#lmsg').textContent='Could not read text here: '+e.message}};
+ $('#lcap').onclick=()=>{const v=$('#cv'),c=$('#cc');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);read(c.toDataURL('image/jpeg',.92))};
+ $('#lf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>read(r.result);r.readAsDataURL(f)}};
+function lensResult(t,img){open(`<h2>📷 Text found</h2><p class="mut">Check and edit it, then choose what to do.</p><textarea id="lt2" style="min-height:180px">${esc(t)}</textarea>
+ <div class="foot"><button class="btn ghost" id="lsave">💾 Save photo</button><button class="btn ghost" id="lcopy">📋 Copy</button><button class="btn ghost" id="ldoc">📝 Type into new document</button><button class="btn" id="lsearch">🔎 Search</button></div>`);
+ if(!t)$('#lt2').placeholder='No text found — try again closer, with good light.';
+ $('#lsearch').onclick=()=>{const v=$('#lt2').value.trim().slice(0,200);modal.classList.remove('show');if(v){$('#q').value=v;$('#searchForm').requestSubmit()}};
+ $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#lt2').value);toast('Copied')}catch(e){toast('Copy is not available here')}};
+ $('#ldoc').onclick=()=>{const v=$('#lt2').value;modal.classList.remove('show');openOffice('text:'+encodeURIComponent(v.slice(0,6000)))};
+ $('#lsave').onclick=async()=>{const ok=await api.savePhoto('Lens '+new Date().toISOString().slice(0,16).replace(/[T:]/g,'-')+'.jpg',img);toast(ok?'Saved to My files':'Could not save')}}
+
+/* Wi-Fi (Shule Connect OS) */
+async function wifiStatus(){try{const r=await api.wifiList();$('#wifiTxt').textContent=r.online?'Online':'No internet';return r}catch(e){}}
+async function scanWifi(){const r=await wifiStatus();const wl=$('#wl');if(!wl)return;if($('#wst'))$('#wst').textContent=r&&r.online?'Connected to the internet':'Not connected';
+ wl.innerHTML=r&&r.list.length?r.list.map((w,i)=>`<button data-i="${i}"><span>📶</span><span style="flex:1"><b>${esc(w.ssid)}</b> ${w.on?'<span class="mut">· connected</span>':''}</span><span class="mut">${w.secure?'🔒':''} ${w.signal}%</span></button>`).join(''):'<p class="mut" style="padding:8px">No Wi-Fi networks found. A network cable also works.</p>';
+ wl.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const w=r.list[+b.dataset.i];
+  wl.innerHTML=`<p><b>${esc(w.ssid)}</b></p>${w.secure?'<input class="in" id="wpw" type="password" placeholder="Wi-Fi password">':''}<div class="foot"><button class="btn ghost" id="wc">Back</button><button class="btn" id="wgo">Connect</button></div><div class="err" id="werr"></div>`;
+  $('#wc').onclick=scanWifi;$('#wgo').onclick=async()=>{$('#werr').textContent='Connecting…';const res=await api.wifiConnect(w.ssid,w.secure?$('#wpw').value:'');$('#werr').textContent=res.ok?'':'Could not connect. Check the password.';if(res.ok)scanWifi()}}}
+
+/* install to the hard drive (Shule Connect OS) */
+async function installFlow(){
+ const disks=await api.disks();
+ open(`<h2>Install on this computer</h2><p class="mut">Works on computers that start in <b>UEFI</b> or <b>Legacy (BIOS)</b> mode. Shule Connect OS will be copied to the disk you choose. <b style="color:#D93A3A">Everything on that disk will be erased</b>, including Windows or macOS and all files. Back up first.</p>
+  <div class="wl" id="dl">${disks.length?disks.map(d=>`<button data-d="${d.name}"><span>💽</span><span style="flex:1"><b>${esc((d.model||'Disk').trim())}</b> <span class="mut">/dev/${d.name} · ${d.tran||''}</span></span><b>${Math.round(d.size/1e9)} GB</b></button>`).join(''):'<p class="mut">No suitable disk found (it must be at least 16 GB).</p>'}</div>
+  <div class="foot"><button class="btn ghost" id="iBack">Cancel</button></div>`);
+ $('#iBack').onclick=()=>settings('computer');
+ $('#dl').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
+  open(`<h2>Erase /dev/${d}?</h2><p class="mut">Type <b>ERASE</b> to confirm. This cannot be undone.</p><input class="in" id="iConf" autocomplete="off"><div class="foot"><button class="btn ghost" id="iBack">Cancel</button><button class="btn red" id="iGo">Erase and install</button></div><div class="log" id="ilog" hidden></div>`);
+  $('#iBack').onclick=()=>settings('computer');
+  $('#iGo').onclick=async()=>{if($('#iConf').value.trim()!=='ERASE')return;$('#iGo').disabled=true;$('#iBack').disabled=true;const log=$('#ilog');log.hidden=false;
+   api.onInstallLog(t=>{log.textContent+=t;log.scrollTop=log.scrollHeight});
+   const r=await api.install(d);
+   log.textContent+=r.ok?'\n✅ Installed. Remove the USB stick, then restart.\n':'\n⚠️ Installation failed. Nothing else was changed on other disks.\n';
+   const f=panel.querySelector('.foot');f.innerHTML=r.ok?'<button class="btn" id="iR">Restart now</button>':'<button class="btn ghost" id="iR2">Back</button>';
+   if(r.ok)$('#iR').onclick=()=>api.power('restart');else $('#iR2').onclick=()=>settings('computer')}}
+}
+
+if(!window.shule)console.info('Preview mode: running outside the desktop app.');
+refresh().then(()=>{poke();if(!ST.setupDone)wizard(0);else if(ST.hasStudentPin&&ST.lockMins)lockNow()});
+}
+function mockApi(){let s={safe:false,mode:'filter',allow:['wikipedia.org','khanacademy.org'],block:[],theme:'navy',layout:'grid',name:'',autostart:false,hasPin:false,hasStudentPin:false,setupDone:/done/.test(location.hash),isOS:/os/.test(location.hash),platform:'win32',appUrl:'about:blank',unlocked:true,lockMins:10,owner:{name:'Amani Wanjiru',adm:'MJA/2023/114',school:'Mwangaza Junior Academy',phone:'0712 345 678',email:'grace@example.com'}};
+ const m=location.hash.match(/theme-(\w+)/);if(m)s.theme=m[1];const l=location.hash.match(/look-(\w+)/);if(l)s.layout=l[1];
+ return{state:async()=>s,verifyPin:async()=>true,verifyStudentPin:async()=>true,setStudentPin:async p=>{s.hasStudentPin=!!p;return true},lock:async()=>true,setPin:async()=>{s.hasPin=true;return true},save:async p=>{Object.assign(s,p);return{ok:true}},quit:async()=>true,openExternal:async()=>{},power:async()=>{},
+  office:async k=>({ok:true,file:'Document.docx'}),files:async()=>[{f:'Science notes.docx',t:Date.now()},{f:'Marks.xlsx',t:Date.now()-864e5}],openFile:async()=>({ok:true}),savePhoto:async()=>true,
+  wifiList:async()=>({ok:true,online:true,list:[{ssid:'Home WiFi',signal:82,secure:true,on:true},{ssid:'School-Lab',signal:54,secure:true}]}),wifiConnect:async()=>({ok:true}),disks:async()=>[{name:'sda',size:256e9,model:'Samsung SSD',tran:'sata'}],install:async()=>({ok:true}),onBlocked:()=>{},onInstallLog:()=>{}}}
+</script>
+</body>
+</html>

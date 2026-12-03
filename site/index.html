@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shule Connect</title>
+<meta name="description" content="Shule Connect brings parents, learners, teachers, drivers and schools into one app: live school bus tracking, lessons, revision papers, competitions and emergency SOS.">
+<meta name="theme-color" content="#0E3B5C">
+<meta property="og:title" content="Shule Connect — the whole school in one app">
+<meta property="og:description" content="Live bus tracking, lessons, revision, competitions and SOS for families and schools in East Africa.">
+<meta property="og:image" content="https://__DOMAIN__/app/icons/icon-512.png">
+<link rel="icon" type="image/png" href="app/icons/icon-32.png">
+<link rel="apple-touch-icon" href="app/icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, trustworthy, practical — a school notice board that also feels modern
+   IDEA: the yellow school bus arriving at the school gate
+   PICTURE: the real app on a phone and a laptop, side by side, on a navy road band
+   COLOUR and TYPE: navy road, bus yellow accent, white pages; Plus Jakarta Sans (the app's own)
+   LAYOUT: hero band, audience cards, safety band, download band, FAQ, footer */
+:root{color-scheme:light dark;
+ --navy:#0E3B5C;--navy2:#14557F;--deep:#0B2A44;--bus:#F5B700;--busd:#C99400;--green:#1E9E6A;--red:#D93A3A;
+ --bg:light-dark(#FFFFFF,#0A1A29);--soft:light-dark(#F2F6F9,#0F2436);--card:light-dark(#FFFFFF,#12293D);
+ --ink:light-dark(#14212B,#EAF1F6);--mut:light-dark(#53636F,#A9B8C4);--line:light-dark(#E3EAF0,#21394E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+h1,h2,h3{line-height:1.08;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.5px}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.3px;margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+.lead{font-size:18px;color:var(--mut);max-width:620px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;font-weight:700;font-size:15.5px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--bus);outline-offset:2px}
+.btn.y{background:var(--bus);color:#14212B}
+.btn.w{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn.n{background:var(--navy);color:#fff}
+/* top bar */
+header{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none}
+.logo img{width:36px;height:36px;border-radius:10px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:10px;color:rgba(255,255,255,.85)}
+nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+@media(max-width:760px){nav{display:none}header .btn{margin-left:auto}}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--deep) 0,var(--navy) 55%,var(--navy2) 100%);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-block:clamp(40px,6vw,80px) clamp(70px,8vw,110px)}
+.hero .lead{color:rgba(255,255,255,.82);margin:18px 0 26px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
+.trust span{display:flex;align-items:center;gap:6px}
+.trust i{width:8px;height:8px;border-radius:50%;background:var(--bus);display:inline-block}
+.road{position:absolute;left:0;right:0;bottom:0;height:54px;background:#082036}
+.road:before{content:"";position:absolute;left:0;right:0;top:25px;height:4px;background:repeating-linear-gradient(90deg,var(--bus) 0 46px,transparent 46px 92px);animation:road 3s linear infinite}
+@keyframes road{to{background-position:-92px 0}}
+/* devices */
+.devices{position:relative;height:clamp(360px,42vw,500px)}
+.laptop{position:absolute;right:0;top:0;width:84%}
+.screen{background:#0B2A44;border-radius:16px 16px 0 0;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.base{height:16px;background:linear-gradient(#C9D3DB,#9AA8B4);border-radius:0 0 18px 18px;width:112%;margin-left:-6%}
+.desk{display:grid;grid-template-columns:28% 1fr;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#F3F6F9;color:#14212B;font-size:clamp(6px,.8vw,10px)}
+.desk .side{background:#0B2A44;color:#fff;padding:8%;display:flex;flex-direction:column;gap:6%}
+.desk .side b{font-size:1.3em}
+.desk .side span{opacity:.8;display:block;padding:3% 6%;border-radius:4px}
+.desk .side span.on{background:#fff;color:#0B2A44;opacity:1;font-weight:700}
+.desk .main{padding:5%;display:flex;flex-direction:column;gap:5%}
+.mini-hello{background:linear-gradient(135deg,#0E3B5C,#1C6A9C);color:#fff;border-radius:8px;padding:5%}
+.mini-hello b{font-size:1.6em;display:block}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4%}
+.mini-grid div{background:#fff;border-radius:6px;padding:10% 4%;text-align:center;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mini-grid em{font-style:normal;font-size:1.8em;display:block}
+.mini-map{flex:1;border-radius:8px;background:#E7EFE4;position:relative;overflow:hidden}
+.mini-map svg{position:absolute;inset:0;width:100%;height:100%}
+.phone{position:absolute;left:0;bottom:-4%;width:clamp(150px,30%,215px);aspect-ratio:9/19;background:#0B1621;border-radius:30px;padding:8px;box-shadow:0 30px 60px rgba(0,0,0,.45);z-index:2}
+.ph{width:100%;height:100%;border-radius:23px;overflow:hidden;background:#F3F6F9;color:#14212B;display:flex;flex-direction:column;font-size:clamp(7px,.75vw,10px)}
+.ph .top{background:linear-gradient(120deg,#0B3150,#14557F);color:#fff;padding:14% 8% 6%;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.ph .top i{font-style:normal;background:var(--red);border-radius:99px;padding:2px 7px;font-size:.9em}
+.ph .body{padding:7%;display:flex;flex-direction:column;gap:5%;flex:1}
+.eta{background:linear-gradient(135deg,#0E3B5C,#16507A);color:#fff;border-radius:12px;padding:8%;display:flex;flex-direction:column;gap:6px}
+.eta .r{display:flex;align-items:center;gap:8px}
+.eta b{font-size:2.6em;line-height:1}
+.eta small{display:block;opacity:.85}
+.eta .pill{background:var(--bus);color:#0E3B5C;font-weight:800;border-radius:99px;padding:2px 6px;display:inline-block;margin-bottom:3px}
+.stops{background:#fff;border-radius:12px;padding:7%;display:flex;flex-direction:column;gap:10%}
+.stops div{display:flex;align-items:center;gap:6%}
+.stops i{width:9px;height:9px;border-radius:50%;border:2px solid #AAB4BC;flex:none}
+.stops i.d{background:var(--green);border-color:var(--green)}.stops i.n{background:var(--bus);border-color:var(--busd)}
+.ph .tabs{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #E6ECF1;padding:5% 2% 9%;text-align:center;color:#5D6B76;font-weight:700}
+.ph .tabs span:first-child{color:#0E3B5C}
+/* audiences */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:34px}
+.aud{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(16,40,60,.04),0 8px 24px rgba(16,40,60,.05)}
+.aud .ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.aud .ico svg{width:28px;height:28px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aud ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:7px;color:var(--mut);font-size:15px}
+.aud li{padding-left:22px;position:relative}
+.aud li:before{content:"";position:absolute;left:2px;top:9px;width:10px;height:6px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+/* safety */
+.safety{background:var(--soft)}
+.safety .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.sos{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;margin:0 auto;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:44px;box-shadow:0 0 0 18px light-dark(#F8D3D3,#3A1A1F),0 0 0 36px light-dark(#FCEAEA,#24151A)}
+.sos small{font-size:14px;font-weight:700;opacity:.9}
+.facts{display:grid;gap:14px;margin-top:22px}
+.fact{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.fact b{display:block}
+.fact span.n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--bus);color:#14212B;display:flex;align-items:center;justify-content:center;font-weight:800}
+.fact p{color:var(--mut);font-size:15px}
+/* reach */
+.reach{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.reach span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14.5px}
+/* download */
+.dl{background:var(--navy);color:#fff}
+.dl .lead{color:rgba(255,255,255,.8)}
+.plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:30px}
+.plat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plat.me{background:#fff;color:#14212B;border-color:#fff}
+.plat.me p{color:#53636F}
+.plat svg{width:34px;height:34px}
+.plat p{color:rgba(255,255,255,.75);font-size:14.5px;flex:1}
+.plat .btn{width:100%}
+.plat .tag{font-size:12px;font-weight:800;color:var(--busd);text-transform:none}
+.safe .soon{border-color:var(--line);color:var(--mut)}
+.soon{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1px dashed rgba(255,255,255,.4);font-weight:700;font-size:14.5px;color:rgba(255,255,255,.8)}
+.plat.me .soon{border-color:#AAB4BC;color:#53636F}
+.note{font-size:13.5px;color:rgba(255,255,255,.7);margin-top:18px}
+/* schools cta */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:12px}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.ok{display:none;background:#E3F5EC;color:#0E5C3D;border-radius:12px;padding:12px;font-weight:600}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:700;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary:after{content:"+";font-size:22px;color:var(--mut)}
+details[open] summary:after{content:"–"}
+details p{color:var(--mut);margin-top:10px;max-width:760px}
+footer{background:var(--deep);color:rgba(255,255,255,.75);padding:40px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer a{color:#fff;text-decoration:none;font-weight:600}
+@media(max-width:860px){
+ .hero .wrap,.safety .wrap,.demo{grid-template-columns:minmax(0,1fr)}
+ .devices{height:clamp(320px,80vw,440px)}
+ .safety .sos{margin-bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#top"><img src="app/icons/icon-192.png" alt="">Shule Connect</a>
+  <nav aria-label="Main">
+   <a href="#who">Who it’s for</a><a href="#safety">Safety</a><a href="#safe-mode">Safe Mode</a><a href="#download">Download</a><a href="#schools">For schools</a><a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn y" data-link="app" href="#download" style="min-height:40px;padding:8px 16px">Open the app</a>
+ </div>
+</header>
+
+<section class="hero" id="top">
+ <div class="wrap">
+  <div>
+   <h1>The whole school in one app.</h1>
+   <p class="lead">Know when the school bus will arrive, help your child revise, book a trusted teacher and reach help in one tap — on any phone or computer.</p>
+   <div class="ctas">
+    <a class="btn y" href="#download">Get the app — it’s free to download</a>
+    <a class="btn w" href="#schools">Bring it to your school</a>
+   </div>
+   <div class="trust"><span><i></i>Android, iPhone, Windows &amp; web</span><span><i></i>English, Kiswahili, Français</span><span><i></i>Works offline</span></div>
+  </div>
+  <div class="devices" aria-label="Shule Connect on a laptop and a phone">
+   <div class="laptop">
+    <div class="screen">
+     <div class="desk">
+      <div class="side"><b>🚌 Shule Connect</b><span class="on">🏠 Home</span><span>📅 Live lessons</span><span>📄 Revision papers</span><span>🏆 Competitions</span><span>🚌 Live bus</span><span>🆘 Emergency SOS</span></div>
+      <div class="main">
+       <div class="mini-hello"><small>Good morning</small><b>Hi, Wanjiku 👋</b></div>
+       <div class="mini-grid"><div><em>🚌</em>Live bus</div><div><em>📅</em>Lessons</div><div><em>✏️</em>Homework</div><div><em>🧑🏾‍🏫</em>Teachers</div></div>
+       <div class="mini-map"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path d="M0 70 C40 60 60 30 100 35 S160 20 200 10" stroke="#fff" stroke-width="7" fill="none"/><path d="M0 70 C40 60 60 30 100 35" stroke="#F5B700" stroke-width="4" fill="none"/><circle cx="100" cy="35" r="6" fill="#0E3B5C"/><circle cx="200" cy="10" r="5" fill="#1E9E6A"/></svg></div>
+      </div>
+     </div>
+    </div>
+    <div class="base"></div>
+   </div>
+   <div class="phone">
+    <div class="ph">
+     <div class="top">Live Bus<i>SOS</i></div>
+     <div class="body">
+      <div class="eta"><div class="r"><span class="pill">Route 3</span><small>Bus on time</small></div><b>7<small style="display:inline;font-size:.4em"> min</small></b><small>Next stop: Kileleshwa Stage</small></div>
+      <div class="stops"><div><i class="d"></i>Lavington Mall</div><div><i class="d"></i>Valley Arcade</div><div><i class="n"></i><b>Kileleshwa Stage</b></div><div><i></i>Mwangaza Academy</div></div>
+     </div>
+     <div class="tabs"><span>Home</span><span>Map</span><span>Learn</span><span>Win</span><span>More</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="road" aria-hidden="true"></div>
+</section>
+
+<section class="band" id="who">
+ <div class="wrap">
+  <h2>One app, made for everyone at school</h2>
+  <p class="lead">Each person signs in with their phone number and sees the tools for their role.</p>
+  <div class="grid" id="aud"></div>
+ </div>
+</section>
+
+<section class="band safety" id="safety">
+ <div class="wrap">
+  <div class="sos" aria-hidden="true">SOS<small>Hold for 3 seconds</small></div>
+  <div>
+   <h2>Built for safety first</h2>
+   <p class="lead">Children’s safety comes before everything else in Shule Connect.</p>
+   <div class="facts">
+    <div class="fact"><span class="n">1</span><div><b>One-tap emergency SOS</b><p>Alerts the school and parents with the location, and shows the national emergency and child helpline numbers.</p></div></div>
+    <div class="fact"><span class="n">2</span><div><b>Safe live classes</b><p>Waiting rooms, no private chat and no recording. Teachers control who joins.</p></div></div>
+    <div class="fact"><span class="n">3</span><div><b>Holiday rules respected</b><p>Paid tuition is blocked during official school holidays, as Kenya’s Basic Education Act requires.</p></div></div>
+    <div class="fact"><span class="n">4</span><div><b>Approved accounts only</b><p>Staff, drivers and teachers are approved by the school before they can see learners.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Ready for East Africa and beyond</h2>
+  <p class="lead">Prices show in your currency, and the app follows your country’s curriculum, school calendar and emergency numbers.</p>
+  <div class="reach"><span>🇰🇪 Kenya</span><span>🇺🇬 Uganda</span><span>🇹🇿 Tanzania</span><span>🇷🇼 Rwanda</span><span>🇳🇬 Nigeria</span><span>🇬🇭 Ghana</span><span>💳 M-Pesa &amp; MTN MoMo</span><span>💬 SMS alerts for basic phones</span></div>
+ </div>
+</section>
+
+<section class="band dl" id="download">
+ <div class="wrap">
+  <h2>Get Shule Connect</h2>
+  <p class="lead">Free to download. Your account and data are the same on every device.</p>
+  <div class="plats" id="plats"></div>
+  <p class="note" id="dlnote"></p>
+ </div>
+</section>
+
+<section class="band safe" id="safe-mode">
+ <div class="wrap">
+  <h2>Parent Safe Mode and Shule Connect OS</h2>
+  <p class="lead">Turn any computer into a safe learning computer. Children see only the Shule Connect home screen, and unsuitable websites are blocked.</p>
+  <div class="grid">
+   <div class="aud"><h3>Parent Safe Mode</h3><p class="mut" style="color:var(--mut)">Built into the Windows, Mac and Linux apps. Set a parent PIN and switch it on.</p><ul><li>Full-screen home screen in your choice of colours</li><li>Blocks adult, betting, dating and proxy sites</li><li>SafeSearch forced on Google, Bing and YouTube</li><li>“Only sites I allow” mode for young children</li><li>Starts with the computer</li></ul></div>
+   <div class="aud"><h3>Shule Connect OS</h3><p class="mut" style="color:var(--mut)">A complete operating system on one USB stick, for a family or school computer used only for learning.</p><ul><li>Starts straight into Safe Mode, no way around it without the PIN</li><li>Family-safe internet for the whole computer</li><li>Try it from the USB stick, then install with one button</li><li>Wi-Fi, restart and shut down in parent controls</li></ul>
+    <div style="margin-top:16px"><span class="soon" id="osBtn">Available at launch</span></div></div>
+   <div class="aud"><h3>Which computers can run the OS?</h3><ul><li>Windows PCs and laptops with Intel or AMD chips (2010 and newer)</li><li>Intel Macs and iMacs (2008–2020)</li><li>Intel Chromebooks only after a firmware change (advanced)</li></ul><p style="color:var(--mut);font-size:14.5px;margin-top:10px">Apple M1–M4 Macs, phones, tablets and ARM Chromebooks cannot start it: use the app or the web app instead.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="schools">
+ <div class="wrap demo">
+  <div>
+   <h2>Bring Shule Connect to your school</h2>
+   <p class="lead">We set up your school, buses, classes and staff with you, then train your team. Tell us about your school and we’ll arrange a free demo.</p>
+   <div class="facts">
+    <div class="fact"><span class="n">✓</span><div><b>Set up in a week</b><p>Your routes, classes, calendar and staff roles, ready for parents.</p></div></div>
+    <div class="fact"><span class="n">✓</span><div><b>Admin panel</b><p>Approve staff, send alerts, manage holidays, groups and the support fund.</p></div></div>
+   </div>
+  </div>
+  <form id="demoForm" novalidate>
+   <label>Your name<input id="fName" autocomplete="name" required></label>
+   <label>School name<input id="fSchool" required></label>
+   <label>Town or county<input id="fTown"></label>
+   <label>You are the…<select id="fRole"><option>Head teacher / Principal</option><option>School owner / Director</option><option>Bursar / Administrator</option><option>Parent</option><option>Teacher</option></select></label>
+   <label>Number of learners<select id="fSize"><option>Under 200</option><option>200 – 500</option><option>500 – 1,000</option><option>Over 1,000</option></select></label>
+   <button class="btn n" type="submit">Request a free demo on WhatsApp</button>
+   <div class="ok" id="fOk" role="status"></div>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+ <div class="wrap">
+  <h2>Questions</h2>
+  <div id="faqs"></div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <div><b style="color:#fff">Shule Connect</b> · © <span id="yr"></span> Shule Connect. All rights reserved. · Created by Angel</div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="privacy.html">Privacy policy</a><a href="#download">Download</a><a href="#schools">For schools</a></div>
+ </div>
+</footer>
+
+<script>
+{
+const SITE='https://__DOMAIN__', REPO='__GH_REPO__', WHATSAPP='__WHATSAPP__';
+const PREVIEW_APP='https://claude.ai/artifact/H1qWqJsuPy6M3fjupK6mxU';
+const REL='https://github.com/'+REPO+'/releases/latest/download/';
+const L={app:'app/',apk:'download/ShuleConnect.apk',exe:REL+'ShuleConnect-Setup.exe',dmg:REL+'ShuleConnect-Mac.dmg',appimage:REL+'ShuleConnect-Linux.AppImage',iso:REL+'ShuleConnectOS.iso'};
+const wa=WHATSAPP.includes('__')?'254723116088':WHATSAPP;
+
+const AUD=[
+ ['Parents','#FFF4D1','#C99400','<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/>',['See the bus live, with arrival time','Homework, notes and the school calendar','Class groups and school alerts','Report a concern privately']],
+ ['Learners','#E3F5EC','#1E9E6A','<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>',['Revision papers from PP1 to Grade 12','Quizzes, competitions and badges','Join live lessons safely','Career shorts and career match']],
+ ['Teachers','#EAF3FA','#14557F','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',['Teach live classes online','Set homework and share notes','Get paid by M-Pesa or MoMo','Take attendance for your class']],
+ ['Schools & drivers','#FDECEC','#D93A3A','<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12v5c3 2 7 2 10 0v-5"/>',['Admin panel with staff approvals','Driver mode shares the bus location','Send SMS alerts to every parent','Student elections and support fund']]
+];
+document.getElementById('aud').innerHTML=AUD.map(([t,bg,c,p,li])=>`<div class="aud"><div class="ico" style="background:${bg}"><svg viewBox="0 0 24 24" style="stroke:${c}">${p}</svg></div><h3>${t}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const FAQ=[
+ ['Is Shule Connect free?','Downloading and using the app is free for families. Lessons booked with teachers are paid to the teacher in the app, and anyone can make an optional donation to keep the app running.'],
+ ['How do I install it on an iPhone?','Open the web app in Safari, tap the Share button, then “Add to Home Screen”. It opens full screen like any other app and keeps working offline.'],
+ ['Android says the app is from an unknown source. Is that safe?','Yes. Android shows this for any app downloaded outside the Play Store. Allow installing from your browser once, then install. A Play Store version is coming.'],
+ ['Windows says it protected my PC.','New apps show this until enough people have installed them. Click “More info”, then “Run anyway”.'],
+ ['How do I make a USB stick of Shule Connect OS?','Download the ISO file, then write it to a USB stick of 8 GB or more with balenaEtcher or Rufus. Start the computer from the USB stick: press F12, F9, Esc or F2 while it starts (hold Option on a Mac). Turn off Secure Boot only if the computer refuses to start it.'],
+ ['Does it work without internet?','Pages you have opened stay available offline. The bus position, messages and payments need data, and SMS alerts reach basic phones.'],
+ ['Who can see my child’s information?','Only approved staff at your child’s school and you. Read our privacy policy for the full details.']
+];
+document.getElementById('faqs').innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const ua=navigator.userAgent, plat=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document)?'ios':/CrOS/.test(ua)?'chromeos':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':/Macintosh/.test(ua)?'mac':/Linux/.test(ua)?'linux':'web';
+const ICON={android:'<svg viewBox="0 0 24 24" fill="#3DDC84"><path d="M6 9h12v8a2 2 0 01-2 2H8a2 2 0 01-2-2z"/><path d="M6 8a6 6 0 0112 0z"/><circle cx="9.5" cy="6" r=".9" fill="#fff"/><circle cx="14.5" cy="6" r=".9" fill="#fff"/></svg>',
+ ios:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>',
+ windows:'<svg viewBox="0 0 24 24" fill="#00A4EF"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>',
+ web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+ chromeos:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EA4335"/><path d="M12 12L3.3 7A10 10 0 0112 2h9.5" fill="#EA4335"/><path d="M12 12l-8.7-5A10 10 0 007 20.7z" fill="#34A853"/><path d="M12 12l5 8.7A10 10 0 0021.7 8.4L21.5 2z" fill="#FBBC05"/><circle cx="12" cy="12" r="4.4" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#4285F4"/></svg>',
+ mac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+ linux:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-2.2 0-3.5 1.9-3.5 4.6 0 1.5-.5 2.6-1.5 4-1.3 1.8-2.5 3.8-2.5 6.1 0 .7.2 1.3.5 1.8-.6.4-1 .9-1 1.5 0 1.1 1.6 1.7 3.7 2 1.3.2 2.2-.3 2.6-.9.6.1 1.2.1 1.7.1s1.1 0 1.7-.1c.4.6 1.3 1.1 2.6.9 2.1-.3 3.7-.9 3.7-2 0-.6-.4-1.1-1-1.5.3-.5.5-1.1.5-1.8 0-2.3-1.2-4.3-2.5-6.1-1-1.4-1.5-2.5-1.5-4C15.5 3.9 14.2 2 12 2z"/></svg>'};
+
+function draw(live){
+ const btn=(href,label)=>`<a class="btn y" href="${href}" ${href.startsWith('http')?'target="_blank" rel="noopener"':''}>${label}</a>`;
+ const P={
+  android:['Android','Phones and tablets, Android 7 and newer.',live?btn(L.apk,'Download for Android'):'<span class="soon">Available at launch</span>'],
+  ios:['iPhone & iPad','Install from Safari: Share, then “Add to Home Screen”.',live?btn(L.app,'Open in Safari'):btn(PREVIEW_APP,'Open the web app')],
+  windows:['Windows','Windows 10 and 11, as a desktop app.',live?btn(L.exe,'Download for Windows'):'<span class="soon">Available at launch</span>'],
+  web:['Web app','Any browser on any computer. Nothing to install.',btn(live?L.app:PREVIEW_APP,'Open the web app')],
+  chromeos:['Chromebook','Open the web app in Chrome and click Install in the address bar. Android app also works.',btn(live?L.app:PREVIEW_APP,'Open and install')],
+  mac:['Mac & iMac','macOS 11 and newer, Intel and Apple chips. Right-click, Open the first time.',live?btn(L.dmg,'Download for Mac'):'<span class="soon">Available at launch</span>'],
+  linux:['Linux','Ubuntu, Mint and most other Linux computers (AppImage).',live?btn(L.appimage,'Download for Linux'):'<span class="soon">Available at launch</span>']};
+ const order=[plat,...['android','ios','windows','mac','chromeos','linux','web'].filter(k=>k!==plat)];
+ document.getElementById('plats').innerHTML=order.map((k,i)=>`<div class="plat ${i===0?'me':''}">${ICON[k]}${i===0?'<span class="tag">Recommended for this device</span>':''}<h3>${P[k][0]}</h3><p>${P[k][1]}</p>${P[k][2]}</div>`).join('');
+ document.getElementById('osBtn').outerHTML=live?`<a class="btn y" id="osBtn" href="${L.iso}" target="_blank" rel="noopener">Download Shule Connect OS (ISO)</a>`:'<span class="soon" id="osBtn" style="padding:0 20px">Available at launch</span>';
+ document.getElementById('dlnote').textContent=live?'iPhone users: an App Store version is on the way. Until then, the home-screen app has every feature.':'This is a preview. Download buttons switch on when the website goes live.';
+ document.querySelectorAll('[data-link=app]').forEach(a=>{a.href=live?L.app:PREVIEW_APP;if(!live){a.target='_blank';a.rel='noopener'}});
+}
+draw(false);
+fetch('app/manifest.webmanifest',{method:'HEAD'}).then(r=>{if(r.ok)draw(true)}).catch(()=>{});
+
+document.getElementById('demoForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=id=>document.getElementById(id).value.trim(), ok=document.getElementById('fOk');
+ if(!v('fName')||!v('fSchool')){ok.style.display='block';ok.style.background='#FDECEC';ok.style.color='#8A1F1F';ok.textContent='Please add your name and your school’s name.';return}
+ const msg=`Hello Shule Connect, I would like a free demo.\nName: ${v('fName')}\nSchool: ${v('fSchool')}\nTown: ${v('fTown')}\nRole: ${v('fRole')}\nLearners: ${v('fSize')}`;
+ const url='https://wa.me/'+wa+'?text='+encodeURIComponent(msg);
+ ok.style.display='block';ok.style.background='';ok.style.color='';
+ ok.innerHTML=`Almost done — <a href="${url}" target="_blank" rel="noopener"><b>tap here to send your request on WhatsApp</b></a>. Or call/WhatsApp +${wa}.`;
+});
+}
+</script>
+</body>
+</html>

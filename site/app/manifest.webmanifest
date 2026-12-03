@@ -1,0 +1,23 @@
+{
+  "name": "Shule Connect",
+  "short_name": "Shule Connect",
+  "description": "Live school bus tracking, lessons, revision, competitions and emergency SOS for parents, learners, teachers and schools.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0E3B5C",
+  "theme_color": "#0E3B5C",
+  "lang": "en",
+  "categories": ["education", "kids", "navigation"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Live bus", "url": "./index.html#bus", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Emergency SOS", "url": "./index.html#sos", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

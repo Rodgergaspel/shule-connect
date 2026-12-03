@@ -1,0 +1,7 @@
+{
+  "appId": "ke.shuleconnect.app",
+  "appName": "Shule Connect",
+  "webDir": "www",
+  "android": { "appendUserAgent": "ShuleConnectApp", "backgroundColor": "#0E3B5C" },
+  "ios": { "appendUserAgent": "ShuleConnectApp", "backgroundColor": "#0E3B5C" }
+}

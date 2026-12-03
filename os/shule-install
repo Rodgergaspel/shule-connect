@@ -1,0 +1,74 @@
+#!/bin/bash
+# Shule Connect OS installer: copies the running system from the USB stick to a hard drive.
+# Started from the launcher (Parent controls > Computer > Install) after the parent PIN and typing ERASE.
+set -euo pipefail
+DISK=${1:-}
+say() { echo "• $*"; }
+[ -b "$DISK" ] || { echo "Not a disk: $DISK"; exit 1; }
+case "$(lsblk -dno TYPE "$DISK")" in disk|loop) ;; *) false ;; esac || { echo "Not a whole disk: $DISK"; exit 1; }
+
+# never erase the stick we are running from
+MEDIUM=$(findmnt -no SOURCE /cdrom 2>/dev/null || true)
+if [ -n "$MEDIUM" ]; then
+  MEDIUM=${MEDIUM%%[*}; PARENT=/dev/$(lsblk -no PKNAME "$MEDIUM" 2>/dev/null | head -1 || true)
+  if [ "$PARENT" = "$DISK" ] || [ "$MEDIUM" = "$DISK" ]; then echo "That is the USB stick Shule Connect OS is running from. Choose the computer's own disk."; exit 1; fi
+fi
+
+case "$DISK" in *nvme*|*mmcblk*|*loop*) P=${DISK}p ;; *) P=$DISK ;; esac
+T=/mnt/shule-target; SQ=/mnt/shule-squash
+umount -R "$T" 2>/dev/null || true; umount "$SQ" 2>/dev/null || true
+for part in $(lsblk -lno PATH "$DISK" | tail -n +2); do umount "$part" 2>/dev/null || true; swapoff "$part" 2>/dev/null || true; done
+
+say "Erasing $DISK and making new partitions"
+wipefs -af "$DISK" >/dev/null
+parted -s "$DISK" mklabel gpt \
+  mkpart bios 1MiB 2MiB set 1 bios_grub on \
+  mkpart EFI fat32 2MiB 514MiB set 2 esp on \
+  mkpart shule ext4 514MiB 100%
+partprobe "$DISK" 2>/dev/null || true; udevadm settle 2>/dev/null || true; sleep 2
+mkfs.vfat -F 32 -n SHULE-EFI "${P}2" >/dev/null
+mkfs.ext4 -F -q -L shule-root "${P}3"
+
+say "Copying Shule Connect OS (this takes 5-15 minutes)"
+mkdir -p "$T" "$SQ"
+mount "${P}3" "$T"; mkdir -p "$T/boot/efi"; mount "${P}2" "$T/boot/efi"
+SQFILE=""
+for f in /cdrom/casper/filesystem.squashfs /run/live/medium/casper/filesystem.squashfs; do [ -f "$f" ] && { SQFILE=$f; break; }; done
+[ -n "$SQFILE" ] || { echo "Could not find the system image on the USB stick"; exit 1; }
+mount -o loop,ro "$SQFILE" "$SQ"
+rsync -aHAX --info=progress2 --no-inc-recursive "$SQ"/ "$T"/ | tr '\r' '\n' | awk 'NR%40==0{print "  " $2 " copied"}'
+umount "$SQ"
+# keep the parent's settings (PIN, allowed sites, theme, Wi-Fi) from this session
+rsync -aHAX /home/student/ "$T/home/student/"
+chroot "$T" chown -R student:student /home/student
+cp -a /etc/NetworkManager/system-connections/. "$T/etc/NetworkManager/system-connections/" 2>/dev/null || true
+mkdir -p "$T/boot/grub"
+
+say "Setting up the computer to start Shule Connect OS"
+cat > "$T/etc/fstab" <<EOF
+UUID=$(blkid -s UUID -o value "${P}3") / ext4 errors=remount-ro 0 1
+UUID=$(blkid -s UUID -o value "${P}2") /boot/efi vfat umask=0077 0 1
+EOF
+rm -f "$T/etc/casper.conf"
+cat > "$T/etc/default/grub" <<EOF
+GRUB_DEFAULT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=0
+GRUB_DISTRIBUTOR="Shule Connect OS"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3"
+GRUB_CMDLINE_LINUX="root=UUID=$(blkid -s UUID -o value "${P}3")"
+GRUB_DISABLE_OS_PROBER=true
+EOF
+for m in dev dev/pts proc sys run; do mount --bind "/$m" "$T/$m"; done
+[ -d /sys/firmware/efi/efivars ] && mount --bind /sys/firmware/efi/efivars "$T/sys/firmware/efi/efivars" 2>/dev/null || true
+chroot "$T" /bin/bash -e <<EOF
+rm -f /etc/machine-id /var/lib/dbus/machine-id; systemd-machine-id-setup >/dev/null
+grub-install --target=i386-pc "$DISK" >/dev/null 2>&1 || echo "  (BIOS start-up not set up; UEFI will be used)"
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --uefi-secure-boot --removable --no-nvram >/dev/null
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --uefi-secure-boot --bootloader-id=shule >/dev/null 2>&1 || true
+update-initramfs -u -k all >/dev/null 2>&1
+update-grub >/dev/null 2>&1
+EOF
+sync
+umount -R "$T"
+say "Done"

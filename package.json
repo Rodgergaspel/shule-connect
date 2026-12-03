@@ -1,0 +1,100 @@
+{
+  "name": "shule-connect",
+  "version": "1.0.0",
+  "description": "Shule Connect - the whole school in one app",
+  "author": {
+    "name": "Shule Connect (created by Angel)",
+    "email": "hello@shuleconnect.app"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "www": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.cpSync('site/app','www',{recursive:true})\" && node scripts/vendor.js",
+    "start": "npm run www && electron .",
+    "build:win": "npm run www && electron-builder --win nsis --publish never",
+    "build:android": "npm run www && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "build:mac": "npm run www && electron-builder --mac --publish never",
+    "build:linux": "npm run www && electron-builder --linux deb AppImage --publish never"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.3",
+    "@capacitor/core": "6.2.3",
+    "jszip": "3.10.1",
+    "tesseract.js": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/swa": "1.0.0",
+    "vosk-browser": "0.0.8"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.3",
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "ke.shuleconnect.app",
+    "productName": "Shule Connect",
+    "copyright": "Shule Connect - created by Angel",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Shule Connect",
+      "artifactName": "ShuleConnect-Setup.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "assets/icon.png",
+      "executableName": "shule-connect",
+      "synopsis": "Shule Connect safe learning launcher",
+      "artifactName": "ShuleConnect-${arch}.${ext}"
+    },
+    "deb": {
+      "packageName": "shule-connect"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "icon": "assets/icon.png",
+      "artifactName": "ShuleConnect-Mac.${ext}",
+      "identity": null
+    },
+    "appImage": {
+      "artifactName": "ShuleConnect-Linux.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://__DOMAIN__/download"
+      }
+    ],
+    "asarUnpack": [
+      "electron/templates/**"
+    ]
+  },
+  "homepage": "https://__DOMAIN__"
+}

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E3B5C">
+<title>Shule Office</title>
+<link rel="icon" href="icons/icon-32.png">
+<style>
+:root{--navy:#0E3B5C;--navy2:#14557F;--sky:#EAF3FA;--bus:#F5B700;--ink:#14212B;--mut:#5D6B76;--line:#E3EAF0;--bg:#F3F6F9;--red:#D93A3A;--green:#1E9E6A;--doc:#2D5BD0;--sheet:#1E8A5A;--slide:#D2691E;--type:#7A3FC4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 "Noto Sans","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bus);outline-offset:1px}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--navy);color:#fff;flex-shrink:0}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap}
+.top .brand img{width:28px;height:28px;border-radius:8px}
+.top .name{flex:1;background:rgba(255,255,255,.12);border:0;border-radius:10px;padding:7px 10px;color:#fff;font-weight:700;min-width:60px}
+.top .name::placeholder{color:rgba(255,255,255,.6)}
+.tb{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.top .tb{background:rgba(255,255,255,.12);color:#fff}
+.top .tb.ai{background:linear-gradient(135deg,#7A3FC4,#2D5BD0);width:auto;padding:0 12px}
+.saved{font-size:12px;opacity:.75;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--navy);color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;min-height:42px}
+.btn.ghost{background:var(--sky);color:var(--navy)}.btn.yellow{background:var(--bus);color:var(--ink)}.btn.red{background:var(--red)}.btn.full{width:100%}
+.mut{color:var(--mut)}
+main{flex:1;overflow:auto;position:relative}
+/* home */
+.home{max-width:1060px;margin:0 auto;padding:16px}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:6px}
+.crumb b{color:var(--ink)}
+.hero{background:linear-gradient(135deg,#0B2A44,#14557F 55%,#2D5BD0);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 4px;font-size:24px}
+.newg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.newc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:8px}
+.newc:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.newc .ico{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff}
+.newc small{font-weight:600;color:var(--mut);font-size:12px}
+h2.sec{font-size:16px;margin:18px 0 8px}
+.tpl{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.tpl button{flex:0 0 150px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;font-weight:700;font-size:13.5px}
+.tpl button i{display:block;height:70px;border-radius:8px;margin-bottom:8px;font-style:normal;font-size:28px;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13.5px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.files{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.frow:last-child{border:0}
+.frow .fi{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.frow .fn{flex:1;cursor:pointer}
+.frow .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+/* editor shell */
+.shell{display:flex;height:100%}
+.work{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0}
+.bar .tb{color:var(--ink)}
+.bar .tb:hover,.bar .tb.on{background:var(--sky)}
+.bar select{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 6px;background:#fff;max-width:140px}
+.bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.bar input[type=color]{width:36px;height:36px;border:0;padding:4px;background:none;border-radius:10px}
+.colorb{position:relative;width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.colorb input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.colorb i{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px}
+.status{display:flex;gap:16px;padding:5px 12px;font-size:12.5px;color:var(--mut);background:#fff;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+.canvas{flex:1;overflow:auto;background:#E9EEF3}
+/* docs */
+.page{background:#fff;width:min(210mm,100% - 24px);min-height:297mm;margin:20px auto;padding:22mm 20mm;box-shadow:0 2px 12px rgba(0,0,0,.12);outline:0;font-family:Calibri,"Carlito","Noto Sans",Arial,sans-serif;font-size:12pt;line-height:1.5;transform-origin:top center}
+.page h1{font-size:22pt;margin:.3em 0}.page h2{font-size:16pt;margin:.6em 0 .3em;color:#1F3864}.page h3{font-size:13pt;margin:.5em 0 .2em;color:#2F5496}
+.page p{margin:0 0 .6em}.page blockquote{margin:.5em 1.2em;padding-left:.8em;border-left:3px solid #9FB3C8;color:#40505c;font-style:italic}
+.page table{border-collapse:collapse;width:100%;margin:.5em 0}.page td,.page th{border:1px solid #9aa7b2;padding:4px 8px;min-width:40px;vertical-align:top}
+.page img{max-width:100%}
+.page .pb{border-top:2px dashed #C9D2D9;margin:18px -20mm;height:0;position:relative}
+.page .pb:after{content:"page break";position:absolute;right:8px;top:-9px;font:10px sans-serif;color:#8a97a3;background:#fff;padding:0 4px}
+.page .title{font-size:28pt;font-weight:700;margin:0 0 .2em;color:#0E3B5C}
+.page mark.find{background:#FFE58F}
+/* side panel */
+.side{width:340px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.side .sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#F1ECFB,#E8F0FE)}
+.side .sh b{flex:1;font-size:15.5px}
+.side .sb{flex:1;overflow:auto;padding:12px 14px}
+.aig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.aig button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-weight:700;font-size:13px;text-align:left;line-height:1.25}
+.aig button span{display:block;font-size:18px;margin-bottom:2px}
+.aig button:hover{border-color:#B9A3E3;background:#F7F3FD}
+.out{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:6px}
+.out h4{margin:0 0 6px;font-size:14px}
+.issue{border-left:3px solid var(--bus);padding:4px 8px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.ask{display:flex;gap:6px;margin-top:8px}.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+/* sheets */
+.grid{border-collapse:separate;border-spacing:0;font-size:13.5px;background:#fff;user-select:none}
+.grid th{position:sticky;top:0;background:#F0F3F6;color:var(--mut);font-weight:700;font-size:12px;border-right:1px solid #DCE3E9;border-bottom:1px solid #DCE3E9;height:24px;z-index:2;min-width:96px}
+.grid th.rh{left:0;z-index:3;min-width:44px;width:44px}
+.grid td.rh{position:sticky;left:0;background:#F0F3F6;color:var(--mut);font-weight:700;font-size:12px;text-align:center;border-right:1px solid #DCE3E9;border-bottom:1px solid #DCE3E9;z-index:1}
+.grid td{border-right:1px solid #E6EBEF;border-bottom:1px solid #E6EBEF;height:26px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;cursor:cell}
+.grid td.sel{background:#E6F0FB}
+.grid td.act{outline:2px solid #1A73E8;outline-offset:-2px;background:#fff}
+.grid td.num{text-align:right}
+.grid th.hsel,.grid td.rh.hsel{background:#D6E4F5;color:var(--navy)}
+.fbar{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#fff;border-bottom:1px solid var(--line)}
+.fbar b{min-width:48px;text-align:center;background:var(--bg);border-radius:8px;padding:6px}
+.fbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace}
+.ced{position:absolute;border:2px solid #1A73E8;padding:0 5px;font:inherit;font-size:13.5px;outline:0;z-index:5;background:#fff}
+/* slides */
+.sl{display:flex;height:100%}
+.thumbs{width:190px;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:10px;flex-shrink:0}
+.th{position:relative;margin:0 0 10px 10px;border:2px solid transparent;border-radius:10px;cursor:pointer;padding:2px}
+.th.on{border-color:#1A73E8}
+.th small{position:absolute;left:-14px;top:0;background:var(--navy);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px;z-index:2}
+.mini{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;position:relative}
+.mini .slide{width:960px;height:540px;transform:scale(var(--ms,.17));transform-origin:top left;position:absolute;left:0;top:0;pointer-events:none}
+.stagew{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:20px;background:#E9EEF3}
+.stage{width:min(960px,100%);aspect-ratio:16/9;position:relative;box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:6px;overflow:hidden;container-type:inline-size}
+.slide{background:var(--sbg);color:var(--sfg);font-family:var(--sfont);display:flex;flex-direction:column;padding:6% 7%;box-sizing:border-box;width:100%;height:100%;position:relative;overflow:hidden}
+.slide:before{content:"";position:absolute;inset:0;background:var(--sdeco);pointer-events:none}
+.slide>*{position:relative}
+.slide .st{font-size:5.2cqw;font-weight:800;line-height:1.15;outline:0;color:var(--sacc2,var(--sfg))}
+.slide .sb2{font-size:2.6cqw;line-height:1.45;outline:0;margin-top:3%;flex:1;white-space:pre-wrap}
+.slide.l-title{justify-content:center;text-align:center}.slide.l-title .st{font-size:7cqw}.slide.l-title .sb2{flex:0;font-size:3cqw;opacity:.85}
+.slide.l-title .st:after{content:"";display:block;width:14%;height:.12em;background:var(--sacc);margin:3% auto 0;border-radius:4px}
+.slide .bul div{padding-left:1.3em;position:relative;margin:.25em 0}
+.slide .bul div:before{content:"";position:absolute;left:.2em;top:.55em;width:.45em;height:.45em;border-radius:50%;background:var(--sacc)}
+.slide .cols{display:flex;gap:4%;flex:1;margin-top:3%}
+.slide .cols>*{flex:1}
+.slide .simg{max-width:100%;max-height:100%;object-fit:contain;border-radius:1cqw}
+.slide .ph{opacity:.45}
+.mini .slide .st{font-size:50px}.mini .slide .sb2{font-size:25px}.mini .slide.l-title .st{font-size:67px}.mini .slide.l-title .sb2{font-size:29px}
+.notes{width:min(960px,100%);margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:60px;background:#fff;resize:vertical}
+.present{position:fixed;inset:0;background:#000;z-index:60;display:flex;align-items:center;justify-content:center}
+.present .stage{width:min(100vw,177.78vh);box-shadow:none;border-radius:0}
+.present .pc{position:fixed;bottom:12px;right:16px;color:#fff;opacity:.6;font-size:13px}
+/* typing */
+.ty{max-width:980px;margin:0 auto;padding:16px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.lessons button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.lessons button b{display:block}.lessons .stars{color:var(--bus);font-size:15px;letter-spacing:1px}
+.tpanel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px}
+.ttext{font:22px/1.7 ui-monospace,Consolas,"Liberation Mono",monospace;letter-spacing:.5px;word-break:break-word;padding:12px;border-radius:12px;background:var(--bg);min-height:120px}
+.ttext span.ok{color:var(--green)}.ttext span.bad{color:#fff;background:var(--red);border-radius:3px}
+.ttext span.cur{background:#FFE58F;border-bottom:3px solid var(--navy)}
+.tstats{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.tstats div{flex:1;min-width:90px;background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.tstats b{display:block;font-size:22px}
+.kb{margin-top:14px;display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none}
+.kr{display:flex;gap:5px}
+.k{min-width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-bottom:3px solid rgba(0,0,0,.15);color:#14212B;text-transform:uppercase}
+.k.next{outline:3px solid var(--navy);transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.k.w2{min-width:70px}.k.w3{min-width:92px}.k.sp{min-width:300px}
+.f1{background:#FADADD}.f2{background:#FFE8C2}.f3{background:#FFF6B3}.f4{background:#D7F2DB}.f5{background:#D3EAF8}.f6{background:#E3DCF7}.f7{background:#F7D9F0}.f8{background:#FDD9C9}.f0{background:#E6EBEF}
+.hands{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;margin-top:10px}
+.hands span{padding:3px 8px;border-radius:999px}
+.tin{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.panel{background:#fff;border-radius:20px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.panel h3{margin:0 0 8px}
+.panel .in,.panel textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 10px}
+.panel textarea{min-height:140px}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14212B;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.menu{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;z-index:40;min-width:220px}
+.menu button{display:flex;width:100%;gap:10px;padding:9px 10px;border-radius:8px;text-align:left;font-weight:600}
+.menu button:hover{background:var(--sky)}
+@media(max-width:820px){.newg{grid-template-columns:repeat(2,1fr)}.side{position:fixed;right:0;top:0;bottom:0;width:min(360px,92vw);z-index:45;box-shadow:-10px 0 30px rgba(0,0,0,.2)}.thumbs{width:110px}.page{padding:14mm 10mm;min-height:auto}.saved{display:none}.k{min-width:26px;height:34px;font-size:11px}.k.sp{min-width:160px}.k.w2{min-width:44px}.k.w3{min-width:56px}.ttext{font-size:18px}}
+@media print{body{background:#fff;display:block}.top,.bar,.status,.side,.thumbs,.fbar,.notes,.noprint,.toast,.modal{display:none!important}main{overflow:visible}.canvas,.stagew{background:#fff;padding:0;overflow:visible}.page{box-shadow:none;margin:0;width:auto;padding:0;min-height:0;transform:none!important}.page .pb{border:0;margin:0;break-after:page}.page .pb:after{display:none}
+ .grid td.sel,.grid td.act{background:#fff;outline:0}.grid th,.grid td.rh{display:none}.grid td{border:1px solid #bbb}
+ #printSlides{display:block!important}#printSlides .stage{width:100%;box-shadow:none;break-after:page;border-radius:0;margin:0}.sl{display:none!important}@page{margin:12mm}}
+#printSlides{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="tb" id="back" href="index.html" title="Back to Shule Connect" aria-label="Back">‹</a>
+ <div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandT">Shule Office</span></div>
+ <input class="name" id="fname" placeholder="Untitled" hidden aria-label="File name">
+ <span class="saved" id="saved"></span>
+ <span id="topR" style="display:flex;gap:6px"></span>
+</header>
+<main id="main"></main>
+<div id="printSlides"></div>
+<input type="file" id="picker" hidden>
+
+<script src="config.js"></script>
+<script src="jszip.min.js"></script>
+<script>
+"use strict";
+/* ================= basics ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const xesc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CFG=window.SHULE_CONFIG||{};
+let toastT;function toast(t){let d=$('.toast');if(!d){d=document.createElement('div');d.className='toast';document.body.appendChild(d)}d.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2600)}
+function modal(html,onOpen){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);onOpen&&onOpen(m.firstChild);const f=m.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),50);return m.firstChild}
+function closeModal(){$$('.modal').forEach(m=>m.remove())}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.modal'))closeModal()});
+const TYPES={doc:{n:'Document',f:'Documents',e:'📝',c:'var(--doc)',ext:'docx'},sheet:{n:'Spreadsheet',f:'Spreadsheets',e:'📊',c:'var(--sheet)',ext:'xlsx'},slides:{n:'Presentation',f:'Presentations',e:'📽️',c:'var(--slide)',ext:'pptx'}};
+const IS_DESKTOP=location.protocol==='app:';
+
+/* ================= storage: Shule Data › Office ================= */
+let _db;function idb(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('shule-office',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function tx(mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('files',mode),s=t.objectStore('files');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const DB={all:()=>tx('readonly',s=>s.getAll()),get:id=>tx('readonly',s=>s.get(id)),put:f=>tx('readwrite',s=>s.put(f)),del:id=>tx('readwrite',s=>s.delete(id))};
+let CUR=null,saveT=null;
+function dirty(){$('#saved').textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(saveNow,900)}
+async function saveNow(){if(!CUR)return;clearTimeout(saveT);CUR.data=EDITOR.get();CUR.name=($('#fname').value.trim()||'Untitled');CUR.updated=Date.now();await DB.put(CUR);$('#saved').textContent='✓ Saved in Shule Data › Office › '+TYPES[CUR.type].f}
+window.addEventListener('beforeunload',()=>{if(CUR&&saveT)saveNow()});
+async function download(blob,filename){
+ try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename,data:blob});toast('Saved '+filename);return}}}catch(e){if(e&&e.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ toast(IS_DESKTOP?'Saved to Documents › Shule Data › Office':'Downloaded '+filename)}
+const safeName=n=>(n||'Untitled').replace(/[\\/:*?"<>|]+/g,'-').slice(0,80);
+
+/* ================= Shule AI ================= */
+const STOP=new Set('a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no so do does did have has had will would can could should may might must than then there here what which who whom when where why how all any some each more most very just also into out up down over about after before because while such only own same too s t one two'.split(' '));
+const sentences=t=>String(t).split(/\n+/).flatMap(par=>par.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(s=>s.split(' ').length>2);
+const words=t=>(t.toLowerCase().match(/[a-zà-ÿ']+/g)||[]);
+const syl=w=>{w=w.toLowerCase().replace(/e$/,'');const m=w.match(/[aeiouy]+/g);return Math.max(1,m?m.length:1)};
+const AI={
+ summary(t,n=4){const S=sentences(t);if(S.length<=n)return S;const f={};words(t).forEach(w=>{if(!STOP.has(w)&&w.length>2)f[w]=(f[w]||0)+1});
+  const sc=S.map((s,i)=>{const ws=words(s).filter(w=>!STOP.has(w));return[i,ws.reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(ws.length+1)+(i===0?1:0)]});
+  return sc.sort((a,b)=>b[1]-a[1]).slice(0,n).sort((a,b)=>a[0]-b[0]).map(x=>S[x[0]])},
+ keywords(t,n=8){const f={};words(t).forEach(w=>{if(!STOP.has(w)&&w.length>3)f[w]=(f[w]||0)+1});return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])},
+ readability(t){const S=Math.max(1,sentences(t).length),W=words(t),n=Math.max(1,W.length),sy=W.reduce((a,w)=>a+syl(w),0);const g=Math.max(1,Math.round(.39*n/S+11.8*sy/n-15.59));return{grade:g,avg:Math.round(n/S)}},
+ check(t){const out=[],S=sentences(t);
+  S.forEach(s=>{const n=s.split(/\s+/).length;if(n>28)out.push(['Long sentence ('+n+' words) — try splitting it',s])});
+  (t.match(/\b(\w+)\s+\1\b/gi)||[]).forEach(m=>out.push(['Repeated word: "'+m+'"',m]));
+  S.forEach(s=>{if(/^[a-z]/.test(s))out.push(['Start the sentence with a capital letter',s.slice(0,40)])});
+  (t.match(/\b(i)\b(?=\s)/g)||[]).length&&out.push(['Write "I" as a capital letter','i']);
+  (t.match(/\b(was|were|is|are|been|being)\s+\w+ed\b/gi)||[]).slice(0,4).forEach(m=>out.push(['Passive voice — could you say who did it?',m]));
+  const ov={very:'really / extremely, or a stronger word',nice:'pleasant, kind, beautiful',good:'excellent, helpful, skilful',bad:'poor, harmful, terrible',thing:'a more exact noun',got:'received, became, fetched',a_lot:'many, much'};
+  Object.entries(ov).forEach(([w,s])=>{const re=new RegExp('\\b'+w.replace('_',' ')+'\\b','gi'),c=(t.match(re)||[]).length;if(c>=2)out.push([`"${w.replace('_',' ')}" used ${c} times — try: ${s}`,w.replace('_',' ')])});
+  if(/ {2,}/.test(t))out.push(['Double spaces found','  ']);
+  if(t.trim()&&!/[.!?]["')]?\s*$/.test(t.trim()))out.push(['The last sentence has no full stop',t.trim().slice(-30)]);
+  return out},
+ quiz(t,n=5){const S=sentences(t).filter(s=>s.split(' ').length>=6),kw=new Set(AI.keywords(t,30));const used=new Set(),qs=[];
+  for(const s of AI.summary(t,Math.min(S.length,n*2)).concat(S)){if(qs.length>=n)break;const c=(s.match(/[A-Za-z][a-z'-]{4,}/g)||[]).filter(w=>!STOP.has(w.toLowerCase())).sort((a,b)=>(kw.has(b.toLowerCase())-kw.has(a.toLowerCase()))||b.length-a.length)[0];
+   if(!c||used.has(s))continue;used.add(s);qs.push({q:s.replace(new RegExp('\\b'+c+'\\b'),'________'),a:c})}return qs},
+ syn:{big:'large, huge, enormous',small:'tiny, little, compact',happy:'joyful, glad, delighted',sad:'unhappy, upset, gloomy',fast:'quick, rapid, swift',slow:'gradual, unhurried',good:'excellent, fine, great',bad:'poor, awful, harmful',said:'replied, explained, shouted, whispered',went:'walked, travelled, hurried',nice:'pleasant, lovely, kind',important:'vital, key, essential',many:'numerous, several, plenty of',beautiful:'lovely, stunning, attractive',help:'assist, support, aid',show:'reveal, display, demonstrate',use:'apply, employ, make use of',make:'create, build, produce',start:'begin, launch, commence',end:'finish, conclude, close',think:'believe, consider, feel',look:'see, watch, observe',hard:'difficult, tough, challenging',easy:'simple, straightforward',angry:'cross, furious, annoyed',scared:'afraid, frightened, nervous',smart:'clever, bright, intelligent',old:'ancient, elderly, aged',new:'modern, fresh, recent',funny:'amusing, humorous, comical',walk:'stroll, march, wander',run:'sprint, dash, race',eat:'consume, feast, munch',cold:'chilly, freezing, cool',hot:'warm, boiling, scorching'},
+ async online(task,text){if(!CFG.AI||!CFG.API_BASE)throw new Error('offline');const r=await fetch(CFG.API_BASE.replace(/\/$/,'')+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text:String(text).slice(0,6000),app:'shule-office'})});if(!r.ok)throw new Error('AI '+r.status);const j=await r.json();return j.text||''}
+};
+const AI_OFF='Shule AI online is not switched on yet. The helpers above work without internet. Your school can switch on the online assistant in config.js (AI: true) once its server is ready.';
+async function askOnline(task,text,box){box.innerHTML='<div class="out">✨ Thinking…</div>';try{const r=await AI.online(task,text);box.innerHTML=`<div class="out"><h4>✨ Shule AI</h4><div style="white-space:pre-wrap">${esc(r)}</div><div class="mut" style="font-size:12px;margin-top:6px">Check AI answers before using them, and say when you used AI.</div></div>`;return r}catch(e){box.innerHTML=`<div class="out">🔌 ${e.message==='offline'?AI_OFF:'Could not reach Shule AI. Check the internet and try again.'}</div>`;return null}}
+function sidePanel(title,html,bind){let s=$('#side');if(!s){s=document.createElement('aside');s.className='side';s.id='side';$('.shell').appendChild(s)}s.hidden=false;s.innerHTML=`<div class="sh"><b>${title}</b><button class="tb" id="sideX" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sideX').onclick=()=>s.hidden=true;bind&&bind(s)}
+
+/* ================= routing ================= */
+let EDITOR={get:()=>null};
+function topBtns(html){$('#topR').innerHTML=html}
+async function route(){
+ if(CUR&&saveT)await saveNow();CUR=null;EDITOR={get:()=>null};$('#fname').hidden=true;$('#saved').textContent='';topBtns('');
+ const h=decodeURIComponent(location.hash.slice(1));
+ const m=h.match(/^(doc|sheet|slides)\/(.+)$/);
+ if(m){const f=await DB.get(m[2]);if(!f){location.hash='';return}CUR=f;$('#fname').hidden=false;$('#fname').value=f.name;$('#brandT').textContent=TYPES[f.type].n;({doc:openDoc,sheet:openSheet,slides:openSlides})[f.type](f);$('#saved').textContent='✓ Saved';return}
+ if(h.startsWith('text:')){history.replaceState(null,'',location.pathname);const t=h.slice(5);return create('doc','blank',{name:'Lens text '+new Date().toLocaleDateString('en-KE'),html:t.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')||'<p><br></p>'})}
+ const nw=h.match(/^new-(doc|sheet|slides)(?::(\w+))?$/);if(nw){return create(nw[1],nw[2]||'blank')}
+ if(h.startsWith('typing')){$('#brandT').textContent='Typing tutor';return openTyping(h.split('/')[1])}
+ $('#brandT').textContent='Shule Office';home();
+}
+window.addEventListener('hashchange',route);
+$('#fname').oninput=()=>dirty();
+
+/* ================= templates ================= */
+const TPL={
+ doc:{blank:['Blank document','📄',''],
+  letter:['Letter','✉️',`<p style="text-align:right">P.O. Box 123,<br>Nairobi.<br>${new Date().toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'})}</p><p>The Head Teacher,<br>Mwangaza Junior Academy,<br>P.O. Box 456, Nairobi.</p><p>Dear Sir/Madam,</p><p><b><u>RE: TITLE OF YOUR LETTER</u></b></p><p>Write the reason for your letter here.</p><p>Add more details in this paragraph.</p><p>Yours faithfully,</p><p>Your name</p>`],
+  composition:['Composition','✍️',`<h1 style="text-align:center">MY TITLE</h1><p>Start with an interesting opening sentence that makes the reader want to continue.</p><p>Body: describe what happened, using the five senses and good vocabulary.</p><p>Ending: finish with a lesson learnt or a memorable final sentence.</p>`],
+  notes:['Class notes','🗒️',`<h1>Subject — Topic</h1><p><i>Date: ${new Date().toLocaleDateString('en-KE')}</i></p><h2>Key ideas</h2><ul><li>First idea</li><li>Second idea</li></ul><h2>Examples</h2><p>Write examples here.</p><h2>Questions I still have</h2><ul><li></li></ul>`],
+  cv:['CV','👤',`<h1>YOUR NAME</h1><p>Phone · Email · Town</p><h2>Profile</h2><p>Two sentences about you and your goals.</p><h2>Education</h2><p><b>School name</b> — Grade/Form, years</p><h2>Skills</h2><ul><li>Communication and teamwork</li><li>Computer skills: Shule Docs, Sheets, Slides</li></ul><h2>Activities and awards</h2><ul><li></li></ul><h2>Referees</h2><p>Name, title, phone</p>`],
+  report:['Project report','📑',`<p class="title">Project Title</p><p><i>By: your name · Grade · School</i></p><h2>1. Introduction</h2><p></p><h2>2. Aim</h2><p></p><h2>3. Method</h2><ol><li></li></ol><h2>4. Results</h2><table><tbody><tr><th>Item</th><th>Result</th></tr><tr><td></td><td></td></tr></tbody></table><h2>5. Conclusion</h2><p></p>`]},
+ sheet:{blank:['Blank sheet','▦',{}],
+  budget:['Budget','💰',(()=>{const c={A1:'Item',B1:'Planned (KSh)',C1:'Actual (KSh)',D1:'Difference'},it=[['Food',3000,2800],['Transport',800,950],['School items',1200,1000],['Airtime',300,300],['Savings',700,700]];it.forEach((r,i)=>{const n=i+2;c['A'+n]=r[0];c['B'+n]=r[1];c['C'+n]=r[2];c['D'+n]=`=B${n}-C${n}`});const t=it.length+2;c['A'+t]='TOTAL';c['B'+t]=`=SUM(B2:B${t-1})`;c['C'+t]=`=SUM(C2:C${t-1})`;c['D'+t]=`=B${t}-C${t}`;return c})(),{A1:{b:1},B1:{b:1},C1:{b:1},D1:{b:1},A7:{b:1},B7:{b:1},C7:{b:1},D7:{b:1}}],
+  marks:['Marks list','🏫',(()=>{const c={A1:'Name',B1:'Maths',C1:'English',D1:'Science',E1:'Total',F1:'Average',G1:'Level'},S=[['Amani',78,82,90],['Baraka',65,70,58],['Chebet',88,79,84],['Dalmas',45,60,52],['Esther',92,88,95]];S.forEach((r,i)=>{const n=i+2;c['A'+n]=r[0];c['B'+n]=r[1];c['C'+n]=r[2];c['D'+n]=r[3];c['E'+n]=`=SUM(B${n}:D${n})`;c['F'+n]=`=ROUND(AVERAGE(B${n}:D${n}),1)`;c['G'+n]=`=IF(F${n}>=80,"EE",IF(F${n}>=60,"ME",IF(F${n}>=40,"AE","BE")))`});c.A8='Class average';['B','C','D','E','F'].forEach(k=>c[k+'8']=`=ROUND(AVERAGE(${k}2:${k}6),1)`);return c})(),{A1:{b:1},B1:{b:1},C1:{b:1},D1:{b:1},E1:{b:1},F1:{b:1},G1:{b:1},A8:{b:1}}],
+  timetable:['Timetable','🗓️',(()=>{const c={A1:'Time',B1:'Monday',C1:'Tuesday',D1:'Wednesday',E1:'Thursday',F1:'Friday'};['8:00','8:40','9:20','10:00 Break','10:30','11:10','11:50','12:30 Lunch','2:00','2:40'].forEach((t,i)=>c['A'+(i+2)]=t);return c})(),{A1:{b:1},B1:{b:1},C1:{b:1},D1:{b:1},E1:{b:1},F1:{b:1}}]},
+ slides:{blank:['Blank','⬜',[{l:'title',t:'Presentation title',b:'Your name · Grade · School'}]],
+  project:['School project','🔬',[{l:'title',t:'Our Project',b:'Group members · Grade · School'},{l:'content',t:'The problem',b:'What problem did we see?\nWho does it affect?'},{l:'content',t:'Our idea',b:'What we built or found\nHow it works'},{l:'two',t:'Before and after',b:'Before\nWhat it was like',b2:'After\nWhat changed'},{l:'content',t:'What we learnt',b:'Lesson one\nLesson two\nNext steps'},{l:'title',t:'Thank you!',b:'Questions?'}]],
+  lesson:['Lesson','🧑🏾‍🏫',[{l:'title',t:'Topic',b:'Subject · Grade'},{l:'content',t:'Learning outcomes',b:'By the end of the lesson I can…\n…\n…'},{l:'content',t:'Key ideas',b:'Idea one\nIdea two\nIdea three'},{l:'content',t:'Activity',b:'Work in groups of 4\nDiscuss and present'},{l:'content',t:'Quick check',b:'Question 1\nQuestion 2\nQuestion 3'}]]}
+};
+async function create(type,tpl,extra){
+ const T=TPL[type][tpl]||TPL[type].blank;let data;
+ if(type==='doc')data={html:extra&&extra.html||T[2]||'<p><br></p>'};
+ if(type==='sheet')data={cells:extra&&extra.cells||JSON.parse(JSON.stringify(T[2])),fmt:extra&&extra.fmt||JSON.parse(JSON.stringify(T[3]||{})),w:{}};
+ if(type==='slides')data={theme:extra&&extra.theme||'navy',slides:(extra&&extra.slides||JSON.parse(JSON.stringify(T[2]))).map(s=>({id:uid(),n:'',...s}))};
+ const f={id:uid(),type,name:extra&&extra.name||(tpl==='blank'?'Untitled '+TYPES[type].n.toLowerCase():T[0]),data,updated:Date.now(),created:Date.now()};
+ await DB.put(f);location.replace('#'+type+'/'+f.id);
+}
+
+/* ================= home: Shule Data › Office ================= */
+let FOLDER='all';
+async function home(){
+ const all=(await DB.all()).sort((a,b)=>b.updated-a.updated);
+ const L=all.filter(f=>FOLDER==='all'||f.type===FOLDER);
+ const ty=JSON.parse(localStorage.getItem('shule-typing')||'{}');
+ $('#main').innerHTML=`<div class="home">
+ <div class="crumb">📁 Shule Data › <b>Office</b>${FOLDER!=='all'?' › <b>'+TYPES[FOLDER].f+'</b>':''}</div>
+ <div class="hero"><h1>Shule Office</h1><div style="opacity:.9">Write, calculate and present like in Word, Excel and PowerPoint, with ✨ Shule AI helpers and a typing tutor. Works without internet.</div></div>
+ <div class="newg">
+  <button class="newc" data-new="doc"><span class="ico" style="background:var(--doc)">📝</span>New document<small>Like Word</small></button>
+  <button class="newc" data-new="sheet"><span class="ico" style="background:var(--sheet)">📊</span>New spreadsheet<small>Like Excel</small></button>
+  <button class="newc" data-new="slides"><span class="ico" style="background:var(--slide)">📽️</span>New presentation<small>Like PowerPoint</small></button>
+  <button class="newc" onclick="location.hash='typing'"><span class="ico" style="background:var(--type)">⌨️</span>Typing tutor<small>${ty.best?'Best: '+ty.best+' words/min':'Learn to touch-type'}</small></button>
+ </div>
+ <h2 class="sec">Start from a template</h2>
+ <div class="tpl">${Object.entries(TPL).flatMap(([t,o])=>Object.entries(o).filter(([k])=>k!=='blank').map(([k,v])=>`<button data-new="${t}" data-tpl="${k}"><i style="background:${t==='doc'?'#E8F0FE':t==='sheet'?'#E3F5EC':'#FDF0E6'}">${v[1]}</i>${esc(v[0])}<div class="mut" style="font-size:11.5px;font-weight:600">${TYPES[t].n}</div></button>`)).join('')}</div>
+ <h2 class="sec">My files</h2>
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <div class="chips" id="fold" style="margin:0;flex:1">${[['all','📁 All'],['doc','📝 Documents'],['sheet','📊 Spreadsheets'],['slides','📽️ Presentations']].map(([k,l])=>`<button data-f="${k}" class="${k===FOLDER?'on':''}">${l}</button>`).join('')}</div>
+  <button class="btn ghost" id="imp">⬆️ Open a file</button></div>
+ <div class="files" id="fl" style="margin-top:10px">${L.length?L.map(f=>`<div class="frow"><span class="fi" style="background:${TYPES[f.type].c}">${TYPES[f.type].e}</span><div class="fn" data-open="${f.id}"><b>${esc(f.name)}</b><span class="mut" style="font-size:12.5px">${TYPES[f.type].f} · ${new Date(f.updated).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><button class="tb" data-more="${f.id}" aria-label="More">⋯</button></div>`).join(''):'<div class="empty">No files here yet. Make a new one above.</div>'}</div>
+ <p class="mut" style="font-size:12.5px;margin-top:12px">Files are kept in <b>Shule Data › Office</b> on this device. Use ⋯ → Save to device to keep a Word, Excel or PowerPoint copy${IS_DESKTOP?' (saved in Documents › Shule Data › Office)':''}.</p>
+ </div>`;
+ $('#main').onclick=async e=>{const n=e.target.closest('[data-new]');if(n)return create(n.dataset.new,n.dataset.tpl||'blank');
+  const o=e.target.closest('[data-open]');if(o){const f=all.find(x=>x.id===o.dataset.open);location.hash=f.type+'/'+f.id;return}
+  const f=e.target.closest('[data-f]');if(f){FOLDER=f.dataset.f;home();return}
+  const mo=e.target.closest('[data-more]');if(mo)fileMenu(all.find(x=>x.id===mo.dataset.more),mo)};
+ $('#imp').onclick=importFile;
+}
+function fileMenu(f,anchor){$$('.menu').forEach(m=>m.remove());const m=document.createElement('div');m.className='menu';const r=anchor.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.right=(innerWidth-r.right)+'px';m.style.position='fixed';m.style.top=(r.bottom+4)+'px';
+ m.innerHTML=`<button data-a="open">📂 Open</button><button data-a="export">💾 Save to device (.${TYPES[f.type].ext})</button><button data-a="rename">✏️ Rename</button><button data-a="copy">📄 Make a copy</button><button data-a="del" style="color:var(--red)">🗑️ Delete</button>`;
+ document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0);
+ m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+  if(k==='open')location.hash=f.type+'/'+f.id;
+  if(k==='export')exportFile(f,TYPES[f.type].ext);
+  if(k==='rename'){const n=prompt('New name',f.name);if(n){f.name=n.trim()||f.name;await DB.put(f);home()}}
+  if(k==='copy'){await DB.put({...JSON.parse(JSON.stringify(f)),id:uid(),name:f.name+' (copy)',updated:Date.now()});home()}
+  if(k==='del'&&confirm('Delete "'+f.name+'"? This cannot be undone.')){await DB.del(f.id);home()}}}
+function importFile(){const p=$('#picker');p.accept='.docx,.xlsx,.csv,.txt,.html,.htm,.md';p.value='';p.onchange=async()=>{const file=p.files[0];if(!file)return;const n=file.name.replace(/\.[^.]+$/,'');
+ try{if(/\.docx$/i.test(file.name))return create('doc','blank',{name:n,html:await docxToHtml(await file.arrayBuffer())});
+  if(/\.xlsx$/i.test(file.name)){const r=await xlsxToCells(await file.arrayBuffer());return create('sheet','blank',{name:n,...r})}
+  const t=await file.text();
+  if(/\.csv$/i.test(file.name))return create('sheet','blank',{name:n,cells:csvToCells(t),fmt:{}});
+  if(/\.html?$/i.test(file.name)){const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,style,iframe,object').forEach(x=>x.remove());return create('doc','blank',{name:n,html:d.body.innerHTML})}
+  return create('doc','blank',{name:n,html:t.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')})}catch(e){toast('Could not open that file')}};p.click()}
+
+async function exportFile(f,kind){try{
+ const n=safeName(f.name);
+ if(f.type==='doc'){if(kind==='docx')return download(await htmlToDocx(f.data.html,f.name),n+'.docx');if(kind==='html')return download(new Blob([`<!DOCTYPE html><meta charset="utf-8"><title>${esc(f.name)}</title><body style="font-family:Calibri,Arial;max-width:800px;margin:auto">${f.data.html}`],{type:'text/html'}),n+'.html');if(kind==='txt'){const d=document.createElement('div');d.innerHTML=f.data.html;return download(new Blob([d.innerText],{type:'text/plain'}),n+'.txt')}}
+ if(f.type==='sheet'){if(kind==='xlsx')return download(await cellsToXlsx(f.data),n+'.xlsx');if(kind==='csv')return download(new Blob([cellsToCsv(f.data)],{type:'text/csv'}),n+'.csv')}
+ if(f.type==='slides'&&kind==='pptx')return download(await slidesToPptx(f.data),n+'.pptx');
+}catch(e){console.error(e);toast('Could not save: '+(e.message||e))}}
+
+/* ================= DOCS (like Word) ================= */
+function openDoc(f){
+ $('#main').innerHTML=`<div class="shell"><div class="work">
+ <div class="bar" id="dbar">
+  <button class="tb" data-c="undo" title="Undo (Ctrl+Z)">↶</button><button class="tb" data-c="redo" title="Redo (Ctrl+Y)">↷</button><span class="sep"></span>
+  <select id="dstyle" title="Style"><option value="p">Normal text</option><option value="title">Title</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+  <select id="dfont" title="Font"><option value="">Calibri</option><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Comic Sans MS</option><option>Courier New</option><option>Noto Sans</option></select>
+  <select id="dsize" title="Size">${[8,9,10,11,12,14,16,18,20,24,28,36,48].map(s=>`<option ${s===12?'selected':''}>${s}</option>`).join('')}</select><span class="sep"></span>
+  <button class="tb" data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="tb" data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="tb" data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button class="tb" data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
+  <label class="colorb tb" title="Text colour">A<i id="fcI" style="background:#D93A3A"></i><input type="color" id="fc" value="#D93A3A"></label>
+  <label class="colorb tb" title="Highlight">🖍️<i id="hcI" style="background:#FFE58F"></i><input type="color" id="hc" value="#FFE58F"></label><span class="sep"></span>
+  <button class="tb" data-c="justifyLeft" title="Align left">⇤</button><button class="tb" data-c="justifyCenter" title="Centre">≡</button><button class="tb" data-c="justifyRight" title="Align right">⇥</button><button class="tb" data-c="justifyFull" title="Justify">☰</button>
+  <button class="tb" data-c="insertUnorderedList" title="Bullets">•≡</button><button class="tb" data-c="insertOrderedList" title="Numbering">1.</button><button class="tb" data-c="outdent" title="Decrease indent">⇠</button><button class="tb" data-c="indent" title="Increase indent">⇢</button><span class="sep"></span>
+  <button class="tb" id="dTable" title="Insert table">▦</button><button class="tb" id="dImg" title="Insert picture">🖼️</button><button class="tb" id="dLink" title="Insert link">🔗</button><button class="tb" id="dPB" title="Page break">⤓</button><button class="tb" id="dHR" title="Line">―</button><button class="tb" id="dChar" title="Symbols">Ω</button>
+  <button class="tb" id="dFind" title="Find and replace (Ctrl+F)">🔍</button><button class="tb" data-c="removeFormat" title="Clear formatting">⌫</button><span class="sep"></span>
+  <select id="dlang" title="Spelling language"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="sw">Kiswahili</option></select>
+  <select id="dzoom" title="Zoom">${[50,75,90,100,125,150].map(z=>`<option value="${z}" ${z===100?'selected':''}>${z}%</option>`).join('')}</select>
+ </div>
+ <div class="canvas" id="dcanvas"><div class="page" id="page" contenteditable="true" spellcheck="true" lang="en-GB"></div></div>
+ <div class="status"><span id="dwc"></span><span id="drt"></span><span class="mut">Spell check on · right-click a red word for suggestions</span></div>
+ </div></div>`;
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="tyBtn" title="Typing tutor">⌨️</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ const pg=$('#page');pg.innerHTML=f.data.html||'<p><br></p>';
+ try{document.execCommand('styleWithCSS',false,true);document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+ EDITOR={get:()=>({html:pg.innerHTML})};
+ const stats=()=>{const t=pg.innerText,w=words(t).length;$('#dwc').textContent=`${w} words · ${t.replace(/\s/g,'').length} characters`;$('#drt').textContent=`⏱ ${Math.max(1,Math.round(w/200))} min read`};stats();
+ pg.addEventListener('input',()=>{dirty();stats()});
+ const cmd=(c,v)=>{pg.focus();document.execCommand(c,false,v);dirty()};
+ $('#dbar').addEventListener('mousedown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
+ $('#dbar').onclick=e=>{const b=e.target.closest('[data-c]');if(b)cmd(b.dataset.c)};
+ let saved=null;const keep=()=>{const s=getSelection();if(s.rangeCount&&pg.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange()};const restore=()=>{pg.focus();if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved)}};
+ document.addEventListener('selectionchange',keep);
+ $('#dstyle').onchange=e=>{restore();const v=e.target.value;if(v==='title'){document.execCommand('formatBlock',false,'p');const b=blockOf();if(b)b.className='title'}else{document.execCommand('formatBlock',false,v);const b=blockOf();if(b)b.className=''}dirty()};
+ const blockOf=()=>{let n=getSelection().anchorNode;while(n&&n.parentNode!==pg)n=n.parentNode;return n&&n.nodeType===1?n:null};
+ $('#dfont').onchange=e=>{restore();cmd('fontName',e.target.value||'Calibri')};
+ $('#dsize').onchange=e=>{restore();document.execCommand('fontSize',false,7);pg.querySelectorAll('font[size="7"],span[style*="xxx-large"]').forEach(x=>{x.removeAttribute('size');x.style.fontSize=e.target.value+'pt'});dirty()};
+ $('#fc').oninput=e=>{$('#fcI').style.background=e.target.value};$('#fc').onchange=e=>{restore();cmd('foreColor',e.target.value)};
+ $('#hc').oninput=e=>{$('#hcI').style.background=e.target.value};$('#hc').onchange=e=>{restore();cmd('hiliteColor',e.target.value)};
+ $('#dlang').onchange=e=>{pg.lang=e.target.value;pg.spellcheck=false;pg.spellcheck=true};
+ $('#dzoom').onchange=e=>{pg.style.transform=`scale(${e.target.value/100})`};
+ $('#dTable').onclick=()=>modal(`<h3>Insert table</h3><label>Rows<input class="in" id="tr" type="number" value="3" min="1" max="40"></label><label>Columns<input class="in" id="tc" type="number" value="3" min="1" max="10"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="th" checked> First row is a header</label><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="tok">Insert</button></div>`,p=>{p.querySelector('#tok').onclick=()=>{const r=+$('#tr').value||3,c=+$('#tc').value||3,h=$('#th').checked;closeModal();restore();cmd('insertHTML',`<table><tbody>${Array.from({length:r},(_,i)=>`<tr>${Array.from({length:c},()=>i===0&&h?'<th>&nbsp;</th>':'<td>&nbsp;</td>').join('')}</tr>`).join('')}</tbody></table><p><br></p>`)}});
+ $('#dImg').onclick=()=>{const p=$('#picker');p.accept='image/*';p.value='';p.onchange=()=>{const fl=p.files[0];if(!fl)return;shrinkImage(fl,1200).then(d=>{restore();cmd('insertHTML',`<img src="${d}" alt="">`)})};p.click()};
+ $('#dLink').onclick=()=>{const u=prompt('Link address (https://…)');if(u&&/^https?:\/\//.test(u)){restore();cmd('createLink',u)}};
+ $('#dPB').onclick=()=>{restore();cmd('insertHTML','<div class="pb" contenteditable="false"></div><p><br></p>')};
+ $('#dHR').onclick=()=>{restore();cmd('insertHorizontalRule')};
+ $('#dChar').onclick=()=>{const C='© ® ™ ° ± × ÷ ≈ ≠ ≤ ≥ ½ ¼ ¾ ² ³ √ π ∞ Σ µ € £ $ KSh → ← ↑ ↓ ✓ ✗ • … — – “ ” « » α β γ θ λ Ω'.split(' ');modal(`<h3>Symbols</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${C.map(c=>`<button class="btn ghost" style="min-width:44px;padding:8px" data-ch="${c}">${c}</button>`).join('')}</div><div class="foot"><button class="btn ghost" onclick="closeModal()">Close</button></div>`,p=>p.onclick=e=>{const b=e.target.closest('[data-ch]');if(b){closeModal();restore();cmd('insertText',b.dataset.ch)}})};
+ const find=()=>modal(`<h3>Find and replace</h3><input class="in" id="fq" placeholder="Find"><input class="in" id="fr" placeholder="Replace with"><div class="mut" id="fcnt"></div><div class="foot"><button class="btn ghost" id="fgo">Find</button><button class="btn" id="fall">Replace all</button></div>`,p=>{
+  const count=()=>{const q=$('#fq').value;const n=q?(pg.innerText.split(q).length-1):0;$('#fcnt').textContent=q?n+' found':''};$('#fq').oninput=count;
+  $('#fgo').onclick=()=>{const q=$('#fq').value;closeModal();pg.focus();if(q&&!window.find(q))toast('Not found')};
+  $('#fall').onclick=()=>{const q=$('#fq').value,r=$('#fr').value;if(!q)return;let n=0;const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(t=>{if(t.data.includes(q)){n+=t.data.split(q).length-1;t.data=t.data.split(q).join(r)}});closeModal();dirty();toast(n+' replaced')}});
+ $('#dFind').onclick=find;
+ pg.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();find()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveNow();toast('Saved')}if(e.key==='Tab'){e.preventDefault();cmd(e.shiftKey?'outdent':'indent')}});
+ pg.addEventListener('paste',e=>{const h=e.clipboardData.getData('text/html');if(h){e.preventDefault();const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,meta,link,iframe,object,xml').forEach(x=>x.remove());d.querySelectorAll('*').forEach(x=>{[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||(a.name==='class'))x.removeAttribute(a.name)})});document.execCommand('insertHTML',false,d.body.innerHTML);dirty()}});
+ $('#saveBtn').onclick=e=>saveMenu(e.currentTarget,[['docx','📄 Word document (.docx)'],['pdf','🖨️ Print or save as PDF'],['html','🌐 Web page (.html)'],['txt','📃 Plain text (.txt)']]);
+ $('#tyBtn').onclick=()=>{location.hash='typing'};
+ $('#aiBtn').onclick=()=>docAI(pg);
+ pg.focus();
+}
+function saveMenu(anchor,opts){$$('.menu').forEach(m=>m.remove());const m=document.createElement('div');m.className='menu';const r=anchor.getBoundingClientRect();m.style.position='fixed';m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
+ m.innerHTML=opts.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0);
+ m.onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;await saveNow();if(b.dataset.k==='pdf'){if(CUR.type==='slides')renderPrintSlides();setTimeout(()=>print(),100);return}exportFile(CUR,b.dataset.k)}}
+function shrinkImage(file,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
+
+function docAI(pg){
+ sidePanel('✨ Shule AI — writing helper',`
+ <div class="aig">
+  <button data-a="check"><span>✅</span>Check my writing</button><button data-a="sum"><span>📌</span>Summarise</button>
+  <button data-a="outline"><span>🗂️</span>Outline</button><button data-a="quiz"><span>❓</span>Make a quiz</button>
+  <button data-a="words"><span>📚</span>Better words</button><button data-a="slides"><span>📽️</span>Turn into slides</button>
+  <button data-a="read"><span>🔊</span>Read aloud</button><button data-a="dict"><span>🎙️</span>Dictate</button>
+  <button data-a="type"><span>⌨️</span>Practise typing this</button><button data-a="stats"><span>📈</span>Reading level</button>
+ </div>
+ <div style="font-weight:800;margin-top:4px">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div class="chips" style="margin:6px 0" id="aq"><button data-q="improve">Improve</button><button data-q="shorter">Shorter</button><button data-q="simpler">Simpler</button><button data-q="kiswahili">To Kiswahili</button><button data-q="feedback">Give feedback</button></div>
+ <div class="ask"><input id="aiIn" placeholder="e.g. Give me 3 ideas for my next paragraph"><button class="btn" id="aiGo">Ask</button></div>
+ <div id="aiOut"></div>
+ <p class="mut" style="font-size:12px;margin-top:12px">Select text first to work on just that part. Use AI to learn, not to copy — tell your teacher when you used it.</p>`,s=>{
+ const sel=()=>{const x=getSelection();return x&&pg.contains(x.anchorNode)&&String(x).trim()?String(x):pg.innerText};
+ const out=$('#aiOut');const show=h=>{out.innerHTML=`<div class="out">${h}</div>`};
+ const insertEnd=h=>{pg.insertAdjacentHTML('beforeend',h);dirty();toast('Added at the end of your document')};
+ s.querySelector('.aig').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const t=sel(),a=b.dataset.a;
+  if(!t.trim()&&!['dict'].includes(a))return show('Write something first.');
+  if(a==='check'){const r=AI.check(t);show(`<h4>${r.length?r.length+' suggestions':'🌟 Looks good!'}</h4>${r.slice(0,20).map(([m,x])=>`<div class="issue">${esc(m)}<div class="mut" style="font-size:12px">“${esc(String(x).slice(0,70))}”</div></div>`).join('')}<div class="mut" style="font-size:12px;margin-top:6px">Red underlines show spelling mistakes — right-click them.</div>`)}
+  if(a==='sum'){const S=AI.summary(t,4);show(`<h4>Summary</h4><ul style="padding-left:18px;margin:0">${S.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn ghost full" id="ins" style="margin-top:8px">Add summary to document</button>`);$('#ins').onclick=()=>insertEnd(`<h2>Summary</h2><ul>${S.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}
+  if(a==='outline'){const H=[...pg.querySelectorAll('h1,h2,h3,.title')];show(H.length?`<h4>Outline</h4>${H.map(h=>`<div style="padding-left:${(+h.tagName[1]||1)*10-10}px;cursor:pointer" class="ol">• ${esc(h.innerText)}</div>`).join('')}`:`<h4>No headings yet</h4>Use Heading 1 and Heading 2 from the style menu. Key points found:<ul style="padding-left:18px">${AI.keywords(t,6).map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`);out.querySelectorAll('.ol').forEach((d,i)=>d.onclick=()=>H[i].scrollIntoView({behavior:'smooth'}))}
+  if(a==='quiz'){const Q=AI.quiz(t,5);if(!Q.length)return show('Write a few longer sentences first.');show(`<h4>Quiz from your text</h4><ol style="padding-left:18px;margin:0">${Q.map(q=>`<li style="margin:6px 0">${esc(q.q)}<div class="mut" style="font-size:12px">Answer: ${esc(q.a)}</div></li>`).join('')}</ol><button class="btn ghost full" id="ins" style="margin-top:8px">Add quiz to document</button>`);$('#ins').onclick=()=>insertEnd(`<div class="pb" contenteditable="false"></div><h2>Quiz</h2><ol>${Q.map(q=>`<li>${esc(q.q)}</li>`).join('')}</ol><p><i>Answers: ${Q.map((q,i)=>(i+1)+'. '+esc(q.a)).join(' · ')}</i></p>`)}
+  if(a==='words'){const ws=[...new Set(words(t))].filter(w=>AI.syn[w]);show(ws.length?`<h4>Try a stronger word</h4>${ws.map(w=>`<div class="issue"><b>${esc(w)}</b> → ${esc(AI.syn[w])}</div>`).join('')}`:'<h4>🌟 Good word choice!</h4>No common weak words found. Select one word and ask Shule AI online for more ideas.')}
+  if(a==='slides'){docToSlides(pg)}
+  if(a==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,4000));u.lang=pg.lang==='sw'?'sw-KE':'en-GB';u.rate=.95;speechSynthesis.speak(u);show('🔊 Reading… <button class="btn ghost" id="stopR" style="margin-left:6px">Stop</button>');$('#stopR').onclick=()=>speechSynthesis.cancel()}catch(e){show('Read aloud is not available here.')}}
+  if(a==='dict'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return show('Dictation is not available in this browser. Try Chrome, or use the 🎤 key on your phone keyboard.');const r=new SR();r.lang=pg.lang==='sw'?'sw-KE':'en-KE';r.interimResults=false;r.continuous=true;show('🎙️ Listening… speak now. <button class="btn ghost" id="stopD">Stop</button>');$('#stopD').onclick=()=>r.stop();r.onresult=ev=>{const txt=[...ev.results].slice(ev.resultIndex).map(x=>x[0].transcript).join(' ');pg.focus();document.execCommand('insertText',false,txt+' ');dirty()};r.onend=()=>show('Dictation stopped.');r.start()}
+  if(a==='type'){localStorage.setItem('shule-typing-custom',t.replace(/\s+/g,' ').trim().slice(0,400));location.hash='typing/custom'}
+  if(a==='stats'){const r=AI.readability(t),w=words(t).length;show(`<h4>Reading level</h4>About <b>Grade ${r.grade}</b> reading level · ${r.avg} words per sentence · ${w} words.<div class="mut" style="margin-top:6px">${r.avg>22?'Try shorter sentences to make it easier to read.':'Sentence length is good.'}</div><div style="margin-top:6px"><b>Key words:</b> ${AI.keywords(t,8).map(esc).join(', ')}</div>`)}};
+ const P={improve:'Improve the grammar and flow of this text, keeping the meaning. Explain the main changes.',shorter:'Make this text shorter and clearer.',simpler:'Rewrite this for a younger reader using simple words.',kiswahili:'Translate this text into Kiswahili.',feedback:'Give a student 3 strengths and 3 specific improvements for this writing. Do not rewrite it.'};
+ $('#aq').onclick=e=>{const b=e.target.closest('[data-q]');if(b)askOnline(P[b.dataset.q],sel(),out)};
+ $('#aiGo').onclick=()=>{const q=$('#aiIn').value.trim();if(q)askOnline(q,sel(),out)};
+ })}
+
+/* ---- DOCX export (Word) ---- */
+async function htmlToDocx(html,title){
+ const root=document.createElement('div');root.innerHTML=html;const body=[];
+ const hex=c=>{if(!c)return null;const m=c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);if(m)return[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join('').toUpperCase();if(/^#[0-9a-f]{6}$/i.test(c))return c.slice(1).toUpperCase();if(/^#[0-9a-f]{3}$/i.test(c))return c.slice(1).split('').map(x=>x+x).join('').toUpperCase();return null};
+ const pt=s=>{const m=String(s||'').match(/([\d.]+)(pt|px)/);return m?Math.round((m[2]==='px'?+m[1]*.75:+m[1])*2):null};
+ const runs=(n,st)=>{let o='';for(const c of n.childNodes){if(c.nodeType===3){if(!c.data)continue;const p=[];if(st.font)p.push(`<w:rFonts w:ascii="${xesc(st.font)}" w:hAnsi="${xesc(st.font)}"/>`);if(st.b)p.push('<w:b/>');if(st.i)p.push('<w:i/>');if(st.s)p.push('<w:strike/>');if(st.color)p.push(`<w:color w:val="${st.color}"/>`);if(st.sz)p.push(`<w:sz w:val="${st.sz}"/>`);if(st.hl)p.push(`<w:shd w:val="clear" w:color="auto" w:fill="${st.hl}"/>`);if(st.u)p.push('<w:u w:val="single"/>');
+    o+=`<w:r>${p.length?'<w:rPr>'+p.join('')+'</w:rPr>':''}<w:t xml:space="preserve">${xesc(c.data.replace(/ /g,' '))}</w:t></w:r>`;continue}
+   if(c.nodeType!==1)continue;const t=c.tagName,s={...st};
+   if(t==='BR'){o+='<w:r><w:br/></w:r>';continue}if(t==='IMG'){o+=`<w:r><w:t xml:space="preserve">[picture]</w:t></w:r>`;continue}
+   if(/^(B|STRONG)$/.test(t))s.b=1;if(/^(I|EM)$/.test(t))s.i=1;if(t==='U'||t==='A')s.u=1;if(/^(S|STRIKE|DEL)$/.test(t))s.s=1;if(t==='A')s.color='1A57C9';
+   const cs=c.style;if(cs){if(/bold|[6-9]00/.test(cs.fontWeight))s.b=1;if(cs.fontStyle==='italic')s.i=1;if(/underline/.test(cs.textDecorationLine||cs.textDecoration))s.u=1;if(/line-through/.test(cs.textDecorationLine||cs.textDecoration))s.s=1;const co=hex(cs.color);if(co)s.color=co;const bg=hex(cs.backgroundColor);if(bg)s.hl=bg;const z=pt(cs.fontSize);if(z)s.sz=z;if(cs.fontFamily)s.font=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim()}
+   if(t==='FONT'){const co=hex(c.getAttribute('color'));if(co)s.color=co;if(c.getAttribute('face'))s.font=c.getAttribute('face')}
+   o+=runs(c,s)}return o};
+ const para=(n,style,extra='',prefix='')=>{const al={center:'center',right:'right',justify:'both'}[n.style&&n.style.textAlign]||'';const pPr=(style?`<w:pStyle w:val="${style}"/>`:'')+extra+(al?`<w:jc w:val="${al}"/>`:'');return`<w:p>${pPr?'<w:pPr>'+pPr+'</w:pPr>':''}${prefix?`<w:r><w:t xml:space="preserve">${xesc(prefix)}</w:t></w:r>`:''}${runs(n,{})}</w:p>`};
+ const block=(n,lvl=0)=>{if(n.nodeType===3){if(n.data.trim())body.push(`<w:p><w:r><w:t xml:space="preserve">${xesc(n.data)}</w:t></w:r></w:p>`);return}if(n.nodeType!==1)return;const t=n.tagName;
+  if(n.classList.contains('pb')){body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');return}
+  if(/^H[1-3]$/.test(t))return body.push(para(n,'Heading'+t[1]));
+  if(n.classList.contains('title'))return body.push(para(n,'Title'));
+  if(t==='BLOCKQUOTE')return body.push(para(n,'Quote'));
+  if(t==='HR')return body.push('<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="999999"/></w:pBdr></w:pPr></w:p>');
+  if(t==='UL'||t==='OL'){let i=0;for(const li of n.children){if(li.tagName!=='LI'){block(li,lvl+1);continue}i++;const nested=[...li.children].filter(x=>/^(UL|OL)$/.test(x.tagName));nested.forEach(x=>x.remove());body.push(para(li,'ListParagraph',`<w:ind w:left="${360+lvl*360}" w:hanging="300"/>`,t==='UL'?'•\t':i+'.\t'));nested.forEach(x=>block(x,lvl+1))}return}
+  if(t==='TABLE'){const rows=[...n.querySelectorAll('tr')];const cols=Math.max(...rows.map(r=>r.children.length),1);const w=Math.floor(9000/cols);
+   body.push(`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:color="9AA7B2"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol w:w="'+w+'"/>'.repeat(cols)}</w:tblGrid>${rows.map(r=>`<w:tr>${[...r.children].map(c=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${c.tagName==='TH'?'<w:shd w:val="clear" w:color="auto" w:fill="EAF3FA"/>':''}</w:tcPr>${c.tagName==='TH'?`<w:p>${runs(c,{b:1})}</w:p>`:`<w:p>${runs(c,{})}</w:p>`}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`);return}
+  if(t==='DIV'&&[...n.children].some(c=>/^(P|DIV|H\d|UL|OL|TABLE|BLOCKQUOTE)$/.test(c.tagName))){[...n.childNodes].forEach(c=>block(c,lvl));return}
+  if(t==='IMG'){body.push('<w:p><w:r><w:t>[picture]</w:t></w:r></w:p>');return}
+  body.push(para(n,''))};
+ [...root.childNodes].forEach(n=>block(n));
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+ z.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(title)}</dc:title><dc:creator>Shule Office</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+ const sty=(id,name,rpr,ppr='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>${ppr?'<w:pPr>'+ppr+'</w:pPr>':''}<w:rPr>${rpr}</w:rPr></w:style>`;
+ z.file('word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${sty('Title','Title','<w:b/><w:color w:val="0E3B5C"/><w:sz w:val="56"/>')}${sty('Heading1','heading 1','<w:b/><w:sz w:val="44"/>','<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>')}${sty('Heading2','heading 2','<w:b/><w:color w:val="1F3864"/><w:sz w:val="32"/>','<w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/>')}${sty('Heading3','heading 3','<w:b/><w:color w:val="2F5496"/><w:sz w:val="26"/>','<w:keepNext/><w:outlineLvl w:val="2"/>')}${sty('Quote','Quote','<w:i/><w:color w:val="40505C"/>','<w:ind w:left="720" w:right="720"/>')}${sty('ListParagraph','List Paragraph','')}</w:styles>`);
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join('')||'<w:p/>'}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1247" w:right="1134" w:bottom="1247" w:left="1134" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function docxToHtml(buf){const z=await JSZip.loadAsync(buf);const x=await z.file('word/document.xml').async('string');const d=new DOMParser().parseFromString(x,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const g=(n,t)=>[...n.getElementsByTagNameNS(W,t)];const at=(n,a)=>n&&n.getAttributeNS(W,a);let out='';
+ const pHtml=p=>{const st=g(p,'pStyle')[0],sv=st?at(st,'val'):'';const jc=g(p,'jc')[0],al=jc?{center:'center',right:'right',both:'justify'}[at(jc,'val')]:'';
+  const inner=g(p,'r').map(r=>{const rp=g(r,'rPr')[0];let t=g(r,'t').map(x=>esc(x.textContent)).join('');if(g(r,'br').length)t+=g(r,'br').some(b=>at(b,'type')==='page')?'':'<br>';if(g(r,'tab').length)t='&emsp;'+t;if(!t)return'';
+   if(rp){if(g(rp,'b').length&&at(g(rp,'b')[0],'val')!=='0')t='<b>'+t+'</b>';if(g(rp,'i').length)t='<i>'+t+'</i>';if(g(rp,'u').length)t='<u>'+t+'</u>';const c=g(rp,'color')[0];if(c&&/^[0-9A-F]{6}$/i.test(at(c,'val')))t=`<span style="color:#${at(c,'val')}">${t}</span>`}return t}).join('');
+  const tag=/Title/i.test(sv)?'p class="title"':/Heading1|heading 1/i.test(sv)?'h1':/Heading2/i.test(sv)?'h2':/Heading[3-9]/i.test(sv)?'h3':/Quote/i.test(sv)?'blockquote':'p';
+  const close=tag.split(' ')[0];return`<${tag}${al?` style="text-align:${al}"`:''}>${inner||'<br>'}</${close}>`};
+ const bd=g(d,'body')[0];for(const n of bd.childNodes){if(n.localName==='p')out+=pHtml(n);else if(n.localName==='tbl')out+='<table><tbody>'+g(n,'tr').map(r=>'<tr>'+g(r,'tc').map(c=>'<td>'+g(c,'p').map(p=>pHtml(p).replace(/^<p>|<\/p>$/g,'')).join('<br>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+ return out||'<p><br></p>'}
+
+/* ================= SHEETS (like Excel) ================= */
+const COLS=26,ROWS=200,CL=i=>String.fromCharCode(65+i),CI=c=>c.charCodeAt(0)-65;
+const parseRef=r=>{const m=/^\$?([A-Z])\$?(\d+)$/.exec(r);return m?{c:CI(m[1]),r:+m[2]}:null};
+const refName=(c,r)=>CL(c)+r;
+function makeCalc(cells){
+ const cache={},visiting=new Set();
+ const raw=k=>cells[k]==null?'':cells[k];
+ const val=k=>{if(k in cache)return cache[k];const v=raw(k);let out;
+  if(typeof v==='string'&&v.startsWith('=')){if(visiting.has(k))return'#CYCLE!';visiting.add(k);try{out=evalF(v.slice(1))}catch(e){out=e.message&&e.message.startsWith('#')?e.message:'#ERROR!'}visiting.delete(k)}
+  else if(typeof v==='number')out=v;else if(v===''||v==null)out='';else if(/^-?\d+(\.\d+)?$/.test(String(v).trim().replace(/,/g,'')))out=+String(v).replace(/,/g,'');else if(/^-?\d+(\.\d+)?%$/.test(String(v).trim()))out=parseFloat(v)/100;else out=String(v);
+  return cache[k]=out};
+ const range=(a,b)=>{const A=parseRef(a),B=parseRef(b);if(!A||!B)throw new Error('#REF!');const o=[];for(let r=Math.min(A.r,B.r);r<=Math.max(A.r,B.r);r++)for(let c=Math.min(A.c,B.c);c<=Math.max(A.c,B.c);c++)o.push(val(refName(c,r)));return o};
+ const num=x=>{if(Array.isArray(x))x=x[0];if(typeof x==='string'&&x.startsWith('#'))throw new Error(x);if(x===''||x==null)return 0;if(typeof x==='boolean')return+x;const n=+x;if(isNaN(n))throw new Error('#VALUE!');return n};
+ const flat=a=>a.flat(Infinity);const nums=a=>flat(a).filter(x=>typeof x==='number'||typeof x==='boolean').map(Number);
+ const F={SUM:(...a)=>nums(a).reduce((s,x)=>s+x,0),AVERAGE:(...a)=>{const n=nums(a);if(!n.length)throw new Error('#DIV/0!');return n.reduce((s,x)=>s+x,0)/n.length},MIN:(...a)=>Math.min(...nums(a).concat(nums(a).length?[]:[0])),MAX:(...a)=>Math.max(...nums(a).concat(nums(a).length?[]:[0])),
+  COUNT:(...a)=>nums(a).length,COUNTA:(...a)=>flat(a).filter(x=>x!=='').length,COUNTBLANK:(...a)=>flat(a).filter(x=>x==='').length,MEDIAN:(...a)=>{const n=nums(a).sort((x,y)=>x-y);if(!n.length)return 0;const m=n.length>>1;return n.length%2?n[m]:(n[m-1]+n[m])/2},
+  IF:(c,a,b)=>(Array.isArray(c)?c[0]:c)?(a===undefined?true:a):(b===undefined?false:b),AND:(...a)=>flat(a).every(Boolean),OR:(...a)=>flat(a).some(Boolean),NOT:a=>!a,
+  ROUND:(x,d)=>{const p=Math.pow(10,num(d||0));return Math.round(num(x)*p)/p},ROUNDUP:(x,d)=>{const p=Math.pow(10,num(d||0));return Math.ceil(num(x)*p)/p},ROUNDDOWN:(x,d)=>{const p=Math.pow(10,num(d||0));return Math.floor(num(x)*p)/p},INT:x=>Math.floor(num(x)),ABS:x=>Math.abs(num(x)),SQRT:x=>{if(num(x)<0)throw new Error('#NUM!');return Math.sqrt(num(x))},POWER:(x,y)=>Math.pow(num(x),num(y)),MOD:(x,y)=>{if(!num(y))throw new Error('#DIV/0!');return num(x)%num(y)},PI:()=>Math.PI,
+  CONCAT:(...a)=>flat(a).join(''),CONCATENATE:(...a)=>flat(a).join(''),LEN:x=>String(Array.isArray(x)?x[0]:x).length,UPPER:x=>String(x).toUpperCase(),LOWER:x=>String(x).toLowerCase(),PROPER:x=>String(x).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),TRIM:x=>String(x).trim().replace(/\s+/g,' '),LEFT:(x,n)=>String(x).slice(0,n===undefined?1:num(n)),RIGHT:(x,n)=>String(x).slice(-(n===undefined?1:num(n))),
+  TODAY:()=>new Date().toLocaleDateString('en-KE'),NOW:()=>new Date().toLocaleString('en-KE'),
+  RANK:(x,a,o)=>{const n=nums([a]).sort((p,q)=>o?p-q:q-p);return n.indexOf(num(x))+1},
+  COUNTIF:(a,c)=>flat([a]).filter(v=>matchCrit(v,c)).length,SUMIF:(a,c,s)=>{const A=flat([a]),S=s?flat([s]):A;return A.reduce((t,v,i)=>t+(matchCrit(v,c)?(+S[i]||0):0),0)},AVERAGEIF:(a,c,s)=>{const A=flat([a]),S=s?flat([s]):A,m=A.map((v,i)=>matchCrit(v,c)?+S[i]||0:null).filter(x=>x!==null);if(!m.length)throw new Error('#DIV/0!');return m.reduce((p,q)=>p+q,0)/m.length}};
+ function matchCrit(v,c){const m=String(c).match(/^(>=|<=|<>|>|<|=)?(.*)$/);const op=m[1]||'=',t=m[2],tn=+t;const vn=+v;const isN=t!==''&&!isNaN(tn)&&v!==''&&!isNaN(vn);
+  switch(op){case'>':return isN&&vn>tn;case'<':return isN&&vn<tn;case'>=':return isN&&vn>=tn;case'<=':return isN&&vn<=tn;case'<>':return isN?vn!==tn:String(v).toLowerCase()!==t.toLowerCase();default:return isN?vn===tn:String(v).toLowerCase()===t.toLowerCase()}}
+ function evalF(src){const T=[];const re=/\s*(?:(\d+(?:\.\d+)?%?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|<>|[-+*/^&=<>(),:]))/y;let m;re.lastIndex=0;
+  while(re.lastIndex<src.length){if(/^\s*$/.test(src.slice(re.lastIndex)))break;m=re.exec(src);if(!m)throw new Error('#ERROR!');T.push(m[1]?{t:'n',v:m[1].endsWith('%')?parseFloat(m[1])/100:+m[1]}:m[2]?{t:'s',v:m[2].slice(1,-1).replace(/""/g,'"')}:m[3]?{t:'r',v:m[3].replace(/\$/g,'')}:m[4]?{t:'i',v:m[4].toUpperCase()}:{t:'o',v:m[5]})}
+  let i=0;const pk=()=>T[i],nx=()=>T[i++],isO=v=>pk()&&pk().t==='o'&&pk().v===v;
+  const cmp=()=>{let a=cat();while(pk()&&pk().t==='o'&&['=','<>','<','>','<=','>='].includes(pk().v)){const o=nx().v,b=cat();const x=Array.isArray(a)?a[0]:a,y=Array.isArray(b)?b[0]:b;a=o==='='?x==y:o==='<>'?x!=y:o==='<'?x<y:o==='>'?x>y:o==='<='?x<=y:x>=y}return a};
+  const cat=()=>{let a=add();while(isO('&')){nx();a=String(a)+String(add())}return a};
+  const add=()=>{let a=mul();while(isO('+')||isO('-')){const o=nx().v,b=mul();a=o==='+'?num(a)+num(b):num(a)-num(b)}return a};
+  const mul=()=>{let a=pw();while(isO('*')||isO('/')){const o=nx().v,b=pw();if(o==='/'&&num(b)===0)throw new Error('#DIV/0!');a=o==='*'?num(a)*num(b):num(a)/num(b)}return a};
+  const pw=()=>{let a=un();while(isO('^')){nx();a=Math.pow(num(a),num(un()))}return a};
+  const un=()=>{if(isO('-')){nx();return-num(un())}if(isO('+')){nx();return num(un())}return pr()};
+  const pr=()=>{const t=nx();if(!t)throw new Error('#ERROR!');if(t.t==='n'||t.t==='s')return t.v;
+   if(t.t==='r'){if(t.v.includes(':')){const[a,b]=t.v.split(':');return range(a,b)}return val(t.v)}
+   if(t.t==='i'){if(t.v==='TRUE')return true;if(t.v==='FALSE')return false;if(!isO('('))throw new Error('#NAME?');nx();const args=[];if(!isO(')')){do{if(isO(',')){args.push(undefined);continue}args.push(cmp())}while(isO(',')&&nx())}if(!isO(')'))throw new Error('#ERROR!');nx();const fn=F[t.v];if(!fn)throw new Error('#NAME?');return fn(...args)}
+   if(t.t==='o'&&t.v==='('){const v=cmp();if(!isO(')'))throw new Error('#ERROR!');nx();return v}throw new Error('#ERROR!')};
+  const v=cmp();if(i<T.length)throw new Error('#ERROR!');return Array.isArray(v)?v[0]:v}
+ return{val,F}}
+const fmtVal=(v,f)=>{if(v===true)return'TRUE';if(v===false)return'FALSE';if(typeof v!=='number')return v==null?'':String(v);const k=f&&f.n;
+ if(k==='2dp')return v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});if(k==='ksh')return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:2});if(k==='pct')return(v*100).toLocaleString('en-KE',{maximumFractionDigits:1})+'%';if(k==='int')return Math.round(v).toLocaleString('en-KE');
+ return Math.abs(v)>=1e15||(Math.abs(v)<1e-6&&v)?v.toExponential(4):String(Math.round(v*1e10)/1e10)};
+
+function openSheet(f){
+ const D=f.data;D.cells=D.cells||{};D.fmt=D.fmt||{};D.w=D.w||{};
+ let A={c:0,r:1},B={c:0,r:1},calc=makeCalc(D.cells),hist=[],editing=null;
+ const used=()=>{let mr=1,mc=0;for(const k in D.cells){if(D.cells[k]===''||D.cells[k]==null)continue;const p=parseRef(k);if(p){mr=Math.max(mr,p.r);mc=Math.max(mc,p.c)}}return{mr,mc}};
+ $('#main').innerHTML=`<div class="shell"><div class="work">
+ <div class="bar" id="sbar">
+  <button class="tb" id="sUndo" title="Undo (Ctrl+Z)">↶</button><span class="sep"></span>
+  <button class="tb" data-f="b" title="Bold"><b>B</b></button><button class="tb" data-f="i" title="Italic"><i>I</i></button>
+  <button class="tb" data-al="left" title="Align left">⇤</button><button class="tb" data-al="center" title="Centre">≡</button><button class="tb" data-al="right" title="Align right">⇥</button>
+  <label class="colorb tb" title="Fill colour">🪣<i id="sbgI" style="background:#FFF4D1"></i><input type="color" id="sbg" value="#FFF4D1"></label>
+  <label class="colorb tb" title="Text colour">A<i id="sfcI" style="background:#D93A3A"></i><input type="color" id="sfc" value="#D93A3A"></label>
+  <select id="sfmt" title="Number format"><option value="">General</option><option value="int">1,234</option><option value="2dp">1,234.56</option><option value="ksh">KSh</option><option value="pct">%</option></select><span class="sep"></span>
+  <button class="tb" id="sSum" title="AutoSum">Σ</button><button class="tb" id="sFx" title="Insert function">ƒx</button>
+  <button class="tb" id="sSortA" title="Sort A→Z / small→big">A↓</button><button class="tb" id="sSortD" title="Sort Z→A / big→small">Z↓</button>
+  <button class="tb" id="sRowI" title="Insert row above">+⎯</button><button class="tb" id="sRowD" title="Delete row">−⎯</button>
+  <button class="tb" id="sChart" title="Chart">📈</button><button class="tb" id="sClear" title="Clear cells">⌫</button>
+ </div>
+ <div class="fbar"><b id="sRef">A1</b><span class="mut">ƒx</span><input id="sF" spellcheck="false" aria-label="Formula bar"></div>
+ <div class="canvas" id="sc" style="background:#fff;position:relative" tabindex="0"><table class="grid" id="sg"></table></div>
+ <div class="status"><span id="sStat"></span><span class="mut">Tip: type = to start a formula, e.g. =SUM(B2:B10)</span></div>
+ </div></div>`;
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ const g=$('#sg');
+ g.innerHTML=`<thead><tr><th class="rh"></th>${Array.from({length:COLS},(_,c)=>`<th data-col="${c}" style="${D.w[c]?'min-width:'+D.w[c]+'px':''}">${CL(c)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:ROWS},(_,r)=>`<tr><td class="rh" data-row="${r+1}">${r+1}</td>${Array.from({length:COLS},(_,c)=>`<td data-k="${CL(c)}${r+1}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+ const td=k=>g.querySelector(`td[data-k="${k}"]`);
+ const paint=k=>{const t=td(k);if(!t)return;const v=calc.val(k),fm=D.fmt[k]||{};t.textContent=fmtVal(v,fm);t.className=(typeof v==='number'?'num ':'');t.style.fontWeight=fm.b?'700':'';t.style.fontStyle=fm.i?'italic':'';t.style.textAlign=fm.al||'';t.style.background=fm.bg||'';t.style.color=fm.fc||(typeof v==='string'&&v.startsWith('#')?'#D93A3A':'')};
+ const paintAll=()=>{calc=makeCalc(D.cells);g.querySelectorAll('td[data-k]').forEach(t=>{const k=t.dataset.k;if(D.cells[k]!=null&&D.cells[k]!==''||D.fmt[k]||t.textContent)paint(k)});markSel()};
+ const rect=()=>({c1:Math.min(A.c,B.c),c2:Math.max(A.c,B.c),r1:Math.min(A.r,B.r),r2:Math.max(A.r,B.r)});
+ const each=fn=>{const R=rect();for(let r=R.r1;r<=R.r2;r++)for(let c=R.c1;c<=R.c2;c++)fn(refName(c,r),c,r)};
+ const markSel=()=>{g.querySelectorAll('.sel,.act,.hsel').forEach(x=>x.classList.remove('sel','act','hsel'));const R=rect();each(k=>td(k).classList.add('sel'));const a=td(refName(A.c,A.r));a.classList.add('act');
+  for(let c=R.c1;c<=R.c2;c++)g.querySelector(`th[data-col="${c}"]`).classList.add('hsel');for(let r=R.r1;r<=R.r2;r++)g.querySelector(`td[data-row="${r}"]`).classList.add('hsel');
+  const k=refName(A.c,A.r);$('#sRef').textContent=R.c1!==R.c2||R.r1!==R.r2?`${refName(R.c1,R.r1)}:${refName(R.c2,R.r2)}`:k;if(document.activeElement!==$('#sF'))$('#sF').value=D.cells[k]==null?'':D.cells[k];
+  const n=[];each(kk=>{const v=calc.val(kk);if(typeof v==='number')n.push(v)});$('#sStat').textContent=n.length>1?`Sum: ${fmtVal(n.reduce((a,b)=>a+b,0))} · Average: ${fmtVal(Math.round(n.reduce((a,b)=>a+b,0)/n.length*100)/100)} · Count: ${n.length}`:''};
+ const snap=()=>{hist.push(JSON.stringify({c:D.cells,f:D.fmt}));if(hist.length>60)hist.shift()};
+ const setCell=(k,v)=>{if(v===''||v==null)delete D.cells[k];else D.cells[k]=v};
+ const commit=()=>{paintAll();dirty()};
+ const scrollTo=()=>{const t=td(refName(A.c,A.r)),sc=$('#sc');const r=t.getBoundingClientRect(),s=sc.getBoundingClientRect();if(r.bottom>s.bottom)sc.scrollTop+=r.bottom-s.bottom+4;if(r.top<s.top+26)sc.scrollTop-=s.top+26-r.top;if(r.right>s.right)sc.scrollLeft+=r.right-s.right+4;if(r.left<s.left+44)sc.scrollLeft-=s.left+44-r.left};
+ const move=(dc,dr,ext)=>{const p=ext?B:A;p.c=Math.max(0,Math.min(COLS-1,p.c+dc));p.r=Math.max(1,Math.min(ROWS,p.r+dr));if(!ext)B={...A};markSel();if(!ext)scrollTo()};
+ // inline editor
+ const startEdit=(init)=>{const k=refName(A.c,A.r),t=td(k),sc=$('#sc');const i=document.createElement('input');i.className='ced';const r=t.getBoundingClientRect(),s=sc.getBoundingClientRect();
+  i.style.left=(r.left-s.left+sc.scrollLeft)+'px';i.style.top=(r.top-s.top+sc.scrollTop)+'px';i.style.minWidth=r.width+'px';i.style.height=r.height+'px';i.value=init!=null?init:(D.cells[k]==null?'':D.cells[k]);sc.appendChild(i);i.focus();editing={k,i};
+  i.oninput=()=>{$('#sF').value=i.value};
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();endEdit(true);move(0,e.shiftKey?-1:1)}else if(e.key==='Tab'){e.preventDefault();endEdit(true);move(e.shiftKey?-1:1,0)}else if(e.key==='Escape'){endEdit(false)}};
+  i.onblur=()=>{if(editing&&editing.i===i)endEdit(true)}};
+ const endEdit=save=>{if(!editing)return;const{k,i}=editing;editing=null;if(save&&i.value!==(D.cells[k]==null?'':String(D.cells[k]))){snap();setCell(k,i.value.trim()===''?'':i.value);commit()}i.remove();$('#sc').focus();markSel()};
+ // mouse
+ let drag=false;
+ g.addEventListener('mousedown',e=>{const t=e.target.closest('td[data-k]');const th=e.target.closest('th[data-col]'),rh=e.target.closest('td[data-row]');if(editing)endEdit(true);
+  if(th){const c=+th.dataset.col;A={c,r:1};B={c,r:ROWS};markSel();return}if(rh){const r=+rh.dataset.row;A={c:0,r};B={c:COLS-1,r};markSel();return}
+  if(!t)return;const p=parseRef(t.dataset.k);if(e.shiftKey)B=p;else{A=p;B={...p}}drag=true;markSel();$('#sc').focus();e.preventDefault()});
+ g.addEventListener('mouseover',e=>{if(!drag)return;const t=e.target.closest('td[data-k]');if(t){B=parseRef(t.dataset.k);markSel()}});
+ document.addEventListener('mouseup',()=>drag=false);
+ g.addEventListener('dblclick',e=>{if(e.target.closest('td[data-k]'))startEdit()});
+ // touch: tap to select, tap again to edit
+ let lastTap='';g.addEventListener('touchend',e=>{const t=e.target.closest('td[data-k]');if(!t)return;if(lastTap===t.dataset.k){e.preventDefault();startEdit()}lastTap=t.dataset.k});
+ // keyboard
+ $('#sc').addEventListener('keydown',e=>{if(editing)return;const k=e.key,mod=e.ctrlKey||e.metaKey;
+  if(k==='ArrowDown'){e.preventDefault();move(0,1,e.shiftKey)}else if(k==='ArrowUp'){e.preventDefault();move(0,-1,e.shiftKey)}else if(k==='ArrowLeft'){e.preventDefault();move(-1,0,e.shiftKey)}else if(k==='ArrowRight'){e.preventDefault();move(1,0,e.shiftKey)}
+  else if(k==='Enter'){e.preventDefault();if(e.shiftKey)move(0,-1);else startEdit()}else if(k==='Tab'){e.preventDefault();move(e.shiftKey?-1:1,0)}else if(k==='F2'){e.preventDefault();startEdit()}
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();snap();each(kk=>setCell(kk,''));commit()}
+  else if(mod&&k.toLowerCase()==='z'){e.preventDefault();undo()}else if(mod&&k.toLowerCase()==='b'){e.preventDefault();toggle('b')}else if(mod&&k.toLowerCase()==='i'){e.preventDefault();toggle('i')}
+  else if(mod&&k.toLowerCase()==='a'){e.preventDefault();A={c:0,r:1};B={c:COLS-1,r:ROWS};markSel()}
+  else if(mod&&k.toLowerCase()==='s'){e.preventDefault();saveNow();toast('Saved')}
+  else if(!mod&&!e.altKey&&k.length===1){e.preventDefault();startEdit(k)}});
+ $('#sc').addEventListener('copy',e=>{const R=rect(),rows=[];for(let r=R.r1;r<=R.r2;r++){const row=[];for(let c=R.c1;c<=R.c2;c++)row.push(fmtVal(calc.val(refName(c,r)),D.fmt[refName(c,r)]));rows.push(row.join('\t'))}e.clipboardData.setData('text/plain',rows.join('\n'));e.preventDefault();toast('Copied')});
+ $('#sc').addEventListener('cut',e=>{$('#sc').dispatchEvent(new ClipboardEvent('copy',{clipboardData:e.clipboardData}));snap();each(k=>setCell(k,''));commit();e.preventDefault()});
+ $('#sc').addEventListener('paste',e=>{if(editing)return;const t=e.clipboardData.getData('text/plain');if(!t)return;e.preventDefault();snap();t.replace(/\r/g,'').replace(/\n$/,'').split('\n').forEach((line,ri)=>line.split('\t').forEach((v,ci)=>{const c=A.c+ci,r=A.r+ri;if(c<COLS&&r<=ROWS)setCell(refName(c,r),v)}));commit()});
+ // formula bar
+ $('#sF').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();snap();setCell(refName(A.c,A.r),$('#sF').value);commit();move(0,1);$('#sc').focus()}if(e.key==='Escape'){$('#sc').focus();markSel()}};
+ // toolbar
+ const toggle=p=>{snap();const on=!(D.fmt[refName(A.c,A.r)]||{})[p];each(k=>{D.fmt[k]=D.fmt[k]||{};D.fmt[k][p]=on?1:0});commit()};
+ const setF=(p,v)=>{snap();each(k=>{D.fmt[k]=D.fmt[k]||{};D.fmt[k][p]=v});commit()};
+ const undo=()=>{const s=hist.pop();if(!s)return toast('Nothing to undo');const o=JSON.parse(s);D.cells=o.c;D.fmt=o.f;g.querySelectorAll('td[data-k]').forEach(t=>{t.textContent='';t.removeAttribute('style')});commit()};
+ $('#sUndo').onclick=undo;
+ $('#sbar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ $('#sbar').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>toggle(b.dataset.f));
+ $('#sbar').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>setF('al',b.dataset.al));
+ $('#sbg').oninput=e=>$('#sbgI').style.background=e.target.value;$('#sbg').onchange=e=>setF('bg',e.target.value);
+ $('#sfc').oninput=e=>$('#sfcI').style.background=e.target.value;$('#sfc').onchange=e=>setF('fc',e.target.value);
+ $('#sfmt').onchange=e=>{setF('n',e.target.value);$('#sc').focus()};
+ $('#sSum').onclick=()=>{const R=rect();snap();if(R.r1===R.r2&&R.c1===R.c2){let r=A.r-1;while(r>=1&&typeof calc.val(refName(A.c,r))==='number')r--;if(r<A.r-1)setCell(refName(A.c,A.r),`=SUM(${refName(A.c,r+1)}:${refName(A.c,A.r-1)})`);else{let c=A.c-1;while(c>=0&&typeof calc.val(refName(c,A.r))==='number')c--;if(c<A.c-1)setCell(refName(A.c,A.r),`=SUM(${refName(c+1,A.r)}:${refName(A.c-1,A.r)})`);else return toast('Select numbers or a cell below them')}}else{const t=R.r2+1;for(let c=R.c1;c<=R.c2;c++)setCell(refName(c,t),`=SUM(${refName(c,R.r1)}:${refName(c,R.r2)})`)}commit()};
+ $('#sFx').onclick=()=>{const L=[['SUM','Adds numbers','=SUM(B2:B10)'],['AVERAGE','Mean of numbers','=AVERAGE(B2:B10)'],['MIN / MAX','Smallest / biggest','=MAX(B2:B10)'],['COUNT','How many numbers','=COUNT(B2:B10)'],['IF','Choose by a test','=IF(B2>=50,"Pass","Try again")'],['ROUND','Round a number','=ROUND(B2,1)'],['RANK','Position in a list','=RANK(E2,E$2:E$40)'],['COUNTIF','Count matching','=COUNTIF(G2:G40,"EE")'],['SUMIF','Add matching','=SUMIF(A2:A20,"Food",B2:B20)'],['CONCAT','Join text','=CONCAT(A2," ",B2)'],['TODAY','Today\'s date','=TODAY()']];
+  modal(`<h3>ƒx Insert a function</h3><div>${L.map(([n,d,ex])=>`<button class="frow" style="width:100%;text-align:left" data-ex='${esc(ex)}'><div style="flex:1"><b>${n}</b><div class="mut" style="font-size:13px">${d} · <code>${esc(ex)}</code></div></div></button>`).join('')}</div><div class="foot"><button class="btn ghost" onclick="closeModal()">Close</button></div>`,p=>p.onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;closeModal();startEdit(b.dataset.ex)})};
+ const sortBy=desc=>{const{mr}=used();const R=rect();let r1=R.r1===R.r2?1:R.r1,r2=R.r1===R.r2?mr:R.r2;const col=A.c;const hdr=r1===1&&typeof calc.val(refName(col,1))==='string'&&typeof calc.val(refName(col,2))==='number';if(hdr||r1===1&&(D.fmt[refName(col,1)]||{}).b)r1=2;if(r2<=r1)return;snap();
+  const rows=[];for(let r=r1;r<=r2;r++){const row={c:{},f:{},v:calc.val(refName(col,r)),orig:r};for(let c=0;c<COLS;c++){const k=refName(c,r);if(D.cells[k]!=null)row.c[c]=D.cells[k];if(D.fmt[k])row.f[c]=D.fmt[k]}rows.push(row)}
+  rows.sort((a,b)=>{const x=a.v,y=b.v;if(x===''&&y!=='')return 1;if(y===''&&x!=='')return-1;const r=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y));return desc?-r:r});
+  rows.forEach((row,i)=>{const r=r1+i;for(let c=0;c<COLS;c++){const k=refName(c,r);if(row.c[c]!=null)D.cells[k]=String(row.c[c]).startsWith('=')?String(row.c[c]).replace(/([A-Z])(\d+)/g,(m,cc,rr)=>+rr===row.orig?cc+r:m):row.c[c];else delete D.cells[k];if(row.f[c])D.fmt[k]=row.f[c];else delete D.fmt[k]}});commit();toast('Sorted')};
+ $('#sSortA').onclick=()=>sortBy(false);$('#sSortD').onclick=()=>sortBy(true);
+ const shiftRows=(from,d)=>{const nc={},nf={};const mv=(o,n)=>{for(const k in o){const p=parseRef(k);if(!p)continue;if(d<0&&p.r===from)continue;const r=p.r>=from+(d<0?1:0)?p.r+d:p.r;if(r>=1&&r<=ROWS)n[refName(p.c,r)]=o[k]}};mv(D.cells,nc);mv(D.fmt,nf);
+  for(const k in nc)if(typeof nc[k]==='string'&&nc[k].startsWith('='))nc[k]=nc[k].replace(/(\$?)([A-Z])(\$?)(\d+)/g,(m,a,c,b,r)=>+r>=from+(d<0?1:0)?a+c+b+(+r+d):m);D.cells=nc;D.fmt=nf};
+ $('#sRowI').onclick=()=>{snap();shiftRows(A.r,1);g.querySelectorAll('td[data-k]').forEach(t=>{t.textContent='';t.removeAttribute('style')});commit()};
+ $('#sRowD').onclick=()=>{snap();shiftRows(A.r,-1);g.querySelectorAll('td[data-k]').forEach(t=>{t.textContent='';t.removeAttribute('style')});commit()};
+ $('#sClear').onclick=()=>{snap();each(k=>{setCell(k,'');delete D.fmt[k]});g.querySelectorAll('td.sel').forEach(t=>t.removeAttribute('style'));commit()};
+ $('#sChart').onclick=()=>chartDialog(D,calc,rect());
+ $('#saveBtn').onclick=e=>saveMenu(e.currentTarget,[['xlsx','📊 Excel workbook (.xlsx)'],['csv','📃 CSV (.csv)'],['pdf','🖨️ Print or save as PDF']]);
+ $('#aiBtn').onclick=()=>sheetAI(D,()=>calc,rect,()=>{snap();commit()},each);
+ EDITOR={get:()=>D};
+ // column resize by dragging header edge
+ g.querySelectorAll('th[data-col]').forEach(th=>{th.addEventListener('mousemove',e=>{th.style.cursor=th.getBoundingClientRect().right-e.clientX<6?'col-resize':''});th.addEventListener('mousedown',e=>{if(th.getBoundingClientRect().right-e.clientX>=6)return;e.stopPropagation();e.preventDefault();const c=+th.dataset.col,x0=e.clientX,w0=th.offsetWidth;const mv=ev=>{const w=Math.max(40,w0+ev.clientX-x0);th.style.minWidth=th.style.width=w+'px';D.w[c]=w};const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);dirty()};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)},true)});
+ paintAll();$('#sc').focus();
+}
+function sheetAI(D,getCalc,rect,commit,each){
+ sidePanel('✨ Shule AI — numbers helper',`<div class="aig">
+  <button data-a="ins"><span>🔎</span>Insights</button><button data-a="fill"><span>🪄</span>Smart fill</button>
+  <button data-a="exp"><span>💡</span>Explain formula</button><button data-a="chart"><span>📈</span>Best chart</button>
+  <button data-a="grade"><span>🏫</span>Add CBC levels</button><button data-a="clean"><span>🧹</span>Tidy text</button></div>
+ <div style="font-weight:800">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div class="ask"><input id="aiIn" placeholder="e.g. Which formula shows the top student?"><button class="btn" id="aiGo">Ask</button></div><div id="aiOut"></div>
+ <p class="mut" style="font-size:12px;margin-top:12px">Select cells first, then choose a helper.</p>`,()=>{
+ const out=$('#aiOut'),show=h=>out.innerHTML=`<div class="out">${h}</div>`;
+ const selVals=()=>{const v=[];each(k=>v.push([k,getCalc().val(k)]));return v};
+ document.querySelector('#side .aig').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,R=rect();const calc=getCalc();
+  if(a==='ins'){let R2=R;if(R.r1===R.r2&&R.c1===R.c2){let mr=1;for(const k in D.cells){const p=parseRef(k);if(p&&p.c===R.c1)mr=Math.max(mr,p.r)}R2={...R,r1:1,r2:mr}}
+   const cols=[];for(let c=R2.c1;c<=R2.c2;c++){const n=[],lab=[];let head=calc.val(refName(c,R2.r1));for(let r=R2.r1;r<=R2.r2;r++){const v=calc.val(refName(c,r));if(typeof v==='number'){n.push(v);lab.push(calc.val(refName(0,r))||refName(c,r))}}if(typeof head==='number')head=CL(c);if(n.length)cols.push({h:head||CL(c),n,lab})}
+   if(!cols.length)return show('No numbers found. Select a column of numbers.');
+   show(cols.map(({h,n,lab})=>{const s=n.reduce((a,b)=>a+b,0),av=s/n.length,mx=Math.max(...n),mn=Math.min(...n),im=n.indexOf(mx),il=n.indexOf(mn);const half=Math.floor(n.length/2);const tr=n.length>=4?((n.slice(half).reduce((a,b)=>a+b,0)/(n.length-half))-(n.slice(0,half).reduce((a,b)=>a+b,0)/half)):0;
+    return`<h4>📊 ${esc(h)}</h4>Total <b>${fmtVal(Math.round(s*100)/100)}</b> · Average <b>${fmtVal(Math.round(av*100)/100)}</b><br>Highest <b>${fmtVal(mx)}</b> (${esc(lab[im])}) · Lowest <b>${fmtVal(mn)}</b> (${esc(lab[il])})<br>${n.filter(x=>x>=av).length} of ${n.length} are at or above average.${Math.abs(tr)>av*.05?`<br>Trend: ${tr>0?'📈 going up':'📉 going down'} down the list.`:''}<hr style="border:0;border-top:1px solid var(--line)">`}).join(''))}
+  if(a==='fill'){const res=smartFill(D,calc,R);if(!res)return show('Select a column or row where the first 2–3 cells show the pattern and the rest are empty — for example 1, 2, 3 or Monday, Tuesday.');commit();show('🪄 Filled '+res+' cells by following your pattern.')}
+  if(a==='exp'){const k=refName(R.c1,R.r1),f=D.cells[k];if(!f||!String(f).startsWith('='))return show('Click a cell with a formula (it starts with =).');show(`<h4>${esc(f)}</h4>${explainFormula(String(f))}<div style="margin-top:6px">Result: <b>${esc(fmtVal(calc.val(k),D.fmt[k]))}</b></div>`)}
+  if(a==='chart'){const v=selVals().filter(x=>typeof x[1]==='number').length;show(v<2?'Select labels and numbers first.':`${R.c2-R.c1>=2?'📊 Several columns → a <b>bar chart</b> compares them best.':v<=6?'🥧 A few parts of a whole → a <b>pie chart</b> or <b>bar chart</b>.':'📈 Many values in order → a <b>line chart</b> shows the trend.'}<button class="btn ghost full" id="mk" style="margin-top:8px">Make the chart</button>`);if($('#mk'))$('#mk').onclick=()=>chartDialog(D,calc,R)}
+  if(a==='grade'){const t=R.c2+1;if(t>=COLS)return;for(let r=R.r1;r<=R.r2;r++){const k=refName(R.c2,r);const v=calc.val(k);if(typeof v==='number')D.cells[refName(t,r)]=`=IF(${k}>=80,"EE",IF(${k}>=60,"ME",IF(${k}>=40,"AE","BE")))`}commit();show('🏫 Added CBC levels in column '+CL(t)+': EE ≥ 80, ME ≥ 60, AE ≥ 40, BE below 40. Change the numbers in the formula if your school uses other cut-offs.')}
+  if(a==='clean'){let n=0;each(k=>{const v=D.cells[k];if(typeof v==='string'&&!v.startsWith('=')){const c=v.trim().replace(/\s+/g,' ').replace(/\b\w/g,x=>x.toUpperCase()).replace(/\B\w+/g,x=>x.toLowerCase());if(c!==v){D.cells[k]=c;n++}}});commit();show('🧹 Tidied '+n+' cells: extra spaces removed and names capitalised.')}};
+ $('#aiGo').onclick=()=>{const q=$('#aiIn').value.trim();if(!q)return;const R=rect(),rows=[];for(let r=R.r1;r<=Math.min(R.r2,R.r1+40);r++){const row=[];for(let c=R.c1;c<=Math.min(R.c2,R.c1+10);c++)row.push(fmtVal(getCalc().val(refName(c,r))));rows.push(row.join('\t'))}askOnline(q,'Spreadsheet selection:\n'+rows.join('\n'),out)};
+ })}
+function smartFill(D,calc,R){const vert=R.r2>R.r1,len=vert?R.r2-R.r1+1:R.c2-R.c1+1;if(len<3)return 0;const at=i=>vert?refName(R.c1,R.r1+i):refName(R.c1+i,R.r1);
+ const known=[];for(let i=0;i<len;i++){const v=D.cells[at(i)];if(v==null||v==='')break;known.push(calc.val(at(i)))}if(!known.length||known.length>=len)return 0;
+ const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'],SW=['Jumatatu','Jumanne','Jumatano','Alhamisi','Ijumaa','Jumamosi','Jumapili'];
+ let gen=null;
+ if(known.every(x=>typeof x==='number')){const d=known.length>1?known[1]-known[0]:1;gen=i=>known[0]+d*i}
+ else{for(const L of[DAYS,MON,SW]){const short=L.map(x=>x.slice(0,3).toLowerCase()),s=String(known[0]).toLowerCase();let i0=L.findIndex(x=>x.toLowerCase()===s),sh=false;if(i0<0){i0=short.indexOf(s);sh=i0>=0}if(i0>=0){gen=i=>{const w=L[(i0+i)%L.length];return sh?w.slice(0,3):w};break}}
+  if(!gen){const m=String(known[0]).match(/^(.*?)(\d+)(\D*)$/);if(m){const m2=known[1]&&String(known[1]).match(/^(.*?)(\d+)(\D*)$/);const d=m2?(+m2[2]-+m[2])||1:1;gen=i=>m[1]+(+m[2]+d*i)+m[3]}}}
+ if(!gen)gen=i=>known[i%known.length];let n=0;for(let i=known.length;i<len;i++){D.cells[at(i)]=gen(i);n++}return n}
+function explainFormula(f){const F={SUM:'adds up',AVERAGE:'finds the average (mean) of',MIN:'finds the smallest value in',MAX:'finds the biggest value in',COUNT:'counts the numbers in',COUNTA:'counts the filled cells in',IF:'checks a condition and gives one answer if true and another if false',ROUND:'rounds a number',RANK:'gives the position of a value in a list',COUNTIF:'counts cells that match a rule in',SUMIF:'adds cells that match a rule in',AVERAGEIF:'averages cells that match a rule in',CONCAT:'joins text from',MEDIAN:'finds the middle value of',ABS:'removes the minus sign from',SQRT:'finds the square root of',TODAY:'shows today\'s date'};
+ const parts=[];(f.match(/[A-Z]+(?=\()/g)||[]).forEach(fn=>{if(F[fn]&&!parts.find(p=>p[0]===fn))parts.push([fn,F[fn]])});
+ const rngs=(f.match(/[A-Z]\d+:[A-Z]\d+/g)||[]).map(r=>{const[a,b]=r.split(':');return`<b>${r}</b> means all cells from ${a} to ${b}`});
+ const ops=[];if(/[^<>]=|<>|>=|<=|[<>]/.test(f.slice(1)))ops.push('compares values (> bigger than, < smaller than, = equal, <> not equal)');if(/[+\-*/^]/.test(f.replace(/[A-Z]\d+:[A-Z]\d+/g,'')))ops.push('does arithmetic (+ add, − subtract, * multiply, / divide, ^ power)');if(f.includes('$'))ops.push('$ keeps a reference fixed when you copy the formula');
+ return(parts.length?'<ul style="padding-left:18px;margin:4px 0">'+parts.map(([n,d])=>`<li><b>${n}</b> ${d}</li>`).join('')+'</ul>':'')+(rngs.length?'<div>'+rngs.join('<br>')+'</div>':'')+(ops.length?'<div style="margin-top:4px">It also '+ops.join('; ')+'.</div>':'')||'This formula uses cell references and arithmetic.'}
+function chartDialog(D,calc,R){const rows=[];for(let r=R.r1;r<=R.r2;r++){const row=[];for(let c=R.c1;c<=R.c2;c++)row.push(calc.val(refName(c,r)));rows.push(row)}
+ let data=rows;let hdr=null;if(rows.length>1&&rows[0].slice(1).every(v=>typeof v==='string'&&v)){hdr=rows[0];data=rows.slice(1)}
+ const labelsFirst=data.length&&typeof data[0][0]==='string';const labels=data.map((r,i)=>labelsFirst?String(r[0]):String(i+1));const series=[];const start=labelsFirst?1:0;
+ for(let c=start;c<(data[0]||[]).length;c++){const v=data.map(r=>typeof r[c]==='number'?r[c]:0);if(v.some(x=>x))series.push({n:hdr?String(hdr[c]):'Series '+(c-start+1),v})}
+ if(!series.length)return toast('Select labels and numbers (e.g. names and marks)');
+ modal(`<h3>📈 Chart</h3><div class="chips" id="ct"><button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="pie">Pie</button></div><canvas id="cv" width="720" height="400" style="width:100%;border:1px solid var(--line);border-radius:12px"></canvas><input class="in" id="ctt" value="${esc(hdr&&series.length===1?series[0].n:'My chart')}" placeholder="Chart title"><div class="foot"><button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" id="cdl">⬇️ Save picture</button></div>`,p=>{
+  let type='bar';const C=['#2D5BD0','#F5B700','#1E9E6A','#D2691E','#7A3FC4','#D93A3A','#0A8BA8','#8C2155'];
+  const draw=()=>{const cv=$('#cv'),x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#14212B';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText($('#ctt').value,W/2,28);x.font='13px sans-serif';
+   if(type==='pie'){const v=series[0].v,s=v.reduce((a,b)=>a+Math.max(0,b),0)||1;let a=-Math.PI/2;const cx=250,cy=220,r=150;v.forEach((y,i)=>{const d=Math.max(0,y)/s*Math.PI*2;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a,a+d);x.fillStyle=C[i%C.length];x.fill();a+=d});
+    x.textAlign='left';labels.forEach((l,i)=>{x.fillStyle=C[i%C.length];x.fillRect(450,70+i*24,14,14);x.fillStyle='#14212B';x.fillText(`${l} — ${fmtVal(v[i])} (${Math.round(Math.max(0,v[i])/s*100)}%)`,472,82+i*24)});return}
+   const all=series.flatMap(s=>s.v),mx=Math.max(0,...all),mn=Math.min(0,...all),L=60,T=50,Bm=H-60,Rm=W-20,sc=y=>Bm-(y-mn)/((mx-mn)||1)*(Bm-T);
+   x.strokeStyle='#E3EAF0';x.fillStyle='#5D6B76';x.textAlign='right';for(let i=0;i<=5;i++){const y=mn+(mx-mn)*i/5,py=sc(y);x.beginPath();x.moveTo(L,py);x.lineTo(Rm,py);x.stroke();x.fillText(fmtVal(Math.round(y*10)/10),L-6,py+4)}
+   const n=labels.length,gw=(Rm-L)/n;x.textAlign='center';labels.forEach((l,i)=>{x.fillStyle='#14212B';x.fillText(l.length>12?l.slice(0,11)+'…':l,L+gw*i+gw/2,Bm+18)});
+   series.forEach((s,si)=>{x.fillStyle=x.strokeStyle=C[si%C.length];if(type==='bar'){const bw=gw*.7/series.length;s.v.forEach((y,i)=>{const px=L+gw*i+gw*.15+bw*si;x.fillRect(px,Math.min(sc(y),sc(0)),bw-2,Math.abs(sc(y)-sc(0)))})}else{x.lineWidth=3;x.beginPath();s.v.forEach((y,i)=>{const px=L+gw*i+gw/2;i?x.lineTo(px,sc(y)):x.moveTo(px,sc(y))});x.stroke();s.v.forEach((y,i)=>{x.beginPath();x.arc(L+gw*i+gw/2,sc(y),4,0,7);x.fill()})}});
+   if(series.length>1){x.textAlign='left';series.forEach((s,i)=>{x.fillStyle=C[i%C.length];x.fillRect(L+i*150,H-22,12,12);x.fillStyle='#14212B';x.fillText(s.n,L+18+i*150,H-12)})}};
+  draw();$('#ct').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;type=b.dataset.t;$$('#ct button').forEach(x=>x.classList.toggle('on',x===b));draw()};$('#ctt').oninput=draw;
+  $('#cdl').onclick=()=>$('#cv').toBlob(b=>download(b,safeName($('#ctt').value)+'.png'))})}
+/* ---- XLSX / CSV ---- */
+function cellsToCsv(D){const calc=makeCalc(D.cells);let mr=0,mc=0;for(const k in D.cells){const p=parseRef(k);if(p){mr=Math.max(mr,p.r);mc=Math.max(mc,p.c)}}const o=[];for(let r=1;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){let v=calc.val(refName(c,r));v=v==null?'':String(v);row.push(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}o.push(row.join(','))}return o.join('\r\n')}
+function csvToCells(t){const cells={};let r=1,c=0,cur='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'&&t[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){if(cur!=='')cells[refName(c,r)]=cur;cur='';c++}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;if(cur!=='')cells[refName(c,r)]=cur;cur='';c=0;r++}else cur+=ch;if(c>=COLS||r>ROWS)break}if(cur!=='')cells[refName(c,r)]=cur;return cells}
+async function cellsToXlsx(D){const calc=makeCalc(D.cells);const byRow={};for(const k in D.cells){const p=parseRef(k);if(!p||D.cells[k]===''||D.cells[k]==null)continue;(byRow[p.r]=byRow[p.r]||[]).push([p.c,k])}
+ const fid=f=>!f?0:(f.b&&f.i?3:f.b?1:f.i?2:0)+(f.n==='2dp'?4:f.n==='pct'?8:f.n==='int'||f.n==='ksh'?12:0);
+ const rows=Object.keys(byRow).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r}">${byRow[r].sort((a,b)=>a[0]-b[0]).map(([c,k])=>{const raw=String(D.cells[k]),v=calc.val(k),s=fid(D.fmt[k]);const st=s?` s="${s}"`:'';
+  if(raw.startsWith('='))return typeof v==='number'?`<c r="${k}"${st}><f>${xesc(raw.slice(1))}</f><v>${v}</v></c>`:typeof v==='boolean'?`<c r="${k}"${st} t="b"><f>${xesc(raw.slice(1))}</f><v>${+v}</v></c>`:`<c r="${k}"${st} t="str"><f>${xesc(raw.slice(1))}</f><v>${xesc(v)}</v></c>`;
+  return typeof v==='number'?`<c r="${k}"${st}><v>${v}</v></c>`:`<c r="${k}"${st} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`}).join('')}</row>`).join('');
+ const cols=Object.keys(D.w||{}).length?'<cols>'+Object.entries(D.w).map(([c,w])=>`<col min="${+c+1}" max="${+c+1}" width="${Math.round(w/7)}" customWidth="1"/>`).join('')+'</cols>':'';
+ const xfs=[];for(const n of[0,4,10,3])for(const f of[0,1,2,3])xfs.push(`<xf numFmtId="${n}" fontId="${f}" fillId="0" borderId="0" xfId="0"${n?' applyNumberFormat="1"':''}${f?' applyFont="1"':''}/>`);
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ z.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>');
+ z.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+ z.file('xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="11"/><name val="Calibri"/></font><font><b/><i/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+ z.file('xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${rows}</sheetData></worksheet>`);
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function xlsxToCells(buf){const z=await JSZip.loadAsync(buf);const P=s=>new DOMParser().parseFromString(s,'application/xml');let ss=[];const sf=z.file('xl/sharedStrings.xml');if(sf){const d=P(await sf.async('string'));ss=[...d.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
+ const wsf=z.file('xl/worksheets/sheet1.xml')||z.file(/xl\/worksheets\/.*\.xml$/)[0];const d=P(await wsf.async('string'));const cells={},fmt={};
+ for(const c of d.getElementsByTagName('c')){const k=c.getAttribute('r');const p=parseRef(k);if(!p||p.c>=COLS||p.r>ROWS)continue;const f=c.getElementsByTagName('f')[0],v=c.getElementsByTagName('v')[0],t=c.getAttribute('t');
+  if(f&&f.textContent)cells[k]='='+f.textContent;else if(t==='s'&&v)cells[k]=ss[+v.textContent]||'';else if(t==='inlineStr')cells[k]=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(v)cells[k]=t==='str'?v.textContent:(isNaN(+v.textContent)?v.textContent:+v.textContent)}
+ return{cells,fmt}}
+
+/* ================= SLIDES (like PowerPoint) ================= */
+const THEMES={navy:['Navy','#0E3B5C','#FFFFFF','#F5B700','"Noto Sans",Arial,sans-serif','radial-gradient(circle at 90% 10%,rgba(245,183,0,.25),transparent 35%)'],
+ paper:['Paper','#FFFFFF','#14212B','#2D5BD0','Georgia,"Times New Roman",serif','linear-gradient(90deg,#2D5BD0 0 1.2%,transparent 1.2%)'],
+ sunrise:['Sunrise','#FFF4E6','#5E1E1E','#E8590C','"Noto Sans",Arial,sans-serif','radial-gradient(circle at 100% 100%,rgba(232,89,12,.25),transparent 40%)'],
+ forest:['Forest','#0F5132','#F0FFF4','#B7E4C7','"Noto Sans",Arial,sans-serif','linear-gradient(135deg,transparent 70%,rgba(183,228,199,.15) 70%)'],
+ neon:['Neon','#05070F','#E6F1FF','#00E5FF','"Noto Sans",Arial,sans-serif','linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px) 0 0/40px 40px'],
+ kitenge:['Kitenge','#FFF8E1','#3E2723','#C62828','"Noto Sans",Arial,sans-serif','repeating-linear-gradient(45deg,rgba(198,40,40,.12) 0 12px,rgba(245,183,0,.12) 12px 24px,rgba(27,94,32,.12) 24px 36px) 0 0/100% 5% no-repeat'],
+ purple:['Royal','#2E1A5E','#FFFFFF','#FFC94A','"Noto Sans",Arial,sans-serif','radial-gradient(circle at 0% 100%,rgba(255,201,74,.2),transparent 40%)'],
+ ocean:['Ocean','#E6F7FB','#023E52','#0A8BA8','"Noto Sans",Arial,sans-serif','linear-gradient(180deg,transparent 88%,rgba(10,139,168,.25) 88%)']};
+const themeVars=t=>{const T=THEMES[t]||THEMES.navy;return`--sbg:${T[1]};--sfg:${T[2]};--sacc:${T[3]};--sfont:${T[4]};--sdeco:${T[5]}`};
+function slideHTML(s,edit){const bl=t=>`<div class="sb2 bul" ${edit?'contenteditable="true"':''} data-p="${edit?'b':''}">${(t||'').split('\n').map(l=>`<div>${esc(l)||'<br>'}</div>`).join('')}</div>`;
+ const ttl=`<div class="st" ${edit?'contenteditable="true" data-p="t"':''}>${esc(s.t)||(edit?'':'')}</div>`;
+ if(s.l==='title')return`<div class="slide l-title">${ttl}<div class="sb2" ${edit?'contenteditable="true" data-p="b"':''}>${esc(s.b)}</div></div>`;
+ if(s.l==='two')return`<div class="slide">${ttl}<div class="cols">${bl(s.b).replace('sb2 bul','sb2 bul').replace('data-p="b"','data-p="b"')}${bl(s.b2).replace('data-p="b"','data-p="b2"')}</div></div>`;
+ if(s.l==='image')return`<div class="slide">${ttl}<div class="cols">${bl(s.b)}<div style="display:flex;align-items:center;justify-content:center">${s.img?`<img class="simg" src="${s.img}" alt="">`:`<div class="ph" style="font-size:3cqw;text-align:center">🖼️<br>${edit?'Click 🖼️ to add a picture':''}</div>`}</div></div></div>`;
+ return`<div class="slide">${ttl}${bl(s.b)}</div>`}
+function openSlides(f){
+ const D=f.data;let cur=0;
+ $('#main').innerHTML=`<div class="shell"><div class="work">
+ <div class="bar" id="pbar">
+  <button class="tb" id="pNew" title="New slide" style="width:auto;padding:0 10px">＋ Slide</button>
+  <select id="pLay" title="Layout"><option value="title">Title slide</option><option value="content">Title and bullets</option><option value="two">Two columns</option><option value="image">Bullets and picture</option></select>
+  <button class="tb" id="pDup" title="Duplicate">⧉</button><button class="tb" id="pUp" title="Move up">↑</button><button class="tb" id="pDn" title="Move down">↓</button><button class="tb" id="pDel" title="Delete slide">🗑️</button><span class="sep"></span>
+  <button class="tb" id="pImg" title="Picture">🖼️</button><select id="pTheme" title="Design">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t[0]}</option>`).join('')}</select><span class="sep"></span>
+  <button class="btn yellow" id="pPlay" style="min-height:36px;padding:6px 14px">▶ Present</button>
+ </div>
+ <div class="sl" style="flex:1;min-height:0"><div class="thumbs" id="pth"></div><div class="stagew"><div class="stage" id="pst"></div><textarea class="notes" id="pNotes" placeholder="Speaker notes — what you will say for this slide"></textarea></div></div>
+ </div></div>`;
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ const st=$('#pst');
+ const thumbs=()=>{const tw=Math.max(60,$('#pth').clientWidth-34);$('#pth').style.setProperty('--ms',(tw/960).toFixed(4));$('#pth').innerHTML=D.slides.map((s,i)=>`<div class="th ${i===cur?'on':''}" data-i="${i}"><small>${i+1}</small><div class="mini" style="${themeVars(D.theme)}">${slideHTML(s,false)}</div></div>`).join('')};
+ const show=()=>{const s=D.slides[cur];st.setAttribute('style',themeVars(D.theme));st.innerHTML=slideHTML(s,true);$('#pLay').value=s.l;$('#pTheme').value=D.theme;$('#pNotes').value=s.n||'';
+  st.querySelectorAll('[data-p]').forEach(el=>{if(!el.dataset.p)return;if(el.dataset.p==='t'&&!s.t)el.innerHTML='';el.setAttribute('data-ph',el.dataset.p==='t'?'Click to add title':'Click to add text');
+   el.addEventListener('input',()=>{const p=el.dataset.p;s[p]=p==='t'?el.innerText.trim():[...el.children].length&&el.classList.contains('bul')?[...el.children].map(d=>d.innerText.replace(/\n/g,' ')).join('\n').replace(/\n+$/,''):el.innerText;dirty();clearTimeout(show.t);show.t=setTimeout(thumbs,400)})});
+  thumbs()};
+ $('#pth').onclick=e=>{const t=e.target.closest('[data-i]');if(t){cur=+t.dataset.i;show()}};
+ $('#pNotes').oninput=e=>{D.slides[cur].n=e.target.value;dirty()};
+ $('#pNew').onclick=()=>{D.slides.splice(cur+1,0,{id:uid(),l:'content',t:'',b:'',n:''});cur++;show();dirty();st.querySelector('.st').focus()};
+ $('#pDup').onclick=()=>{D.slides.splice(cur+1,0,{...JSON.parse(JSON.stringify(D.slides[cur])),id:uid()});cur++;show();dirty()};
+ $('#pDel').onclick=()=>{if(D.slides.length<2)return toast('A presentation needs at least one slide');D.slides.splice(cur,1);cur=Math.max(0,cur-1);show();dirty()};
+ $('#pUp').onclick=()=>{if(!cur)return;[D.slides[cur-1],D.slides[cur]]=[D.slides[cur],D.slides[cur-1]];cur--;show();dirty()};
+ $('#pDn').onclick=()=>{if(cur>=D.slides.length-1)return;[D.slides[cur+1],D.slides[cur]]=[D.slides[cur],D.slides[cur+1]];cur++;show();dirty()};
+ $('#pLay').onchange=e=>{D.slides[cur].l=e.target.value;show();dirty()};
+ $('#pTheme').onchange=e=>{D.theme=e.target.value;show();dirty()};
+ $('#pImg').onclick=()=>{const p=$('#picker');p.accept='image/*';p.value='';p.onchange=async()=>{const fl=p.files[0];if(!fl)return;D.slides[cur].img=await shrinkImage(fl,1280);if(D.slides[cur].l!=='image')D.slides[cur].l='image';show();dirty()};p.click()};
+ $('#pPlay').onclick=()=>present(D,cur);
+ $('#saveBtn').onclick=e=>saveMenu(e.currentTarget,[['pptx','📽️ PowerPoint (.pptx)'],['pdf','🖨️ Print or save as PDF']]);
+ $('#aiBtn').onclick=()=>slidesAI(D,()=>cur,i=>{cur=i;show()});
+ EDITOR={get:()=>D};show();
+}
+function present(D,i){const m=document.createElement('div');m.className='present';document.body.appendChild(m);
+ const go=()=>{m.innerHTML=`<div class="stage" style="${themeVars(D.theme)}">${slideHTML(D.slides[i],false)}</div><div class="pc">${i+1} / ${D.slides.length} · ← → to move · Esc to finish</div>`};go();
+ try{m.requestFullscreen&&m.requestFullscreen()}catch(e){}
+ const end=()=>{document.removeEventListener('keydown',k);m.remove();try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+ const k=e=>{if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();if(i<D.slides.length-1){i++;go()}else end()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();if(i>0){i--;go()}}else if(e.key==='Escape')end()};
+ document.addEventListener('keydown',k);m.onclick=e=>{if(e.clientX<innerWidth/3){if(i>0){i--;go()}}else if(i<D.slides.length-1){i++;go()}else end()}}
+function renderPrintSlides(){const D=CUR.data;$('#printSlides').innerHTML=D.slides.map(s=>`<div class="stage" style="${themeVars(D.theme)};-webkit-print-color-adjust:exact;print-color-adjust:exact">${slideHTML(s,false)}</div>`).join('')}
+function slidesAI(D,getCur,goTo){
+ sidePanel('✨ Shule AI — presentation helper',`<div class="aig">
+  <button data-a="make"><span>🪄</span>Slides from notes</button><button data-a="topic"><span>💡</span>Slides from a topic</button>
+  <button data-a="design"><span>🎨</span>Design ideas</button><button data-a="notes"><span>🗣️</span>Write speaker notes</button>
+  <button data-a="check"><span>✅</span>Check my slides</button><button data-a="quiz"><span>❓</span>Add quiz slide</button></div>
+ <div style="font-weight:800">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div class="ask"><input id="aiIn" placeholder="e.g. Suggest a strong opening line"><button class="btn" id="aiGo">Ask</button></div><div id="aiOut"></div>`,()=>{
+ const out=$('#aiOut'),show=h=>out.innerHTML=`<div class="out">${h}</div>`;const refresh=i=>{dirty();goTo(i==null?getCur():i)};
+ document.querySelector('#side .aig').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='make')modal(`<h3>🪄 Slides from your notes</h3><p class="mut">Paste notes. Each heading, or each paragraph, becomes a slide; sentences become bullet points.</p><textarea id="nt" placeholder="# Water cycle&#10;Water evaporates from oceans and lakes.&#10;&#10;# Condensation&#10;Water vapour cools and forms clouds."></textarea><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="ok">Make slides</button></div>`,p=>p.querySelector('#ok').onclick=()=>{const S=notesToSlides($('#nt').value);if(!S.length)return;closeModal();S.forEach(s=>D.slides.push({id:uid(),...s}));refresh(D.slides.length-S.length);show('Added '+S.length+' slides.')});
+  if(a==='topic')modal(`<h3>💡 Slides from a topic</h3><input class="in" id="tp" placeholder="e.g. Climate change in Kenya"><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="ok">Make outline</button></div>`,p=>p.querySelector('#ok').onclick=()=>{const t=$('#tp').value.trim();if(!t)return;closeModal();const S=[{l:'title',t,b:'Your name · Grade · School'},{l:'content',t:'What is '+t+'?',b:'Explain it in one sentence\nA simple example from Kenya'},{l:'content',t:'Why it matters',b:'Who it affects\nWhy we should care'},{l:'two',t:'Facts and examples',b:'Fact\nFact',b2:'Example\nExample'},{l:'image',t:'A picture tells the story',b:'What the picture shows\nWhy it is important'},{l:'content',t:'What we can do',b:'At home\nAt school\nIn our community'},{l:'title',t:'Summary',b:'Three things to remember · Questions?'}];S.forEach(s=>D.slides.push({id:uid(),n:'',...s}));refresh(D.slides.length-S.length);show('Added an outline of '+S.length+' slides. Fill in your own facts — check them in your textbook. Online Shule AI can suggest content once switched on.')});
+  if(a==='design'){const ks=Object.keys(THEMES);D.theme=ks[(ks.indexOf(D.theme)+1)%ks.length];refresh();show('🎨 Trying the <b>'+THEMES[D.theme][0]+'</b> design. Tap again for the next one.')}
+  if(a==='notes'){let n=0;D.slides.forEach(s=>{if(s.n)return;const pts=(s.b||'').split('\n').filter(Boolean).concat((s.b2||'').split('\n').filter(Boolean));s.n=s.l==='title'?`Good morning everyone. Today I will talk about ${s.t}.`:`This slide is about ${(s.t||'this topic').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}. `+pts.map((p,i)=>(i===0?'First, ':i===pts.length-1?'Finally, ':'Next, ')+p.replace(/[.]$/,'').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+'.').join(' ');n++});refresh();show('🗣️ Wrote notes for '+n+' slides. Read them and change them into your own words.')}
+  if(a==='check'){const issues=[];D.slides.forEach((s,i)=>{const w=((s.b||'')+' '+(s.b2||'')).split(/\s+/).filter(Boolean).length,l=(s.b||'').split('\n').filter(Boolean).length;if(!s.t)issues.push([i,'No title']);if(w>45)issues.push([i,w+' words — too much text; aim for under 40']);if(l>6)issues.push([i,l+' bullets — keep it to 6 or fewer']);if((s.b||'').split('\n').some(x=>x.split(' ').length>14))issues.push([i,'A bullet is a long sentence — shorten it'])});if(D.slides.length>3&&!D.slides.some(s=>s.l==='image'))issues.push([0,'Add at least one picture to keep people interested']);
+   show(issues.length?`<h4>${issues.length} tips</h4>${issues.map(([i,m])=>`<div class="issue" style="cursor:pointer" data-go="${i}">Slide ${i+1}: ${esc(m)}</div>`).join('')}`:'<h4>🌟 Great slides!</h4>Clear titles, short points. Practise presenting with ▶ Present.');out.onclick=e=>{const g=e.target.closest('[data-go]');if(g)goTo(+g.dataset.go)}}
+  if(a==='quiz'){const txt=D.slides.map(s=>[s.t,s.b,s.b2].filter(Boolean).join('. ')).join('. ')+'.';const Q=AI.quiz(txt,3);if(!Q.length)return show('Add more sentences to your slides first.');D.slides.push({id:uid(),l:'content',t:'Quick quiz',b:Q.map((q,i)=>(i+1)+'. '+q.q).join('\n'),n:'Answers: '+Q.map((q,i)=>(i+1)+'. '+q.a).join(', ')});refresh(D.slides.length-1);show('Added a quiz slide. Answers are in the speaker notes.')}};
+ $('#aiGo').onclick=()=>{const q=$('#aiIn').value.trim();if(!q)return;const s=D.slides[getCur()];askOnline(q,`Slide title: ${s.t}\nSlide text: ${s.b}`,out)};
+ })}
+function notesToSlides(t){t=t.replace(/\r/g,'').trim();if(!t)return[];let blocks;
+ if(/^#+\s|^.+:\s*$/m.test(t)){blocks=[];let cur=null;t.split('\n').forEach(l=>{const h=l.match(/^#+\s*(.+)$/)||l.match(/^([^.!?]{2,60}):\s*$/);if(h){cur={t:h[1].trim(),b:[]};blocks.push(cur)}else if(l.trim()){if(!cur){cur={t:'',b:[]};blocks.push(cur)}cur.b.push(l.trim())}})}
+ else blocks=t.split(/\n{2,}/).map(p=>{const S=sentences(p);return{t:(S[0]||p).split(/\s+/).slice(0,6).join(' ').replace(/[.,;:]$/,''),b:S.length>1?S.slice(1):[p]}});
+ return blocks.map(b=>({l:'content',t:b.t,b:b.b.flatMap(x=>sentences(x).length>1?sentences(x):[x]).map(x=>x.replace(/^[-*•]\s*/,'').split(/\s+/).slice(0,14).join(' ')).slice(0,6).join('\n'),n:b.b.join(' ')}))}
+function docToSlides(pg){const parts=[];let cur=null;[...pg.children].forEach(n=>{if(/^H[12]$/.test(n.tagName)||n.classList.contains('title')){cur={t:n.innerText.trim(),b:[]};parts.push(cur)}else{const t=n.innerText.trim();if(!t)return;if(!cur){cur={t:CUR.name,b:[]};parts.push(cur)}if(n.tagName==='UL'||n.tagName==='OL')[...n.children].forEach(li=>cur.b.push(li.innerText.trim()));else sentences(t).forEach(s=>cur.b.push(s))}});
+ if(!parts.length)return toast('Write something first');
+ const slides=[{l:'title',t:CUR.name,b:'Made from my document'}].concat(parts.map(p=>({l:'content',t:p.t,b:p.b.map(x=>x.split(/\s+/).slice(0,14).join(' ')).slice(0,6).join('\n'),n:p.b.join(' ')})));
+ saveNow().then(()=>create('slides','blank',{name:CUR.name+' — slides',slides,theme:'navy'}))}
+/* ---- PPTX export ---- */
+function loadPptx(){return window.PptxGenJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='pptxgen.bundle.js';s.onload=ok;s.onerror=()=>no(new Error('PowerPoint tool missing'));document.head.appendChild(s)})}
+async function slidesToPptx(D){await loadPptx();const p=new PptxGenJS();p.layout='LAYOUT_16x9';p.title=CUR?CUR.name:'Presentation';p.company='Shule Office';const T=THEMES[D.theme]||THEMES.navy,h=c=>c.replace('#','');const font=/Georgia/.test(T[4])?'Georgia':'Calibri';
+ for(const s of D.slides){const sl=p.addSlide();sl.background={color:h(T[1])};
+  const bul=(t,x,y,w,hh)=>{const L=(t||'').split('\n').filter(Boolean);if(L.length)sl.addText(L.map(l=>({text:l,options:{bullet:{code:'25CF'},breakLine:true}})),{x,y,w,h:hh,fontFace:font,fontSize:22,color:h(T[2]),valign:'top',paraSpaceAfter:8})};
+  if(s.l==='title'){sl.addText(s.t||'',{x:.6,y:1.6,w:8.8,h:1.4,fontFace:font,fontSize:44,bold:true,align:'center',color:h(T[2])});sl.addShape(p.ShapeType.rect,{x:4.3,y:3.05,w:1.4,h:.08,fill:{color:h(T[3])},line:{color:h(T[3])}});if(s.b)sl.addText(s.b,{x:.6,y:3.3,w:8.8,h:.8,fontFace:font,fontSize:20,align:'center',color:h(T[2])})}
+  else{sl.addText(s.t||'',{x:.5,y:.35,w:9,h:.9,fontFace:font,fontSize:32,bold:true,color:h(T[2])});
+   if(s.l==='two'){bul(s.b,.5,1.4,4.3,3.8);bul(s.b2,5.2,1.4,4.3,3.8)}
+   else if(s.l==='image'){bul(s.b,.5,1.4,4.6,3.8);if(s.img)sl.addImage({data:s.img,x:5.3,y:1.4,w:4.2,h:3.6,sizing:{type:'contain',w:4.2,h:3.6}})}
+   else bul(s.b,.5,1.4,9,3.9)}
+  if(s.n)sl.addNotes(s.n)}
+ return p.write({outputType:'blob'})}
+
+/* ================= TYPING TUTOR ================= */
+const TL=[
+ ['home1','Home row: left hand','asdf asdf fdsa fdsa aa ss dd ff asdf fads sad dads fad',15],
+ ['home2','Home row: both hands','asdf jkl; asdf jkl; ask a lad; all fall; a sad lass; jak falls',15],
+ ['home3','Home row words','add dad sad lad fall ask flask salad all glad dash flash',18],
+ ['top','Top row','we were quiet; type your poet quote; write it out; you are top',18],
+ ['bottom','Bottom row','zinc van; mix can box; a calm brave man; move back now',18],
+ ['caps','Capitals and full stops','Amani reads. Baraka plays. Kenya is beautiful. Nairobi is busy.',20],
+ ['nums','Numbers','12 34 56 78 90. In 2026 Grade 7 has 45 learners and 3 teachers.',15],
+ ['common','Common words','the and you that was for are with his they this have from one had word what all',22],
+ ['swahili','Kiswahili','Habari yako mwalimu. Ninapenda kusoma vitabu. Shule yetu ni safi na nzuri sana.',20],
+ ['school','School sentences','Plants make food by photosynthesis. Water boils at one hundred degrees Celsius.',22],
+ ['punct','Punctuation','Wait! Is it ready? Yes, it is: bring pens, books and rulers; we start at 8:00.',18],
+ ['speed','1-minute speed test','',0]];
+const SPEED=['Every morning the school bus picks up learners from the estate.','Reading every day makes your vocabulary grow strong.','Kenya has beautiful mountains, lakes, forests and beaches.','Good friends help each other with homework and chores.','Practice makes perfect, so keep your fingers on the home row.','The farmer planted maize and beans before the long rains.','Computers help us learn, but people do the thinking.','Clean water and good food keep our bodies healthy.','Our class won the debate because we prepared well.','Saving a little money every week builds a good habit.'];
+const FIN={};[['`1qaz',1],['2wsx',2],['3edc',3],['4rfv5tgb',4],['6yhn7ujm',5],['8ik,',6],['9ol.',7],['0p;/-[\'=]',8]].forEach(([k,f])=>k.split('').forEach(c=>FIN[c]=f));FIN[' ']=0;
+const FNAME=['thumbs','left little','left ring','left middle','left pointer','right pointer','right middle','right ring','right little'];
+function openTyping(sub){
+ const P=JSON.parse(localStorage.getItem('shule-typing')||'{}');P.l=P.l||{};
+ if(!sub){$('#main').innerHTML=`<div class="ty"><div class="hero" style="background:linear-gradient(135deg,#3B2A7A,#7A3FC4)"><h1>⌨️ Typing tutor</h1><div style="opacity:.9">Learn to type with all ten fingers without looking. Keep your fingers on <b>A S D F</b> and <b>J K L ;</b> — feel the bumps on F and J.</div>${P.best?`<div style="margin-top:8px;font-weight:800">🏆 Best speed: ${P.best} words per minute</div>`:''}</div>
+  <div class="lessons">${TL.map(([id,t,,target],i)=>{const r=P.l[id];return`<button data-l="${id}"><span class="mut" style="font-size:12px">Lesson ${i+1}</span><b>${t}</b><span class="stars">${r?'★'.repeat(r.s)+'☆'.repeat(3-r.s):'☆☆☆'}</span><div class="mut" style="font-size:12px">${r?r.wpm+' wpm · '+r.acc+'%':target?'Goal: '+target+' wpm':'How fast are you?'}</div></button>`}).join('')}
+  ${localStorage.getItem('shule-typing-custom')?'<button data-l="custom"><span class="mut" style="font-size:12px">From my document</span><b>My own text</b><span class="stars">✍️</span></button>':''}</div>
+  <p class="mut" style="font-size:13px;margin-top:14px">Tip: in Docs, open ✨ Shule AI → “Practise typing this” to practise with your own writing.</p></div>`;
+  $('#main').onclick=e=>{const b=e.target.closest('[data-l]');if(b)location.hash='typing/'+b.dataset.l};return}
+ $('#main').onclick=null;
+ const L=sub==='custom'?['custom','My own text',localStorage.getItem('shule-typing-custom')||'',20]:TL.find(x=>x[0]===sub);if(!L){location.hash='typing';return}
+ const speed=L[0]==='speed';let text=speed?[...SPEED].sort(()=>Math.random()-.5).join(' '):L[2];
+ let pos=0,errs=0,typed=[],t0=0,timer=null,done=false;
+ $('#main').innerHTML=`<div class="ty"><div style="display:flex;align-items:center;gap:8px"><button class="btn ghost" onclick="location.hash='typing'">‹ Lessons</button><b style="font-size:18px;flex:1">${esc(L[1])}</b><button class="btn ghost" id="tR">↺ Restart</button></div>
+ <div class="tpanel"><div class="tstats"><div><b id="tW">0</b>words/min</div><div><b id="tA">100%</b>accuracy</div><div><b id="tT">${speed?'60':'0'}</b>seconds</div><div><b id="tP">0%</b>done</div></div>
+ <div class="ttext" id="tx" tabindex="0" aria-label="Type the text shown"></div><input class="tin" id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+ <div class="mut" style="text-align:center;margin-top:8px" id="tHint">Click the text and start typing. Use the finger shown in colour.</div>
+ <div class="kb" id="kb"></div><div class="hands">${FNAME.slice(1).map((n,i)=>`<span class="f${i+1}">${n}</span>`).join('')}<span class="f0">thumbs: space</span></div></div></div>`;
+ const rowsK=['`1234567890-=','qwertyuiop[]',"asdfghjkl;'",'zxcvbnm,./'];
+ $('#kb').innerHTML=rowsK.map((r,i)=>`<div class="kr" style="margin-left:${[0,22,34,56][i]}px">${r.split('').map(c=>`<span class="k f${FIN[c]||8}" data-k="${esc(c)}">${esc(c)}</span>`).join('')}</div>`).join('')+`<div class="kr"><span class="k f0 sp" data-k=" ">space</span></div>`;
+ const draw=()=>{$('#tx').innerHTML=text.split('').map((c,i)=>`<span class="${i<pos?(typed[i]?'ok':'bad'):i===pos?'cur':''}">${c===' '?'&nbsp;':esc(c)}</span>`).join('')+'';
+  $$('.k.next').forEach(k=>k.classList.remove('next'));const nc=(text[pos]||'').toLowerCase();const ke=$(`.k[data-k="${CSS.escape(nc)}"]`);if(ke)ke.classList.add('next');
+  if(nc&&!done){const f=FIN[nc]??8;$('#tHint').textContent=`Next: “${text[pos]===' '?'space':text[pos]}” — use your ${FNAME[f]} finger${text[pos]!==text[pos].toLowerCase()?' and Shift with the other hand':''}`}
+  const el=$('#tx .cur');if(el)el.scrollIntoView({block:'nearest'})};
+ const stats=()=>{const s=Math.max(1,(Date.now()-t0)/1000);const ok=typed.filter(Boolean).length;const wpm=t0?Math.round(ok/5/(s/60)):0,acc=pos?Math.max(0,Math.round((pos-errs)/(pos)*100)):100;$('#tW').textContent=wpm;$('#tA').textContent=acc+'%';$('#tT').textContent=speed?Math.max(0,60-Math.floor(s)):Math.floor(s);$('#tP').textContent=Math.round(pos/text.length*100)+'%';return{wpm,acc}};
+ const finish=()=>{done=true;clearInterval(timer);const{wpm,acc}=stats();const target=L[3]||25;const s=acc<85?0:(wpm>=target&&acc>=95?3:wpm>=target*.7&&acc>=90?2:1);
+  const prev=P.l[L[0]];if(!prev||wpm>prev.wpm||s>prev.s)P.l[L[0]]={wpm,acc,s:Math.max(s,prev?prev.s:0)};if(wpm>(P.best||0)&&acc>=85)P.best=wpm;localStorage.setItem('shule-typing',JSON.stringify(P));
+  modal(`<div style="text-align:center"><div style="font-size:54px">${s===3?'🏆':s===2?'🌟':s===1?'👍🏾':'💪🏾'}</div><h3>${wpm} words per minute · ${acc}% accuracy</h3><div style="font-size:28px;color:var(--bus)">${'★'.repeat(s)+'☆'.repeat(3-s)}</div><p class="mut">${s===3?'Excellent! Try the next lesson.':acc<90?'Slow down a little — accuracy first, speed comes later.':'Good! Practise again to reach '+target+' words per minute.'}</p></div><div class="foot" style="justify-content:center"><button class="btn ghost" id="again">Try again</button><button class="btn" id="next">Next lesson ›</button></div>`,p=>{p.querySelector('#again').onclick=()=>{closeModal();openTyping(sub)};p.querySelector('#next').onclick=()=>{closeModal();const i=TL.findIndex(x=>x[0]===L[0]);location.hash='typing/'+(TL[i+1]||TL[0])[0]}})};
+ const press=ch=>{if(done)return;if(!t0){t0=Date.now();timer=setInterval(()=>{stats();if(speed&&Date.now()-t0>=60000)finish()},250)}
+  const ok=ch===text[pos];typed[pos]=ok;if(!ok)errs++;pos++;
+  const kk=$(`.k[data-k="${CSS.escape(ch.toLowerCase())}"]`);if(kk){kk.style.filter='brightness(.85)';setTimeout(()=>kk.style.filter='',120)}
+  if(speed&&pos>text.length-40)text+=' '+SPEED[Math.floor(Math.random()*SPEED.length)];
+  if(pos>=text.length)finish();draw();stats()};
+ const tin=$('#tin');const focus=()=>tin.focus();$('#tx').onclick=focus;
+ tin.addEventListener('keydown',e=>{if(e.key==='Backspace'){e.preventDefault();if(pos>0&&!done){pos--;typed.length=pos;draw();stats()}return}if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();press(e.key)}});
+ tin.addEventListener('input',()=>{const v=tin.value;tin.value='';for(const c of v)press(c)});
+ $('#tR').onclick=()=>{clearInterval(timer);openTyping(sub)};
+ draw();focus();
+}
+
+/* ================= start ================= */
+if(new URLSearchParams(location.search).get('embed')||IS_DESKTOP){$('#back').title='Home';if(IS_DESKTOP)$('#back').style.display='none'}
+route();
+</script>
+</body>
+</html>
