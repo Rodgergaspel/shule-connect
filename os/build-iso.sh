@@ -38,7 +38,7 @@ apt-get install -y $(cat /tmp/packages.txt) zstd
 # App Center: Windows apps (Wine, 64- and 32-bit), USB sticks mount by themselves, Android window (Weston)
 [ -s /tmp/apps-packages.txt ] && { apt-get install -y $(cat /tmp/apps-packages.txt) || echo "WARNING: Windows app support could not be installed"; }
 # Android apps (Waydroid, from its official repository)
-if curl -fsSL https://repo.waydro.id -o /tmp/waydroid-repo.sh && bash /tmp/waydroid-repo.sh -s noble && apt-get update -qq && apt-get install -y waydroid dnsmasq-base; then
+if curl -fsSL https://repo.waydro.id -o /tmp/waydroid-repo.sh && bash /tmp/waydroid-repo.sh noble && apt-get update -qq && apt-get install -y waydroid dnsmasq-base; then
   systemctl enable waydroid-container.service >/dev/null 2>&1 || true
 else echo "WARNING: Android support (Waydroid) could not be installed"; fi
 apt-get install -y /tmp/shule.deb

@@ -167,7 +167,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: android, path: site/download }
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with: { path: site }
       - id: deploy
         uses: actions/deploy-pages@v4
