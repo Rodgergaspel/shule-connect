@@ -300,6 +300,8 @@ nav.tabs button.on svg{stroke:var(--navy2)}
 <script src="config.js"></script>
 <script src="services.js"></script>
 <script>
+/* ---------- live mode: DEMO_MODE:false in config.js hides demo-only tools ---------- */
+const IS_LIVE=!!(window.SVC&&SVC.cfg.DEMO_MODE===false);
 /* ---------- icons ---------- */
 const I={
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
@@ -812,7 +814,7 @@ VIEWS.home=el=>{
  el.innerHTML=`
  <div class="hello"><small>${greet} 👋</small><h2>${(TR[myLang()]||{hi:'Hi'}).hi}, ${firstName(USER.n)}</h2>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">${ROLES[USER.role]}</span>${sch?`<span class="chip g">${sch.n}</span>`:''}${isMinor()?'<span class="chip y">🛡 Safe mode</span>':''}${['police','driver','admin','staff'].includes(USER.role)?'':`<span class="chip" style="cursor:pointer" onclick="levelSheet()">${BANDS[myBand()][0]} ${BANDS[myBand()][1]}</span>`}<span class="chip" style="cursor:pointer" onclick="countrySheet()">${C().f} ${LANGS[myLang()]}</span></div><button class="hsearch" onclick="searchSheet()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>What do you need today?</button></div>
- ${!USER.approved?`<div class="card" style="background:#FFF8E1;border-color:#F6DE8D"><b>⏳ Waiting for approval</b><div class="mut" style="margin:4px 0 10px">${USER.role==='student'?'Your parent must approve your account.':sch?sch.n+'’s administrator must confirm your details.':'Your account is being checked.'} Bus tracking, notices and class info unlock after approval.</div><button class="btn ghost full" onclick="USER.approved=true;saveUser();DB.pending=DB.pending.filter(p=>!p.me);saveDB('pending');render();toast('Account approved (demo)','teacher')">Simulate approval (demo)</button></div>`:''}
+ ${!USER.approved?`<div class="card" style="background:#FFF8E1;border-color:#F6DE8D"><b>⏳ Waiting for approval</b><div class="mut" style="margin:4px 0 10px">${USER.role==='student'?'Your parent must approve your account.':sch?sch.n+'’s administrator must confirm your details.':'Your account is being checked.'} Bus tracking, notices and class info unlock after approval.</div>${IS_LIVE?'':`<button class="btn ghost full" onclick="USER.approved=true;saveUser();DB.pending=DB.pending.filter(p=>!p.me);saveDB('pending');render();toast('Account approved (demo)','teacher')">Simulate approval (demo)</button>`}</div>`:''}
  ${homeActive()?`<div class="card row" onclick="go('homework')" style="cursor:pointer;background:#E3F5EC;border-color:#BFE6D2"><span style="font-size:26px">🏠</span><div style="flex:1"><b>Learning from home · get well soon!</b><div class="mut">Free lessons from your school, class notes and homework</div></div><span class="mut">›</span></div>`:''}
  ${missingBanners()}${alertBanners()}${member(0)?busAlertBanner():''}
  ${quickGrid()}${recentRow()}${holdBanner()}${holidayBanners()}${top}${roleCard}${notice}
@@ -846,7 +848,7 @@ VIEWS.bus=el=>{
   <div class="row mut" style="font-size:13px;gap:16px;flex-wrap:wrap"><span>🚌 KDA 482Q</span><span>👤 Driver: Peter M.</span><span>👥 28 learners</span></div>
  </div>
  <div class="card"><div class="sec-t" style="margin-top:0">Stops</div><div class="stops" id="stopList"></div></div>
- <div class="row" style="gap:10px"><button class="btn ghost" style="flex:1" id="ffBtn">${BUS.speed===1?'⏩ Speed up demo':'▶ Normal speed'}</button><button class="btn yellow" style="flex:1" onclick="sheet(alertSheet())">${ic('bell')}Alerts</button></div>
+ <div class="row" style="gap:10px">${IS_LIVE?'':`<button class="btn ghost" style="flex:1" id="ffBtn">${BUS.speed===1?'⏩ Speed up demo':'▶ Normal speed'}</button>`}<button class="btn yellow" style="flex:1" onclick="sheet(alertSheet())">${ic('bell')}Alerts</button></div>
  <p class="demo">Demo: the bus position is simulated. In the real app it comes from the driver’s phone GPS.</p>`;
  const T0=TRIPS[BUS.trip];
  makeMap($('#busMap'),{height:Math.min(360,Math.round(innerHeight*.42)),route:true,fleet:false,pin:false,schoolsOnly:[0],schoolLabels:true,venue:BUS.trip==='ev',onHit:mapHit,fit:f=>f([...T0.R.xy,P(SCHOOLS[0].ll)],.75)});
@@ -860,7 +862,7 @@ VIEWS.bus=el=>{
  }
  draw();
  $('#tripChips').onclick=e=>{const k=e.target.dataset.k;if(!k)return;BUS.trip=k;BUS.prog=0;BUS.speed=1;render();toast('Now tracking: '+TRIPS[k].name,'bus')};
- $('#ffBtn').onclick=()=>{BUS.speed=BUS.speed===1?6:1;$('#ffBtn').textContent=BUS.speed===1?'⏩ Speed up demo':'▶ Normal speed'};
+ if($('#ffBtn'))$('#ffBtn').onclick=()=>{BUS.speed=BUS.speed===1?6:1;$('#ffBtn').textContent=BUS.speed===1?'⏩ Speed up demo':'▶ Normal speed'};
  document.addEventListener('bustick',draw);cleanup=()=>document.removeEventListener('bustick',draw);
 };
 
@@ -1157,12 +1159,12 @@ VIEWS.more=el=>{
   <div class="timeline" style="margin-top:10px;font-size:13.5px"><div>🪪 ${USER.idl}</div><div>📱 ${USER.phone}</div>${USER.child?`<div>👧🏾 ${USER.child}</div>`:''}${USER.grade?`<div>🎒 ${USER.grade}</div>`:''}${isMinor()?'<div>🛡 Safe mode on — no payments, chats visible to parent, bookings need parent approval</div>':''}${USER.verified?'<div>🙂🎙 Face & voice verified</div>':''}<div>🏠 ${homeActive()?'Learning from home until '+myAbs().to:myAbs()?'Learn-from-home request pending':'At school'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="absenceSheet()">${myAbs()?'View':'Can’t attend?'}</a></div><div>🤝 ${isSponsored()?'Sponsored learner — all lessons free':'Free sponsored learning'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="sponsorSheet()">${isSponsored()?'View':'Apply'}</a></div><div>📶 Low-data mode: <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="S.lowData=!S.lowData;save();render();toast(S.lowData?'Low-data mode on — lessons start as audio':'Low-data mode off','bell')">${S.lowData?'On':'Off'}</a></div><div>${C().f} ${C().n} · ${LANGS[myLang()]} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="countrySheet()">Change</a></div><div>${BANDS[myBand()][0]} Level: ${BANDS[myBand()][1]} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="levelSheet()">Change</a></div><div>${USER.faith?FAITHS[USER.faith][0]+' '+FAITHS[USER.faith][1]:'🕊 Faith not set'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="faithSheet()">Change</a></div></div></div>
  ${moreGroups()}
  <button class="card row" style="width:100%;text-align:left" onclick="whatsNew(true)"><span style="font-size:22px">✨</span><div style="flex:1"><b>What’s new</b><div class="mut" style="font-size:12.5px">Shule Connect ${APP_VERSION}</div></div><span class="mut">›</span></button>
- <div class="card" style="background:var(--sky);border:0"><b>Demo: switch role</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="sw">${Object.entries(DEMO_USERS).map(([k,u])=>`<button class="chip" style="padding:8px 12px;font-size:13px;${u.role===USER.role&&u.n===USER.n?'background:var(--navy);color:#fff':''}" data-d="${k}">${ROLES[u.role]}</button>`).join('')}</div></div>
+ ${IS_LIVE?'':`<div class="card" style="background:var(--sky);border:0"><b>Demo: switch role</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="sw">${Object.entries(DEMO_USERS).map(([k,u])=>`<button class="chip" style="padding:8px 12px;font-size:13px;${u.role===USER.role&&u.n===USER.n?'background:var(--navy);color:#fff':''}" data-d="${k}">${ROLES[u.role]}</button>`).join('')}</div></div>`}
  <button class="btn ghost full" style="margin-bottom:10px" onclick="aboutSheet()">ⓘ About Shule Connect</button>
- <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" id="out">Sign out</button><button class="btn ghost" style="flex:1" id="rst">Reset demo</button></div>`;
- $('#sw').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
+ <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" id="out">Sign out</button>${IS_LIVE?'':'<button class="btn ghost" style="flex:1" id="rst">Reset demo</button>'}</div>`;
+ if($('#sw'))$('#sw').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
  $('#out').onclick=()=>{USER=null;store.set('user',null);go('register')};
- $('#rst').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap to confirm';return}try{Object.keys(localStorage).filter(k=>k.startsWith('shule_')).forEach(k=>localStorage.removeItem(k))}catch(_){}location.hash='register';location.reload()};
+ if($('#rst'))$('#rst').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap to confirm';return}try{Object.keys(localStorage).filter(k=>k.startsWith('shule_')).forEach(k=>localStorage.removeItem(k))}catch(_){}location.hash='register';location.reload()};
 };
 
 VIEWS.schools=el=>{
@@ -1353,9 +1355,9 @@ VIEWS.register=el=>{
   <button class="card row" style="width:100%;text-align:left;cursor:pointer" onclick="countrySheet()"><span style="font-size:28px">${C().f}</span><div style="flex:1"><b>${C().n} · ${LANGS[myLang()]}</b><div class="mut">Country & language — tap to change</div></div><span class="mut">›</span></button>
   <div class="sec-t">I am a…</div>
   <div class="list" id="roles">${RO.map(([k,e,t,d])=>`<div class="card row" data-r="${k}" style="cursor:pointer"><span style="font-size:28px">${e}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div><span class="mut">›</span></div>`).join('')}</div>
-  <div class="card" style="background:var(--sky);border:0"><b>Just exploring?</b><div class="mut" style="margin:4px 0 10px">Open the demo as:</div><div style="display:flex;gap:8px;flex-wrap:wrap" id="demoAs">${Object.entries(DEMO_USERS).map(([k,u])=>`<button class="chip" style="padding:8px 12px;font-size:13px" data-d="${k}">${ROLES[u.role]}</button>`).join('')}</div></div>`;
+  ${IS_LIVE?'':`<div class="card" style="background:var(--sky);border:0"><b>Just exploring?</b><div class="mut" style="margin:4px 0 10px">Open the demo as:</div><div style="display:flex;gap:8px;flex-wrap:wrap" id="demoAs">${Object.entries(DEMO_USERS).map(([k,u])=>`<button class="chip" style="padding:8px 12px;font-size:13px" data-d="${k}">${ROLES[u.role]}</button>`).join('')}</div></div>`}`;
   $('#roles').onclick=e=>{const c=e.target.closest('[data-r]');if(c){role=c.dataset.r;step2()}};
-  $('#demoAs').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
+  if($('#demoAs'))$('#demoAs').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
  }
  function step2(){
   const st=role==='student',tsc=role==='teacher'||role==='freelance';
@@ -1418,11 +1420,11 @@ VIEWS.register=el=>{
   let code=null;const live=SVC.auth.live();
   el.innerHTML=`<h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Confirm your phone</h2>
   <p class="mut">We sent a 6-digit code by SMS to <b>${maskPhone(form.phone)}</b>.</p>
-  <div class="card" id="dCode" style="background:#FFF8E1;border-color:#F6DE8D;margin-top:12px">${live?'Sending…':'<span class="mut">Getting demo code…</span>'}</div>
+  <div class="card" id="dCode" style="background:#FFF8E1;border-color:#F6DE8D;margin-top:12px">${live?'Sending…':'<span class="mut">Getting your code…</span>'}</div>
   <input class="in" id="otp" inputmode="numeric" maxlength="6" placeholder="••••••" style="font-size:24px;letter-spacing:10px;text-align:center">
   <div id="oerr" style="color:var(--red);font-weight:700;font-size:13.5px;margin-top:8px"></div>
   <button class="btn full" style="margin-top:12px" id="vOtp">Verify</button>`;
-  SVC.auth.sendCode(form.phone).then(r=>{code=r.code||null;$('#dCode').innerHTML=r.demo?`<span class="mut">Demo code:</span> <b style="letter-spacing:3px">${r.code}</b>`:'✅ Code sent by SMS'}).catch(e=>{$('#dCode').innerHTML='<b style="color:var(--red)">Could not send SMS: '+(e.message||'')+'</b>'});
+  SVC.auth.sendCode(form.phone).then(r=>{code=r.code||null;$('#dCode').innerHTML=r.demo?`<span class="mut">${IS_LIVE?'Your sign-in code:':'Demo code:'}</span> <b style="letter-spacing:3px">${r.code}</b>`:'✅ Code sent by SMS'}).catch(e=>{$('#dCode').innerHTML='<b style="color:var(--red)">Could not send SMS: '+(e.message||'')+'</b>'});
   $('#vOtp').onclick=async()=>{$('#vOtp').disabled=true;const ok=await SVC.auth.verify(form.phone,$('#otp').value.trim(),code);$('#vOtp').disabled=false;if(!ok){$('#oerr').textContent='That code is not right. Try again.';return}stepDone()};
  }
  function stepDone(){
@@ -1632,7 +1634,7 @@ VIEWS.games=el=>{
   <div style="opacity:.9;font-size:13px;margin:4px 0 10px">Time in Learn, Revision papers and teacher lessons counts. It resets every day.</div>
   <div class="qbar" style="background:rgba(255,255,255,.25);margin:0 0 6px"><i id="lp" style="width:${pct}%"></i></div>
   <div class="row" style="font-size:13px;font-weight:700"><span style="flex:1" id="lt">${fmtDur(s)} of 4h learned today</span>${un?'':`<span>${fmtDur(NEED-s)} to go</span>`}</div>
-  ${un?'':`<div class="row" style="gap:8px;margin-top:12px"><button class="btn yellow" style="flex:1" onclick="go('revision')">📚 Start learning</button><button class="btn" style="flex:1;background:rgba(255,255,255,.18)" id="skip">+1 hour (demo)</button></div>`}</div>
+  ${un?'':`<div class="row" style="gap:8px;margin-top:12px"><button class="btn yellow" style="flex:1" onclick="go('revision')">📚 Start learning</button>${IS_LIVE?'':'<button class="btn" style="flex:1;background:rgba(255,255,255,.18)" id="skip">+1 hour (demo)</button>'}</div>`}</div>
  <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Shule Coins · ${S.certs.length} certificates</b><div class="mut">Play solo, vs your class, or in the ${REGION} levels</div></div><span class="mut">›</span></div>
  ${GAMES.map(g=>`<div class="card" style="${un?'':'opacity:.6'}"><div class="row" style="align-items:flex-start"><span style="font-size:36px">${g.e}</span><div style="flex:1"><b style="font-size:16px">${g.n}</b><div class="mut">${g.d}</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="chip">⏱ ${g.t}</span><span class="chip y">Best: ${S['best_'+g.id]||0}</span><span class="chip g">🌍 Level ${S.reg[g.id]||1}</span></div></div></div><button class="btn ${un?'':'ghost'} full" style="margin-top:12px" data-g="${g.id}">${un?'▶ Play':'🔒 Locked'}</button></div>`).join('')}`;
  if($('#skip'))$('#skip').onclick=()=>{addLearn(3600);render()};
@@ -2169,7 +2171,7 @@ function absenceSheet(){
  const a=myAbs();
  if(a){sheet(`<h3>🏠 Learning from home</h3><div style="margin:8px 0"><span class="chip ${a.status==='Approved'?'g':'y'}">${a.status}</span></div>
   <div class="timeline" style="font-size:14px"><div>Reason: ${a.reason}</div><div>From ${a.from} to ${a.to}</div>${a.note?`<div>Note: ${a.note}</div>`:''}</div>
-  ${a.status==='Approved'?`<div class="card" style="background:#E3F5EC;border-color:#BFE6D2;margin-top:10px;font-size:14px">✅ All lessons from ${SCHOOLS[USER.school].n} teachers are <b>free</b>, plus your class notes and homework. Get well soon! 💚</div>`:`<p class="mut" style="margin-top:8px">Your class teacher will confirm. Lessons from your school become free once approved.</p><button class="btn ghost full" onclick="myAbs().status='Approved';saveDB('absence');closeSheet();render();toast('Approved by class teacher (demo)','teacher')">Simulate class-teacher approval (demo)</button>`}
+  ${a.status==='Approved'?`<div class="card" style="background:#E3F5EC;border-color:#BFE6D2;margin-top:10px;font-size:14px">✅ All lessons from ${SCHOOLS[USER.school].n} teachers are <b>free</b>, plus your class notes and homework. Get well soon! 💚</div>`:`<p class="mut" style="margin-top:8px">Your class teacher will confirm. Lessons from your school become free once approved.</p>${IS_LIVE?'':`<button class="btn ghost full" onclick="myAbs().status='Approved';saveDB('absence');closeSheet();render();toast('Approved by class teacher (demo)','teacher')">Simulate class-teacher approval (demo)</button>`}`}
   <button class="btn ghost full" style="margin-top:8px" onclick="DB.absence=DB.absence.filter(x=>x.n!==USER.n);saveDB('absence');closeSheet();render();toast('Welcome back to school! 🎒','book')">I’m back at school</button>`);return}
  if(!member(USER.school)){toast('Learning from home is for approved members of a school','alert');return}
  sheet(`<h3>🏠 Can’t go to school?</h3><p class="mut" style="margin-bottom:8px">If you’re sick or can’t attend, your class teacher can give you <b>free lessons from your own school</b>, class notes and homework until you’re back.</p>
@@ -2187,7 +2189,7 @@ function absenceSheet(){
 function sponsorSheet(){
  const pend=DB.pending.find(p=>p.role==='sponsor'&&p.n===USER.n);
  if(isSponsored()){sheet(`<h3>🤝 Sponsored learner</h3><p style="margin:8px 0">All online lessons are <b>free</b> for you, paid by sponsors and donations. Keep learning! 💛</p><button class="btn full" onclick="closeSheet()">OK</button>`);return}
- if(pend){sheet(`<h3>🤝 Sponsored learning</h3><div style="margin:8px 0"><span class="chip y">Waiting for the school</span></div><p class="mut">The school confirms your request privately. Only the head teacher sees the reason.</p><button class="btn ghost full" style="margin-top:10px" onclick="DB.sponsored.push(USER.n);saveDB('sponsored');DB.pending=DB.pending.filter(p=>!(p.role==='sponsor'&&p.n===USER.n));saveDB('pending');closeSheet();render();toast('Sponsored access approved (demo)','heart')">Simulate approval (demo)</button>`);return}
+ if(pend){sheet(`<h3>🤝 Sponsored learning</h3><div style="margin:8px 0"><span class="chip y">Waiting for the school</span></div><p class="mut">The school confirms your request privately. Only the head teacher sees the reason.</p>${IS_LIVE?'':`<button class="btn ghost full" style="margin-top:10px" onclick="DB.sponsored.push(USER.n);saveDB('sponsored');DB.pending=DB.pending.filter(p=>!(p.role==='sponsor'&&p.n===USER.n));saveDB('pending');closeSheet();render();toast('Sponsored access approved (demo)','heart')">Simulate approval (demo)</button>`}`);return}
  sheet(`<h3>🤝 Free sponsored learning</h3><p class="mut" style="margin-bottom:8px">For learners in marginalised or remote areas, or families who can’t afford lessons. Sponsors and donations pay — all lessons become free. The reason stays private with the head teacher.</p>
  <div class="types" id="sr">${['🏜 Marginalised / remote area','💼 Family can’t afford','♿ Learner with special needs','🏠 Orphan / child-headed home','✍️ Other'].map(x=>`<button data-r="${x}">${x}</button>`).join('')}</div>
  <label class="l">County</label><input class="in" id="sc" placeholder="e.g. Turkana, Marsabit, Kwale">
@@ -2303,7 +2305,7 @@ function mobilePay({amount,purpose,label,teacher,onPaid}){
  <div id="mpS" class="mut" style="font-size:13px;margin-top:8px"></div>
  <button class="btn full" style="margin-top:12px" id="mpGo">Send payment prompt</button>
  ${purpose==='lesson'||purpose==='donation'?splitLine(amount,teacher||null):''}
- <p class="demo">${live.mpesa||live.momo?'You confirm with your PIN on your phone. We never see your PIN.':'Demo — no real money moves. Connect M-Pesa / MTN MoMo in config.js to go live.'}</p>`);
+ <p class="demo">${live.mpesa||live.momo?'You confirm with your PIN on your phone. We never see your PIN.':(IS_LIVE?'M-Pesa payments are being switched on. Please try again soon.':'Demo — no real money moves. Connect M-Pesa / MTN MoMo in config.js to go live.')}</p>`);
  $('#mpT').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;m=b.dataset.m;[...$('#mpT').children].forEach(x=>x.classList.toggle('on',x===b))};
  $('#mpGo').onclick=async()=>{const ph=$('#mpP').value.replace(/\D/g,'');if(ph.length<9){$('#mpS').innerHTML='<b style="color:var(--red)">Enter a valid phone number.</b>';return}
   const H=purpose==='lesson'&&tuitionHold();if(H){holdSheet(H);return}
@@ -2445,7 +2447,7 @@ VIEWS.needs=el=>{
   if(t.dataset.ax){DB.needs=DB.needs.filter(x=>x.id!==+t.dataset.ax);saveDB('needs');render();toast('Request declined','heart');return}
   if(t.dataset.give){const x=find(t.dataset.give);let amt=500;sheet(`<h3>💛 Support: ${x.cat}</h3><p class="mut" style="margin-bottom:10px">${x.desc}</p><div class="slots" id="ga">${[100,250,500,1000,2000].map(v=>`<button data-v="${v}" class="${v===amt?'on':''}">${fmt(v)}</button>`).join('')}</div><label class="l">Pay with</label><div class="types"><button class="on">📱 M-Pesa</button><button>💳 Card</button></div><button class="btn yellow full" id="gGo">Give ${fmt(amt)}</button><p class="demo">Demo only — no money is collected.</p>`);
    $('#ga').onclick=ev=>{if(!ev.target.dataset.v)return;amt=+ev.target.dataset.v;[...$('#ga').children].forEach(b=>b.classList.toggle('on',b===ev.target));$('#gGo').textContent='Give '+fmt(amt)};
-   $('#gGo').onclick=()=>{x.raised+=amt;saveDB('needs');closeSheet();render();toast('Thank you for supporting a learner! 💛 (demo)','heart')};return}
+   $('#gGo').onclick=()=>{if(IS_LIVE&&!SVC.pay.methodsLive().mpesa){toast('Giving by M-Pesa is being switched on — please try again soon','heart');return}x.raised+=amt;saveDB('needs');closeSheet();render();toast('Thank you for supporting a learner! 💛 (demo)','heart')};return}
   if(t.id==='newNeed'){sheet(`<h3>Request support</h3><p class="mut" style="margin-bottom:8px">${par?'The school administrator confirms it privately.':'The parent confirms before it is shown.'} Donors never see the learner’s name.</p>
    <div class="types" id="nc">${['🍲 School lunch','👕 Uniform & shoes','📚 Books & stationery','🚌 Bus fare','🩺 Medical','🩸 Sanitary pads','💳 Exam fees','✍️ Other'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
    ${par?'':`<label class="l">Learner</label><select class="in" id="nl">${CLASS.map(n=>`<option>${n}</option>`).join('')}</select>`}
@@ -2624,7 +2626,7 @@ VIEWS.holidays=el=>{
  $('#mg').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){let [y,m]=CALM;m+=+mv.dataset.mv;if(m<0){m=11;y--}if(m>11){m=0;y++}CALM=[y,m];CALD=null;$('#mg').innerHTML=monthGrid();return}const d=e.target.closest('[data-day]');if(d){CALD=d.dataset.day;$('#mg').innerHTML=monthGrid()}};
  bindReported(el);
  $('#rmd').onclick=e=>{const k=+e.target.dataset.k;if(!k)return;S.remind=k;save();render();toast('Reminder setting saved','bell')};
- el.addEventListener('click',e=>{const b=e.target.closest('[data-sms]');if(!b)return;const x=DB.cal.find(c=>c.id===+b.dataset.sms);toast(`SMS reminder sent to ${SCHOOL_PARENTS-x.acks.length} parents: “${x.title} — ${calDate(x.date)}” (demo)`,'bell')});
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-sms]');if(!b)return;const x=DB.cal.find(c=>c.id===+b.dataset.sms);if(IS_LIVE&&!SVC.sms.live()){toast('SMS reminders switch on once SMS is connected','bell');return}toast(`SMS reminder sent to ${SCHOOL_PARENTS-x.acks.length} parents: “${x.title} — ${calDate(x.date)}” (demo)`,'bell')});
  if($('#cGo'))$('#cGo').onclick=()=>{const d=$('#cd').value,t=$('#cn').value.trim();if(!d||t.length<3){toast('Add a date and title','alert');return}if(daysTo(d)<0){toast('Choose a future date','alert');return}
   DB.cal.push({id:Date.now(),date:d,type:$('#ct').value,title:t.replace(/</g,'&lt;'),note:($('#cno').value.trim()||'Please take note.').replace(/</g,'&lt;'),school:USER.school,acks:[]});saveDB('cal');render();toast('Added — families get reminders automatically','bell')};
 };
@@ -2693,7 +2695,7 @@ VIEWS.earnings=el=>{
  <p class="demo">Demo — no real money moves. Statements can be downloaded for tax returns in the full app.</p>`;
  let m=pm?pm.m:null;$('#pmT').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;m=b.dataset.m;[...$('#pmT').children].forEach(x=>x.classList.toggle('on',x===b))};
  $('#pmS').onclick=()=>{const a=$('#pmA').value.trim();if(!m||a.length<6){toast('Choose a method and enter the number or account','alert');return}USER.payout={m,a:a.replace(/</g,'&lt;')};saveUser();render();toast('Payout method saved','teacher')};
- $('#wd').onclick=()=>{if(!pm){toast('Save a payout method first','alert');return}S.paid[USER.n]=paidOut+bal;save();render();toast(`${fmt(bal)} sent to ${pm.m.replace(/^\S+ /,'')} ${pm.a} (demo)`,'teacher')};
+ $('#wd').onclick=()=>{if(!pm){toast('Save a payout method first','alert');return}if(IS_LIVE&&!SVC.pay.methodsLive().mpesa){toast('Payouts open once M-Pesa is connected','teacher');return}S.paid[USER.n]=paidOut+bal;save();render();toast(`${fmt(bal)} sent to ${pm.m.replace(/^\S+ /,'')} ${pm.a} (demo)`,'teacher')};
 };
 TITLES.earnings='My Earnings';PARENT.earnings='more';
 
@@ -2937,6 +2939,8 @@ render();netState();setTimeout(()=>{if(location.hash.slice(1)==='home'||!locatio
 <script>
 /* ===== v3: install the app on every device ===== */
 const APP_LINKS={site:'https://__DOMAIN__',app:'https://__DOMAIN__/app/',apk:'https://__DOMAIN__/download/ShuleConnect.apk',exe:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Setup.exe',dmg:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Mac.dmg',appimage:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Linux.AppImage',iso:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnectOS.iso'};
+(()=>{if(!APP_LINKS.site.includes('__'))return;const S='https://rodgergaspel.github.io/shule-connect',R='https://github.com/Rodgergaspel/shule-connect/releases/latest/download/';
+ Object.assign(APP_LINKS,{site:S+'/',app:S+'/app/',apk:R+'ShuleConnect.apk',exe:R+'ShuleConnect-Setup.exe',dmg:R+'ShuleConnect-Mac.dmg',appimage:R+'ShuleConnect-Linux.AppImage',iso:R+'ShuleConnectOS.iso'})})();
 const linksReady=()=>!APP_LINKS.site.includes('__');
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
@@ -2952,10 +2956,10 @@ function getAppSheet(){const p=devicePlatform(),ok=linksReady();
   ios:row('🍎','iPhone & iPad','Open the web app in Safari, tap Share ⬆️ then “Add to Home Screen”.',ok?a(APP_LINKS.app,'Open'):'<span class="chip">Safari</span>'),
   windows:row('🪟','Windows','Installer for Windows 10 and 11. Choose “More info → Run anyway” if Windows asks.',a(APP_LINKS.exe,'Download')),
   web:row('🌐','Web app','Any browser on any computer. Install it for one-tap access.',deferredInstall?'<button class="btn" style="padding:10px 14px;font-size:13.5px" onclick="installNow()">Install</button>':a(APP_LINKS.app,'Open')),
-  chromeos:row('💻','Chromebook','Open the web app in Chrome, then click Install in the address bar. The Android app works too.',deferredInstall?'<button class="btn" style="padding:10px 14px;font-size:13.5px" onclick="installNow()">Install</button>':a(APP_LINKS.app,'Open')),
+  chromeos:row('💻','Chromebook','Open the web app in Chrome, then click Install in the address bar. Or install the Android app.',deferredInstall?'<button class="btn" style="padding:10px 14px;font-size:13.5px" onclick="installNow()">Install</button>':`<span style="display:flex;flex-direction:column;gap:6px">${a(APP_LINKS.app,'Open')}${a(APP_LINKS.apk,'APK')}</span>`),
   mac:row('🖥️','Mac & iMac','macOS 11 and newer. The first time, right-click the app and choose Open.',a(APP_LINKS.dmg,'Download')),
   linux:row('🐧','Linux','Ubuntu, Mint and most Linux computers.',a(APP_LINKS.appimage,'Download')),
-  os:row('🛡️','Shule Connect OS','A safe learning computer: put it on a USB stick and start a Windows PC or Intel Mac from it. Parent PIN, filtered internet.',a(APP_LINKS.iso,'Download'))};
+  os:row('🛡️','Shule Connect OS','Bootable ISO (about 1.8 GB). Write it to a USB stick with balenaEtcher or Rufus and start a PC or Intel Mac from it. Parent PIN, filtered internet.',a(APP_LINKS.iso,'Download'))};
  const base=['android','ios','windows','mac','chromeos','linux','web'],order=[...new Set([p==='other'?'web':p,...base])].concat('os');
  sheet(`<h3>Get the Shule Connect app</h3><p class="mut" style="margin-bottom:12px">${appInstalled()?'✅ You’re using the installed app.':'One account, the same data on every device.'}</p>${order.map(k=>L[k]).join('')}
  ${ok?`<p class="mut" style="font-size:12.5px;margin-top:4px">Website: <a href="${APP_LINKS.site}" target="_blank" rel="noopener">${APP_LINKS.site.replace('https://','')}</a></p>`:'<p class="mut" style="font-size:12.5px">Download links switch on when the app goes live on its own website.</p>'}<p class="mut" style="font-size:12.5px;margin-top:8px">🔒 <b>Parent Safe Mode</b> is built into the Windows, Mac and Linux apps: blocks unsuitable sites and keeps the learning home screen in front.</p><div id="ownerKit"></div><p class="mut" style="font-size:12px;text-align:center;margin-top:14px">Shule Connect · Created by Angel</p>`);

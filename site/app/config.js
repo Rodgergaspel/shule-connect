@@ -1,9 +1,9 @@
 /* Shule Connect live settings.
-   Leave as it is and the app runs in demo mode (everything works, nothing is sent for real).
+   DEMO_MODE false = live: demo-only tools are hidden; services left empty stay off. Set it back to true to show the demo tools again.
    Fill in a section when that service's account is ready. Only PUBLIC keys go here:
    secret keys (M-Pesa, Africa's Talking, JaaS) belong on your server (API_BASE), never in this file. */
 window.SHULE_CONFIG = {
-  DEMO_MODE: true,
+  DEMO_MODE: false,
   API_BASE: '',                 // your server, e.g. 'https://api.shuleconnect.co.ke'
   SUPABASE_URL: '',             // Supabase project URL (logins + shared school data)
   SUPABASE_ANON_KEY: '',        // Supabase anon public key
