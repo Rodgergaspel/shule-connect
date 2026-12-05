@@ -153,22 +153,17 @@ A complete operating system (Ubuntu 24.04 base) that starts straight into Daro S
 
 **Build it yourself:** the robot builds it on every update. On any Ubuntu 24.04 computer: `sudo bash os/build-iso.sh DaroSchool-amd64.deb`.
 
-## Turning on the live services (from demo mode to real)
-Today the app runs in **demo mode**: every screen works, but sign-in codes, SMS, M-Pesa and live video are simulated and data stays on each phone. To go live, open accounts and fill `site/app/config.js`:
+## Turning on the live services
+The app is built for live use (`DEMO_MODE: false`). Each service switches on by itself as soon as its keys are saved in GitHub; until then the app says "being switched on" instead of pretending. The steps are in **Going live** below. Order: **1 Supabase** (logins and shared data — without it the app cannot be live) → **2 Africa's Talking** (sign-in codes by SMS) → then M-Pesa and live classes when you are ready.
 
-| Service | What it does | Where |
-|---|---|---|
-| Supabase | Phone logins and shared school data, live on all phones | supabase.com (free plan to start) |
-| Africa's Talking | Sign-in codes and SMS alerts | africastalking.com |
-| Safaricom Daraja | M-Pesa STK push for lessons and donations | developer.safaricom.co.ke (needs a Till or Paybill) |
-| MTN MoMo | Mobile money in Uganda, Rwanda, Ghana | momodeveloper.mtn.com |
-| Jitsi as a Service (8x8) | Safe live classes | jaas.8x8.vc (free tier) |
-| Firebase Cloud Messaging (free) | Phone/computer notifications when a message arrives in Daro School Online | console.firebase.google.com |
-| School M-Pesa Paybill | Parents pay fees straight to the school | Each school’s own Paybill on Safaricom Daraja (shortcode, passkey, confirmation URL) |
+| Service | What it does | Where | Needed to go live? |
+|---|---|---|---|
+| Supabase | Phone logins, approvals and shared school data on every phone | supabase.com (free plan) | Yes |
+| Africa's Talking | Sign-in codes and SMS alerts | africastalking.com | Yes, for phone sign-in |
+| Safaricom Daraja | M-Pesa payments (fees go to each school's own Paybill) | developer.safaricom.co.ke | Later |
+| Jitsi as a Service (8x8) | Live classes and in-app calls | jaas.8x8.vc (free tier) | Later |
 
-SMS, M-Pesa, MoMo and video tokens use secret keys, so they need a small server (`API_BASE`) — for example Supabase Edge Functions or Cloudflare Workers — with the routes `/api/sms`, `/api/pay/mpesa`, `/api/pay/momo`, `/api/pay/status/:id`, `/api/video/token` and `/api/push` (sends a notification when someone gets a message). For fees, `/api/pay/mpesa` receives `purpose: "fees"`, `paybill` and `account`: send the STK push to the **school’s own** Paybill, and record payments from the Daraja confirmation URL so they show in the bursar’s office automatically. Daro School Online never holds fee money. All messages, chats and calls stay inside Daro School Online (no WhatsApp, SMS or email needed); with Supabase connected they reach every phone instantly, and calls run on the same video service as live classes. Never put secret keys in `config.js`.
-
----
+Secret keys only ever go into GitHub **Secrets**, never into `config.js`. Daro School Online never holds fee money.
 
 ## Google Play Store (optional, US$25 once)
 1. Make a Google Play Console account (play.google.com/console), as an organisation if you can.
