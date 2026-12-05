@@ -23,6 +23,11 @@ env:
   WHATSAPP: ${{ vars.WHATSAPP }}
   REPO: ${{ github.repository }}
   PAGES_DEFAULT: ${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+  SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+  SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+  SMS_ON: ${{ vars.SMS_ON }}
+  MPESA_ON: ${{ vars.MPESA_ON }}
+  JAAS_APP_ID: ${{ vars.JAAS_APP_ID }}
 
 jobs:
   android:

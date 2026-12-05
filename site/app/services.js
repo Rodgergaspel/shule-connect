@@ -10,12 +10,22 @@
      HOLIDAYS   – official school holidays; paid tuition is blocked in them (Kenya: Basic Education Act s.37) */
 (function(){
 const CFG=Object.assign({API_BASE:'',SUPABASE_URL:'',SUPABASE_ANON_KEY:'',VIDEO:{provider:'demo',domain:'',appId:''},PAY:{mpesa:false,momo:false},SMS:false,DEMO_MODE:true},window.SHULE_CONFIG||{});
+/* values the build robot did not fill in (still __LIKE_THIS__) count as empty; 'true'/'false' text counts as a switch */
+const unset=v=>typeof v==='string'&&/^__\w+__$/.test(v);
+const sw=v=>v===true||v==='true';
+['API_BASE','SUPABASE_URL','SUPABASE_ANON_KEY'].forEach(k=>{if(unset(CFG[k]))CFG[k]=''});
+if(!CFG.SUPABASE_ANON_KEY)CFG.SUPABASE_URL='';
+if(!CFG.API_BASE&&CFG.SUPABASE_URL)CFG.API_BASE=CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1';
+CFG.SMS=sw(CFG.SMS);CFG.PAY={mpesa:sw(CFG.PAY&&CFG.PAY.mpesa),momo:sw(CFG.PAY&&CFG.PAY.momo)};CFG.AI=sw(CFG.AI);
+if(CFG.VIDEO&&(unset(CFG.VIDEO.appId)||!CFG.VIDEO.appId)){CFG.VIDEO={provider:'demo',domain:'',appId:''}}else if(CFG.VIDEO&&CFG.VIDEO.appId){CFG.VIDEO.provider='jitsi';CFG.VIDEO.domain=CFG.VIDEO.domain||'8x8.vc'}
 const api=async(path,body)=>{const r=await fetch(CFG.API_BASE+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(SVC.auth.token?{authorization:'Bearer '+SVC.auth.token}:{})},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{data:j});return j};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let sb=null;
 async function supa(){if(sb||!CFG.SUPABASE_URL)return sb;
  if(!window.supabase){await new Promise((ok,no)=>{const s=document.createElement('script');s.src=CFG.SUPABASE_JS||'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
- sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);return sb}
+ sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'shule_auth'}});
+ try{const{data}=await sb.auth.getSession();auth.token=data.session&&data.session.access_token}catch(e){}
+ sb.auth.onAuthStateChange((_e,s)=>{auth.token=s&&s.access_token||null});return sb}
 
 /* ---------- official school holidays (no tuition) ----------
    Source: Ministry of Education school calendars 2026 & 2027. Admin can update when the Ministry changes them. */
@@ -40,7 +50,17 @@ const auth={token:null,live:()=>!!CFG.SUPABASE_URL,
  async verify(phone,code,demoCode){if(!CFG.SUPABASE_URL)return code===demoCode;
   const c=await supa();const{data,error}=await c.auth.verifyOtp({phone:e164(phone),token:code,type:'sms'});if(error)return false;auth.token=data.session&&data.session.access_token;return true},
  async saveProfile(p){if(!CFG.SUPABASE_URL)return;const c=await supa();const{data:{user}}=await c.auth.getUser();if(!user)return;
-  await c.from('profiles').upsert({id:user.id,full_name:p.n,role_requested:p.role,school_id:p.school,country:p.country,id_last4:p.idl,approved:false})}
+  const{error}=await c.from('profiles').upsert({id:user.id,phone:user.phone||null,full_name:p.n,role_requested:p.role,school_id:p.school,country:p.country,id_last4:p.idl,detail:p.detail||null});if(error)throw error},
+ /* my own account as the school decided it: {approved, rejected, role, school_id} */
+ async me(){if(!CFG.SUPABASE_URL)return null;const c=await supa();const{data:{user}}=await c.auth.getUser();if(!user)return null;
+  const{data}=await c.from('profiles').select('approved,rejected,role,school_id').eq('id',user.id).maybeSingle();return data},
+ async watchMe(onChange){if(!CFG.SUPABASE_URL)return;const c=await supa();const{data:{user}}=await c.auth.getUser();if(!user)return;
+  c.channel('me-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles',filter:'id=eq.'+user.id},p=>onChange(p.new)).subscribe()},
+ /* school admin: accounts waiting for this school, and the decision */
+ async pending(school){if(!CFG.SUPABASE_URL)return null;const c=await supa();
+  const{data,error}=await c.from('profiles').select('id,full_name,role_requested,detail,id_last4,created_at').eq('school_id',school).eq('approved',false).eq('rejected',false).order('created_at');if(error)throw error;return data},
+ async decide(id,ok,role){const c=await supa();const{error}=await c.rpc('decide_member',{member:id,ok,new_role:role||null});if(error)throw error},
+ async signOut(){if(!CFG.SUPABASE_URL)return;try{const c=await supa();await c.auth.signOut()}catch(e){}auth.token=null}
 };
 function e164(p){p=String(p).replace(/[^\d+]/g,'');if(p.startsWith('+'))return p;const cc={KE:'254',UG:'256',TZ:'255',RW:'250',BI:'257',SS:'211'}[(window.myCountry&&myCountry())||'KE'];return '+'+cc+p.replace(/^0/,'')}
 

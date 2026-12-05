@@ -172,3 +172,48 @@ SMS, M-Pesa, MoMo and video tokens use secret keys, so they need a small server 
 
 ## Help
 If a build step turns red, open it, copy the red error text and paste it to Claude.
+
+---
+
+## Going live: logins, approvals, SMS, M-Pesa, live classes
+
+Everything is already built. You only create the accounts and paste keys into GitHub;
+the robots (`.github/workflows/supabase.yml` and `build.yml`) do the rest.
+Where to paste: repository **Settings → Secrets and variables → Actions**.
+**Secrets** are hidden (keys). **Variables** are visible (public values).
+
+### 1. Logins, approvals and shared school data (Supabase, free to start)
+1. supabase.com → New project. Region: closest to Kenya (e.g. Frankfurt or Mumbai). Save the database password.
+2. Supabase → **Project Settings → API**: copy the **Project ref** and the **anon public** key.
+3. supabase.com → **Account → Access Tokens** → new token.
+4. In GitHub add:
+   - Secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
+   - Variables: `SUPABASE_PROJECT_REF`, `SUPABASE_ANON_KEY`
+5. **Actions → Server and database → Run workflow**, then **Build and deploy → Run workflow**.
+6. Supabase → **Authentication → Sign In / Providers → Phone**: turn on.
+7. Make yourself the first school administrator: sign up in the app, then Supabase → **SQL Editor**:
+   ```sql
+   update profiles set approved = true, role = 'admin'
+   where phone = '254723116088';   -- your number, no +
+   ```
+   From then on, admins approve everyone else inside the app (Admin → Approvals).
+
+### 2. Sign-in codes and alerts by SMS (Africa's Talking)
+1. africastalking.com → create an app → copy the username and API key. Ask them for a sender ID (e.g. SHULECONNECT).
+2. GitHub secrets: `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` (optional). Variable: `SMS_ON` = `true`.
+3. Supabase → **Authentication → Hooks → Send SMS hook** → HTTPS →
+   URL `https://<project-ref>.supabase.co/functions/v1/api/hooks/send-sms` → generate secret → save it as GitHub secret `SEND_SMS_HOOK_SECRET`.
+4. Run both workflows again.
+
+### 3. M-Pesa (Safaricom Daraja)
+1. developer.safaricom.co.ke → create an app with **Lipa na M-Pesa**. Test first with the sandbox keys, then apply for Go Live with your Paybill or Till.
+2. GitHub secrets: `MPESA_ENV` (`sandbox` or `production`), `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`,
+   and for a Till: `MPESA_TYPE` = `till` and `MPESA_PARTYB` = your till number. Variable: `MPESA_ON` = `true`.
+3. Run both workflows again. School fees are never collected by Shule Connect: parents pay the school's own Paybill.
+
+### 4. Live classes (Jitsi as a Service, free tier)
+1. jaas.8x8.vc → sign up → **API Keys** → add a key → download the private key.
+2. GitHub secrets: `JAAS_APP_ID` (vpaas-magic-cookie-…), `JAAS_KEY_ID` (the key id), `JAAS_PRIVATE_KEY` (the whole private key file). Variable: `JAAS_APP_ID` (same value).
+3. Run both workflows again.
+
+Anything not set up stays switched off: the app says "being switched on" instead of pretending.

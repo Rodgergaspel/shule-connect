@@ -677,8 +677,10 @@ FLEET.forEach(b=>{b.R=mkRoute(b.pts);b.prog=.1+Math.random()*.7});
 
 /* ---------- live simulation ---------- */
 const BUS={trip:'am',prog:.18,speed:1,alerted:{},last:performance.now()};
+/* live bus position from the driver's phone; ignored when older than 2 minutes */
+function busPos(){const v=(typeof DB!=='undefined')&&(DB.buspos||(DB.drv&&DB.drv.pos));return v&&v.ll&&DB.drv&&DB.drv.online!==false&&Date.now()-(v.ts||0)<120000?v:null}
 function busTick(){
- BUS.last=performance.now();if(typeof DB!=='undefined'&&DB.drv&&!DB.drv.online){document.dispatchEvent(new Event('bustick'));return}
+ BUS.last=performance.now();if(IS_LIVE){document.dispatchEvent(new Event('bustick'));return}if(typeof DB!=='undefined'&&DB.drv&&!DB.drv.online){document.dispatchEvent(new Event('bustick'));return}
  const T=TRIPS[BUS.trip];BUS.prog=Math.min(1,BUS.prog+(1/T.dur)*BUS.speed);
  FLEET.forEach(b=>{b.prog+=BUS.speed/b.dur;if(b.prog>1.08)b.prog=0});
  const eta=etaMin(),dest=T.R.stops[T.R.stops.length-1].n;
@@ -714,7 +716,7 @@ function makeMap(host,o={}){
  gl.innerHTML=labels.map(l=>`<text text-anchor="middle" fill="${l.c}" font-weight="${l.w}" stroke="#EFF1EC" stroke-width="3" paint-order="stroke" style="${l.up?'letter-spacing:.06em;text-transform:uppercase':''}">${l.t}</text>`).join('');
  const lblEls=[...gl.children];
  // markers
- const showFleet=o.fleet!==false,showSchools=o.schools!==false;
+ const showFleet=o.fleet!==false&&!IS_LIVE,showSchools=o.schools!==false;
  let mk='';
  if(o.route){mk+='';}
  const schoolIdx=showSchools?(o.schoolsOnly||SCHOOLS.map((_,i)=>i)):[];
@@ -750,7 +752,7 @@ function makeMap(host,o={}){
     T.R.stops.map(s=>`<circle cx="${s.xy[0]}" cy="${s.xy[1]}" r="${5.5*k}" fill="${mp>=s.f?'#1E9E6A':'#fff'}" stroke="#0E3B5C" stroke-width="2"${NS}/>`).join('');
   }
   busEls.forEach(e=>{const id=e.dataset.hit.slice(2);let xy;
-   if(id==='me')xy=T.R.at(mp);else{const f=FLEET[+id];let p=f.prog>1?1:smoothProg(f.prog,f.dur,1);xy=f.R.at(p)}
+   if(id==='me')xy=IS_LIVE?(busPos()?P(busPos().ll):[-9999,-9999]):T.R.at(mp);else{const f=FLEET[+id];let p=f.prog>1?1:smoothProg(f.prog,f.dur,1);xy=f.R.at(p)}
    e.setAttribute('transform',`translate(${xy[0]},${xy[1]}) scale(${k})`)});
   const usePin=o.pin!==false&&LOC;
   if(usePin){const [cx,cy]=P(LOC.ll),r=LOC.km*K/111;
@@ -830,7 +832,7 @@ VIEWS.home=el=>{
  ${quoteCard()}
  <div class="card row" onclick="aboutSheet()" style="cursor:pointer;background:var(--sky);border:0;padding:12px 14px"><span style="font-size:20px">🏫</span><div style="flex:1;font-size:13px"><b>Supports school — doesn’t replace it.</b> Homework, tuition, learning from home and free access for marginalised areas.</div><span class="mut">ⓘ</span></div>`;
  $('#hLearn').textContent=gamesUnlocked()?'Unlocked today — play Word Builder, Quiz Blitz & IQ Challenge':`Unlocks after 4 hours of learning · ${fmtDur(learnSec())} done`;
- const up=()=>{const e=$('#hEta');if(!e)return;e.innerHTML=BUS.prog>=1?'Arrived':etaMin()+' <span>min away</span>'};
+ const up=()=>{const e=$('#hEta');if(!e)return;e.innerHTML=IS_LIVE?(busPos()?'Live':'<span>Waiting for the driver</span>'):BUS.prog>=1?'Arrived':etaMin()+' <span>min away</span>'};
  up();document.addEventListener('bustick',up);cleanup=()=>document.removeEventListener('bustick',up);
  makeMap($('#homeMap'),{height:190,static:true,mine:member(0),onTap:()=>go('map'),fit:f=>f([P([-1.21,36.70]),P([-1.37,36.94])],0)});
 };
@@ -849,13 +851,13 @@ VIEWS.bus=el=>{
  </div>
  <div class="card"><div class="sec-t" style="margin-top:0">Stops</div><div class="stops" id="stopList"></div></div>
  <div class="row" style="gap:10px">${IS_LIVE?'':`<button class="btn ghost" style="flex:1" id="ffBtn">${BUS.speed===1?'⏩ Speed up demo':'▶ Normal speed'}</button>`}<button class="btn yellow" style="flex:1" onclick="sheet(alertSheet())">${ic('bell')}Alerts</button></div>
- <p class="demo">Demo: the bus position is simulated. In the real app it comes from the driver’s phone GPS.</p>`;
+ <p class="demo">${IS_LIVE?'The bus shows on the map when the driver turns on Driver mode. Stop times are planned times.':'Demo: the bus position is simulated. In the real app it comes from the driver’s phone GPS.'}</p>`;
  const T0=TRIPS[BUS.trip];
  makeMap($('#busMap'),{height:Math.min(360,Math.round(innerHeight*.42)),route:true,fleet:false,pin:false,schoolsOnly:[0],schoolLabels:true,venue:BUS.trip==='ev',onHit:mapHit,fit:f=>f([...T0.R.xy,P(SCHOOLS[0].ll)],.75)});
  function draw(){
   const T=TRIPS[BUS.trip],R=T.R,dest=R.stops[R.stops.length-1].n;
   $('#tripName').textContent=T.name;
-  $('#bEta').textContent=BUS.prog>=1?'Arrived ✓':etaMin()+' min to '+dest;
+  $('#bEta').textContent=IS_LIVE?(busPos()?'Live from the driver’s phone':'Driver not online yet'):BUS.prog>=1?'Arrived ✓':etaMin()+' min to '+dest;
   $('#bSpd').textContent=BUS.prog>=1?'0 km/h':(30+Math.round(Math.random()*14))+' km/h';
   const nextI=R.stops.findIndex(s=>s.f>BUS.prog);
   $('#stopList').innerHTML=R.stops.map((s,i)=>{const cls=BUS.prog>=s.f?'done':i===nextI?'next':'';const m=Math.max(0,Math.ceil((s.f-BUS.prog)*T.dur/6));return `<div class="stop ${cls}"><span>${s.n}</span><span class="mut">${cls==='done'?'Passed':m+' min'}</span></div>`}).join('');
@@ -954,13 +956,14 @@ function openChat(i){
  sheet(`<div class="row" style="margin-bottom:10px"><div class="av" style="background:${t.c};width:40px;height:40px">${initials(t.n)}<i class="dot ${t.on?'on':''}"></i></div><div><h3 style="margin:0">${t.n}</h3><div class="mut">${t.on?'Online · replies in about a minute':'Offline · will reply later'}</div></div></div>
  <div class="safe">🛡 Safe chat · ${isMinor()&&DB.safety.parentView?"your parent and school can read it":"recorded for child safety"} · teacher face & voice verified</div><div class="chat" id="chat"><div class="msg them"><div class="who">${t.n}</div>Hello! I’m here to help with ${t.sub}. What’s your question?</div></div>
  <div class="composer"><input class="in" id="cIn" placeholder="Type your question…"><button class="btn" id="cSend" aria-label="Send">${ic('send')}</button></div>
- <p class="demo">Demo replies. In the real app, verified teachers answer and parents can review chats.</p>`);
+ <p class="demo">${IS_LIVE?'Verified teachers answer here. Parents can review chats.':'Demo replies. In the real app, verified teachers answer and parents can review chats.'}</p>`);
  const send=()=>{const v=$('#cIn').value.trim();if(!v)return;$('#cIn').value='';
   const c=$('#chat');const chk=screenMsg(v,'lesson');
   if(chk){c.insertAdjacentHTML('beforeend',`<div class="msg sys">${chk.msg}</div>`);c.scrollTop=c.scrollHeight;if(chk.flag)flagIncident('💬 Unsafe chat message blocked',`Blocked message from ${USER.n} (${ROLES[USER.role]}) to ${t.n}: “${v.slice(0,90).replace(/</g,'&lt;')}”`,'🤖 Safety filter');return}
   c.insertAdjacentHTML('beforeend',`<div class="msg me">${v.replace(/</g,'&lt;')}</div>`);award('ask');
   const ty=document.createElement('div');ty.className='typing';ty.textContent=t.n+' is typing…';
-  if(t.on){c.appendChild(ty);c.scrollTop=c.scrollHeight;setTimeout(()=>{ty.remove();const r=REPLIES[t.sub][n++%3];c.insertAdjacentHTML('beforeend',`<div class="msg them"><div class="who">${t.n}</div>${r}</div>`);c.scrollTop=c.scrollHeight},1500)}
+  if(IS_LIVE){c.insertAdjacentHTML('beforeend',`<div class="typing">Question sent — you’ll be notified when ${t.n} replies.</div>`)}
+  else if(t.on){c.appendChild(ty);c.scrollTop=c.scrollHeight;setTimeout(()=>{ty.remove();const r=REPLIES[t.sub][n++%3];c.insertAdjacentHTML('beforeend',`<div class="msg them"><div class="who">${t.n}</div>${r}</div>`);c.scrollTop=c.scrollHeight},1500)}
   else{c.insertAdjacentHTML('beforeend',`<div class="typing">Question saved — you’ll be notified when ${t.n} replies.</div>`)}
   c.scrollTop=c.scrollHeight};
  $('#cSend').onclick=send;$('#cIn').onkeydown=e=>{if(e.key==='Enter')send()};
@@ -1163,7 +1166,7 @@ VIEWS.more=el=>{
  <button class="btn ghost full" style="margin-bottom:10px" onclick="aboutSheet()">ⓘ About Shule Connect</button>
  <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" id="out">Sign out</button>${IS_LIVE?'':'<button class="btn ghost" style="flex:1" id="rst">Reset demo</button>'}</div>`;
  if($('#sw'))$('#sw').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
- $('#out').onclick=()=>{USER=null;store.set('user',null);go('register')};
+ $('#out').onclick=()=>{SVC.auth.signOut();USER=null;store.set('user',null);go('register')};
  if($('#rst'))$('#rst').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap to confirm';return}try{Object.keys(localStorage).filter(k=>k.startsWith('shule_')).forEach(k=>localStorage.removeItem(k))}catch(_){}location.hash='register';location.reload()};
 };
 
@@ -1219,6 +1222,10 @@ VIEWS.counsel=el=>{
  $('#topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#topics').children].forEach(x=>x.classList.toggle('on',x===b))};
 };
 function counselChat(){
+ if(IS_LIVE){sheet(`<h3>Talk to someone now</h3><p class="mut" style="margin-bottom:12px">You are not alone. Free, private help is there any time.</p>
+  <a class="btn full" style="text-decoration:none;margin-bottom:10px" href="tel:116">📞 Childline Kenya · 116 (free, 24 hours)</a>
+  <button class="btn ghost full" style="margin-bottom:10px" onclick="closeSheet();setTimeout(counselBook,80)">📅 Book a private session with your school counsellor</button>
+  <p class="mut" style="font-size:13px">In danger right now? Press <b>SOS</b> or call <b>999</b> / <b>112</b>.</p>`);return}
  const topic=(document.querySelector('#topics .on')||{}).dataset?.t||'';
  const lines=['Thank you for reaching out — that takes courage. Can you tell me a bit more about what’s been happening?','That sounds really hard. How long have you been feeling this way?','You’re doing the right thing by talking about it. Would you like us to make a plan together, or set up a session with me this week?'];let n=0;
  sheet(`<div class="row" style="margin-bottom:10px"><div class="av" style="background:#B5487B;width:40px;height:40px">MN<i class="dot on"></i></div><div><h3 style="margin:0">Ms. Njeri (Counsellor)</h3><div class="mut">Online · private chat</div></div></div>
@@ -1430,7 +1437,7 @@ VIEWS.register=el=>{
  function stepDone(){
   const sch=form.school!==undefined&&form.school!==''?+form.school:null;
   USER={n:form.n.trim(),role,school:sch,age:form.age,phone:(role==='student'?'Parent ':'')+maskPhone(form.phone),idl:role==='student'?'UPI ••••'+form.upi.trim().slice(-4).toUpperCase():'ID ••••'+form.id.trim().slice(-4),approved:role==='freelance'||(role==='parent'&&sch==null),verified:!!form.verified,tsc:!!form.tsc,former:form.former?+form.former:null,child:form.child?'Admission '+form.child.trim():null,grade:form.grade||null,childGrade:form.cgrade||null,country:PRE.c||'KE',lang:PRE.l||'en'};
-  saveUser();TSTATE.src=sch!=null?'mine':'top';SVC.auth.saveProfile({n:USER.n,role,school:sch,country:myCountry(),idl:USER.idl}).catch(()=>{});
+  saveUser();TSTATE.src=sch!=null?'mine':'top';SVC.auth.saveProfile({n:USER.n,role,school:sch,country:myCountry(),idl:USER.idl,detail:role==='parent'&&form.child?'Parent · child '+form.child.trim():role==='student'?'Student · '+(form.grade||''):role==='teacher'?'Teacher · TSC ••••'+String(form.tsc||'').trim().slice(-3):role}).then(liveAccount).catch(e=>console.warn('profile',e));
   if(sch!=null){DB.pending.unshift({n:USER.n,role,detail:role==='parent'?'Parent · child '+form.child.trim():role==='student'?'Student · '+form.grade+' (needs parent approval)':role==='teacher'?'Teacher · TSC ••••'+form.tsc.trim().slice(-3):'Staff · role to be assigned',idl:USER.idl.replace(/^(ID|UPI) /,''),me:true});saveDB('pending')}
   const s=sch!=null?SCHOOLS[sch].n:'';
   const intr=store.get('interest',null),applyS=intr!=null&&SCHOOLS[intr]?SCHOOLS[intr]:null;
@@ -1495,10 +1502,12 @@ VIEWS.admin=el=>{
   pane.onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const s=DB.staff[+b.dataset.rm];if(b.dataset.sure){DB.staff.splice(+b.dataset.rm,1);saveDB('staff');render();toast(s.n+'’s role removed','teacher')}else{b.dataset.sure=1;b.textContent='Tap to confirm'}};
  }
  if(ADMTAB==='pending'){
+  if(SVC.auth.live()&&Date.now()-(window.PENDT||0)>20000){window.PENDT=Date.now();pane.innerHTML='<div class="empty">Loading…</div>';SVC.auth.pending(USER.school).then(rows=>{DB.pending=(rows||[]).map(r=>({uid:r.id,n:r.full_name||'New account',role:r.role_requested,detail:r.detail||ROLES[r.role_requested]||'',idl:r.id_last4||''}));render()}).catch(e=>{window.PENDT=0;pane.innerHTML='<div class="empty">Could not load: '+(e.message||'')+'</div>'});return}
   pane.innerHTML=DB.pending.length?DB.pending.map((p,i)=>`<div class="card"><div class="row"><div class="av" style="width:40px;height:40px;font-size:14px;background:#8A98A3">${initials(p.n)}</div><div style="flex:1"><b>${p.n}</b> <span class="chip">${ROLES[p.role]}</span><div class="mut">${p.detail} · ${p.idl}</div></div></div>
    ${p.role==='teacher'||p.role==='staff'?`<label class="l">Give role</label><select class="in" data-role="${i}">${STAFF_ROLES.map(([k,l])=>`<option value="${k}" ${k===(p.role==='teacher'?'teacher':'staff')?'selected':''}>${l}</option>`).join('')}</select>`:''}
    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1;padding:10px" data-ok="${i}">Approve</button><button class="btn ghost" style="flex:1;padding:10px" data-no="${i}">Reject</button></div></div>`).join(''):'<div class="empty">No accounts waiting for approval.</div>';
-  pane.onclick=e=>{const a=e.target.closest('[data-ok],[data-no]');if(!a)return;const i=+(a.dataset.ok??a.dataset.no),p=DB.pending[i];
+  pane.onclick=async e=>{const a=e.target.closest('[data-ok],[data-no]');if(!a)return;const i=+(a.dataset.ok??a.dataset.no),p=DB.pending[i];
+   if(p.uid){const sel=pane.querySelector(`[data-role="${i}"]`);a.disabled=true;try{await SVC.auth.decide(p.uid,a.dataset.ok!=null,a.dataset.ok!=null?(sel?sel.value:p.role):null)}catch(err){a.disabled=false;toast(err.message||'Could not save','alert');return}}
    if(a.dataset.ok!=null){if(p.role==='sponsor'){DB.sponsored.push(p.n);saveDB('sponsored')}if(p.role==='teacher'||p.role==='staff'){const r=pane.querySelector(`[data-role="${i}"]`).value;DB.staff.push({n:p.n,role:r,detail:p.detail.split(' · ')[0],idl:p.idl});saveDB('staff')}toast(p.n+' approved','teacher')}else toast(p.n+' rejected','alert');
    DB.pending.splice(i,1);saveDB('pending');render()};
  }
@@ -1956,6 +1965,7 @@ VIEWS.live=el=>{
   if(chk){toast(chk.msg.replace(/^🚫 /,''),'alert');if(chk.flag)flagIncident('😠 Bullying / unsafe message blocked',`In live class “${L.topic}”, ${USER.n}: “${v.slice(0,90).replace(/</g,'&lt;')}”`,'🤖 Safety filter');return}
   $('#qIn').value='';const x={q:v.replace(/</g,'&lt;'),by:'you',ans:[],up:0,wait:'🤖 AI tutor is thinking…'};QA[L.id].unshift(x);drawQA();
   const a=await aiAnswer(v,L.sub);x.ans.push({who:'🤖 AI tutor',t:a.replace(/</g,'&lt;').replace(/\n/g,'<br>')});x.wait=tName(L)+' is typing…';drawQA();
+  if(IS_LIVE){x.wait=tName(L)+' will see your question';drawQA();return}
   setTimeout(()=>{x.ans.push({who:'🧑🏾‍🏫 '+tName(L),t:(REPLIES[L.sub]||REPLIES.Mathematics)[Math.floor(Math.random()*3)]});x.wait='A classmate is typing…';if($('#qa'))drawQA()},3500);
   setTimeout(()=>{x.ans.push({who:'👧🏾 '+students[Math.floor(Math.random()*students.length)],t:'I had the same question! What helped me was doing one small example first 🙂'});x.wait='';if($('#qa'))drawQA()},7000)};
  $('#qSend').onclick=ask;$('#qIn').onkeydown=e=>{if(e.key==='Enter')ask()};
@@ -2933,7 +2943,15 @@ function whatsNew(force){if(!USER||(!force&&store.get('seenVer','')===APP_VERSIO
   <div>🎵 <b>Songs, videos & games</b> for every age and grade</div></div>
  <button class="btn full" style="margin-top:14px" onclick="closeSheetAnim()">Got it</button>`)}
 
-if(USER&&USER.school!=null&&SVC.data.live())SVC.data.start(USER.school,(k,v,first)=>{SYNCIN=true;DB[k]=v;store.set(k==='needs'?'needs2':k,v);SYNCIN=false;if(k==='hol')SVC.HOLIDAYS.KE.list=v;if(!first&&!document.querySelector('.sheet.open'))render()});
+function liveAccount(){if(!SVC.auth.live()||!USER)return;
+ const apply=p=>{if(!p)return;const was=USER.approved;
+  if(p.rejected&&!p.approved){USER.approved=false;USER.rejected=true;saveUser();render();toast('Your school did not approve this account. Contact the school office.','alert');return}
+  USER.approved=!!p.approved;USER.rejected=false;if(p.role)USER.role=p.role;if(p.school_id!=null)USER.school=p.school_id;saveUser();
+  if(USER.approved&&!was){toast('Your account is approved 🎉','teacher');startSync();render()}};
+ SVC.auth.me().then(apply).catch(()=>{});SVC.auth.watchMe(apply).catch(()=>{})}
+let SYNCSTARTED=false;
+function startSync(){if(SYNCSTARTED||!USER||USER.school==null||!USER.approved||!SVC.data.live())return;SYNCSTARTED=true;SVC.data.start(USER.school,(k,v,first)=>{SYNCIN=true;DB[k]=v;store.set(k==='needs'?'needs2':k,v);SYNCIN=false;if(k==='hol')SVC.HOLIDAYS.KE.list=v;if(!first&&!document.querySelector('.sheet.open'))render()})}
+startSync();liveAccount();
 render();netState();setTimeout(()=>{if(location.hash.slice(1)==='home'||!location.hash)whatsNew()},1600);
 </script>
 <script>

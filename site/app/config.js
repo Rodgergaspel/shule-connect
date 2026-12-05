@@ -1,14 +1,19 @@
 /* Shule Connect live settings.
-   DEMO_MODE false = live: demo-only tools are hidden; services left empty stay off. Set it back to true to show the demo tools again.
-   Fill in a section when that service's account is ready. Only PUBLIC keys go here:
-   secret keys (M-Pesa, Africa's Talking, JaaS) belong on your server (API_BASE), never in this file. */
+   DEMO_MODE false = live: demo-only tools are hidden. Set it back to true to show them again.
+   The build robot fills in the __VALUES__ from the GitHub repository variables
+   (Settings > Secrets and variables > Actions > Variables), so you never edit this file:
+     SUPABASE_PROJECT_REF, SUPABASE_ANON_KEY   logins, approvals and shared school data
+     SMS_ON = true                             once Africa's Talking keys are saved as secrets
+     MPESA_ON = true                           once Safaricom Daraja keys are saved as secrets
+     JAAS_APP_ID                               live classes on Jitsi as a Service (vpaas-magic-cookie-...)
+   Anything left unset stays switched off. Only PUBLIC values go here: secret keys live on the server. */
 window.SHULE_CONFIG = {
   DEMO_MODE: false,
-  API_BASE: '',                 // your server, e.g. 'https://api.shuleconnect.co.ke'
-  SUPABASE_URL: '',             // Supabase project URL (logins + shared school data)
-  SUPABASE_ANON_KEY: '',        // Supabase anon public key
-  SMS: false,                   // true once /api/sms on your server sends via Africa's Talking
-  PAY: { mpesa: false, momo: false },
-  VIDEO: { provider: 'demo', domain: '', appId: '' },  // Jitsi: provider 'jitsi', domain '8x8.vc', appId 'vpaas-magic-cookie-...'
-  AI: false                     // true once /api/ai on your server answers Shule AI questions (offline helpers work without it)
+  API_BASE: '',                          // empty = the Supabase server (…supabase.co/functions/v1)
+  SUPABASE_URL: '__SUPABASE_URL__',
+  SUPABASE_ANON_KEY: '__SUPABASE_ANON_KEY__',
+  SMS: '__SMS_ON__',
+  PAY: { mpesa: '__MPESA_ON__', momo: false },
+  VIDEO: { provider: 'jitsi', domain: '8x8.vc', appId: '__JAAS_APP_ID__' },
+  AI: false
 };
