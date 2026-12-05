@@ -1,4 +1,4 @@
-/* Shule Connect offline support: app files are cached so the app opens without internet.
+/* Daro School Online offline support: app files are cached so the app opens without internet.
    Live data (Supabase, payments, SMS, video) always goes to the network. */
 const CACHE = 'shule-v3';
 const CORE = ['./', './index.html', './services.js', './arcade.js', './share-print.js', './school-office.js', './future-skills.js', './office.html', './jszip.min.js', './pptxgen.bundle.js', './config.js', './manifest.webmanifest',

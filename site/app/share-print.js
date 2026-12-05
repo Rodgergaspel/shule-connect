@@ -1,4 +1,4 @@
-/* ===== v3.1: every print and PDF can also be sent inside Shule Connect (no third-party apps) ===== */
+/* ===== v3.1: every print and PDF can also be sent inside Daro School Online (no third-party apps) ===== */
 (function(){
  if(window.__shuleSharePrint)return;window.__shuleSharePrint=true;
  const nativePrint=window.print.bind(window);
@@ -9,7 +9,7 @@
 
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const appLink=()=>{try{if(typeof linksReady==='function'&&linksReady())return APP_LINKS.app+(location.hash||'')}catch(e){}return location.href};
- const pageTitle=()=>{const t=document.querySelector('#sheetBg.show #sheet h3')||document.querySelector('#title');return(t&&t.textContent.trim())||'Shule Connect'};
+ const pageTitle=()=>{const t=document.querySelector('#sheetBg.show #sheet h3')||document.querySelector('#title');return(t&&t.textContent.trim())||'Daro School Online'};
  const toPhone=v=>{const d=String(v).replace(/[^\d+]/g,'');if(!d)return'';try{if(window.SVC&&SVC.e164)return SVC.e164(d).replace('+','')}catch(e){}return d.replace(/^\+/,'').replace(/^0/,'254')};
  const tip=m=>{try{toast(m,'send')}catch(e){}};
 
@@ -35,14 +35,14 @@
   close();
   title=title||pageTitle();
   const link=appLink();
-  const msg=file?`${title} (PDF) from Shule Connect`:`${title} — from Shule Connect`;
+  const msg=file?`${title} (PDF) from Daro School Online`:`${title} — from Daro School Online`;
   const canFile=!!(file&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
   const o=document.createElement('div');o.id='shOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Print or share');
   o.innerHTML=`<div class="box"><h3>${file?'📄 PDF ready':'🖨️ Print or share'}</h3><div class="mut" style="font-size:13.5px">${esc(title)}</div>
   <div class="opts">
    ${onPrint?'<button class="opt2" data-a="print"><span>🖨️</span>Print or save as PDF</button>':''}
    ${onDownload?'<button class="opt2" data-a="download"><span>⬇️</span>Download PDF</button>':''}
-   <button class="opt2 wa" data-a="inapp" style="${onPrint||onDownload?'':'grid-column:1/-1'}"><span>💬</span>Send in Shule Connect</button>
+   <button class="opt2 wa" data-a="inapp" style="${onPrint||onDownload?'':'grid-column:1/-1'}"><span>💬</span>Send in Daro School Online</button>
   </div>
   <div class="done" id="shDone"></div>
   <button class="btn ghost full" style="margin-top:12px" data-a="close">Close</button></div>`;
@@ -56,7 +56,7 @@
    if(a==='close')return close();
    if(a==='print'){close();setTimeout(onPrint,150);return}
    if(a==='download'){onDownload();done('✅ PDF downloaded.');return}
-   if(a==='inapp'){if(!window.SO||!SO.sendFile){done('Sign in to send inside Shule Connect.');return}close();SO.sendFile(title,file,msg);return}
+   if(a==='inapp'){if(!window.SO||!SO.sendFile){done('Sign in to send inside Daro School Online.');return}close();SO.sendFile(title,file,msg);return}
   });
   setTimeout(()=>{const f=o.querySelector('.opt2');f&&f.focus()},60);
  }
@@ -71,7 +71,7 @@
  // 2) every PDF the app saves (certificates, papers, statements…)
  function pdfFromAnchor(a){const n=a.getAttribute('download');if(n==null||a.__shuleOk)return null;const href=a.href||'';
   if(!/\.pdf$/i.test(n)&&!/^data:application\/pdf/i.test(href))return null;
-  if(!/^(blob:|data:)/.test(href))return null;return n||'Shule-Connect.pdf'}
+  if(!/^(blob:|data:)/.test(href))return null;return n||'Daro-School-Online.pdf'}
  function intercept(a){const name=pdfFromAnchor(a);if(!name)return false;
   fetch(a.href).then(r=>r.blob()).then(b=>{const f=new File([b],/\.pdf$/i.test(name)?name:name+'.pdf',{type:'application/pdf'});
    show({title:name.replace(/\.pdf$/i,'').replace(/[-_]+/g,' '),file:f,onDownload:()=>{a.__shuleOk=true;origClick.call(a)}})})

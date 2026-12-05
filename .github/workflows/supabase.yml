@@ -1,4 +1,4 @@
-# Shule Connect server robot: sets up the database and the server (Supabase Edge Function)
+# Daro School Online server robot: sets up the database and the server (Supabase Edge Function)
 # every time something under supabase/ changes, or when you press "Run workflow".
 # Needs these repository SECRETS (Settings > Secrets and variables > Actions > Secrets):
 #   SUPABASE_ACCESS_TOKEN   from supabase.com > Account > Access Tokens

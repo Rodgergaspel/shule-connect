@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shule Connect OS installer: copies the running system from the USB stick to a hard drive.
+# Daro School OS installer: copies the running system from the USB stick to a hard drive.
 # Started from the launcher (Parent controls > Computer > Install) after the parent PIN and typing ERASE.
 set -euo pipefail
 DISK=${1:-}
@@ -11,7 +11,7 @@ case "$(lsblk -dno TYPE "$DISK")" in disk|loop) ;; *) false ;; esac || { echo "N
 MEDIUM=$(findmnt -no SOURCE /cdrom 2>/dev/null || true)
 if [ -n "$MEDIUM" ]; then
   MEDIUM=${MEDIUM%%[*}; PARENT=/dev/$(lsblk -no PKNAME "$MEDIUM" 2>/dev/null | head -1 || true)
-  if [ "$PARENT" = "$DISK" ] || [ "$MEDIUM" = "$DISK" ]; then echo "That is the USB stick Shule Connect OS is running from. Choose the computer's own disk."; exit 1; fi
+  if [ "$PARENT" = "$DISK" ] || [ "$MEDIUM" = "$DISK" ]; then echo "That is the USB stick Daro School OS is running from. Choose the computer's own disk."; exit 1; fi
 fi
 
 case "$DISK" in *nvme*|*mmcblk*|*loop*) P=${DISK}p ;; *) P=$DISK ;; esac
@@ -26,10 +26,10 @@ parted -s "$DISK" mklabel gpt \
   mkpart EFI fat32 2MiB 514MiB set 2 esp on \
   mkpart shule ext4 514MiB 100%
 partprobe "$DISK" 2>/dev/null || true; udevadm settle 2>/dev/null || true; sleep 2
-mkfs.vfat -F 32 -n SHULE-EFI "${P}2" >/dev/null
+mkfs.vfat -F 32 -n DARO-EFI "${P}2" >/dev/null
 mkfs.ext4 -F -q -L shule-root "${P}3"
 
-say "Copying Shule Connect OS (this takes 5-15 minutes)"
+say "Copying Daro School OS (this takes 5-15 minutes)"
 mkdir -p "$T" "$SQ"
 mount "${P}3" "$T"; mkdir -p "$T/boot/efi"; mount "${P}2" "$T/boot/efi"
 SQFILE=""
@@ -44,7 +44,7 @@ chroot "$T" chown -R student:student /home/student
 cp -a /etc/NetworkManager/system-connections/. "$T/etc/NetworkManager/system-connections/" 2>/dev/null || true
 mkdir -p "$T/boot/grub"
 
-say "Setting up the computer to start Shule Connect OS"
+say "Setting up the computer to start Daro School OS"
 cat > "$T/etc/fstab" <<EOF
 UUID=$(blkid -s UUID -o value "${P}3") / ext4 errors=remount-ro 0 1
 UUID=$(blkid -s UUID -o value "${P}2") /boot/efi vfat umask=0077 0 1
@@ -54,7 +54,7 @@ cat > "$T/etc/default/grub" <<EOF
 GRUB_DEFAULT=0
 GRUB_TIMEOUT_STYLE=hidden
 GRUB_TIMEOUT=0
-GRUB_DISTRIBUTOR="Shule Connect OS"
+GRUB_DISTRIBUTOR="Daro School OS"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3"
 GRUB_CMDLINE_LINUX="root=UUID=$(blkid -s UUID -o value "${P}3")"
 GRUB_DISABLE_OS_PROBER=true

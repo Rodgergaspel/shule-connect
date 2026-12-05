@@ -1,5 +1,5 @@
 /* =========================================================
-   SHULE ARCADE — 10 free games + 40 level games (10 engines × 5 variants)
+   DARO ARCADE — 10 free games + 40 level games (10 engines × 5 variants)
    ========================================================= */
 (function(){
 const PAL=['#E74C3C','#F5B700','#1E9E6A','#2D6CDF','#9B59B6','#E67E22','#16A085'];
@@ -295,7 +295,7 @@ VIEWS.play=el=>{
   let up=false;if(counted){S.arcWins++;if(PLAY.lv>=lvOf(id)&&PLAY.lv<10){S.arc[id]=PLAY.lv+1;up=true}S.points+=coins0*20;save()}const coins=coins0?earn(coins0):0;
   $('#gend').innerHTML=`<div class="card" style="text-align:center;margin-top:12px;border:2px solid ${win?'var(--green)':'var(--line)'}"><div style="font-size:46px">${win?'🏆':msg==='Draw!'?'🤝':'💪🏾'}</div><h2 style="font-size:21px">${msg||(win?'You win!':'Try again!')}</h2>
    <div class="mut">Score ${score}${race?` · ${PLAY.mode==='ai'?'AI':PLAY.rival} scored ${g} — ${score>=g?'you beat them! 🎉':'so close!'}`:''}</div>
-   ${coins?`<div style="font-weight:800;color:var(--bus-d);margin-top:6px">+${coins} 🪙 Shule Coins</div>`:''}${up?`<div class="chip g" style="margin-top:8px">🔓 Level ${PLAY.lv+1} unlocked</div>`:''}
+   ${coins?`<div style="font-weight:800;color:var(--bus-d);margin-top:6px">+${coins} 🪙 Daro Coins</div>`:''}${up?`<div class="chip g" style="margin-top:8px">🔓 Level ${PLAY.lv+1} unlocked</div>`:''}
    ${!win&&!free?'<div class="mut" style="font-size:12.5px;margin-top:6px">Every try makes you better. Win to unlock the next level.</div>':''}
    ${tmsg?`<div class="card" style="margin:10px 0 0;background:var(--sky);border:0;font-weight:700;font-size:14px">${tmsg}</div>`:''}
    <div class="row" style="gap:8px;margin-top:12px">${PLAY.t?`<button class="btn full" onclick="go('tourney')">🏆 Back to tournaments</button>`:''}${PLAY.t?'':''}${!PLAY.t&&win&&PLAY.lv<10&&lvOf(id)>PLAY.lv?`<button class="btn" style="flex:1" id="gNext">Next level ▶</button>`:''}${PLAY.t?'':`<button class="btn ghost" style="flex:1" id="gAgain">↻ Play again</button><button class="btn ghost" style="flex:1" onclick="go('games')">Arcade</button>`}</div></div>`;
@@ -310,10 +310,10 @@ VIEWS.games=el=>{
  const s=learnSec(),un=gamesUnlocked(),pct=Math.min(100,s/NEED*100);
  const card=(e,vi)=>{const E=ENG[e],V=E.v[vi],id=e+vi,lk=vi>0&&!un,lv=lvOf(id);return `<button class="tile" style="padding:12px 8px;${lk?'opacity:.55':''}" data-e="${e}" data-v="${vi}"><span style="font-size:30px">${E.i}</span><span style="font-size:12.5px;line-height:1.25">${V.n}</span><span class="mut" style="font-size:11px">${vi===0?'🎁 Free':lk?'🔒 Locked':`Level ${Math.min(lv,10)}/10`}</span></button>`};
  el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#6B4FC9,#4F37A3);color:#fff;border:0">
-  <b style="font-size:16px">🎮 Shule Arcade · 50 games</b><div style="opacity:.9;font-size:13px;margin:4px 0 10px">10 free games anytime. 40 level games + learning games unlock after 4 hours of learning today.</div>
+  <b style="font-size:16px">🎮 Daro Arcade · 50 games</b><div style="opacity:.9;font-size:13px;margin:4px 0 10px">10 free games anytime. 40 level games + learning games unlock after 4 hours of learning today.</div>
   <div class="qbar" style="background:rgba(255,255,255,.25);margin:0 0 6px"><i style="width:${pct}%"></i></div>
   <div class="row" style="font-size:13px;font-weight:700"><span style="flex:1">${un?'🔓 Unlocked for today':fmtDur(s)+' of 4h learned'}</span>${un?'':`<button class="chip" id="skip" style="background:rgba(255,255,255,.2);color:#fff">+1 hour (demo)</button>`}</div></div>
- <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Shule Coins · ${S.arcWins} arcade wins</b><div class="mut">Learning first — games are the reward</div></div><span class="mut">›</span></div>
+ <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Daro Coins · ${S.arcWins} arcade wins</b><div class="mut">Learning first — games are the reward</div></div><span class="mut">›</span></div>
  <div class="card row" onclick="go('tourney')" style="cursor:pointer;border:2px solid var(--bus)"><span style="font-size:28px">🏆</span><div style="flex:1"><b>Tournaments</b><div class="mut">Daily vs AI · weekly regional · national every 2 weeks</div></div><span class="mut">›</span></div>
  <div class="sec-t">🎁 Free games (10)</div><div class="grid" id="freeG">${EKEYS.map(e=>card(e,0)).join('')}</div>
  <div class="sec-t">🧠 Learning challenges</div>
@@ -363,8 +363,8 @@ function tResult(kind,win,msg){
   S.tour.out=true;if(r===3)tCert('Regional Runner-up',`${reg} Region weekly tournament · Week ${WK}`);if(r===2)tCert('Regional Semi-finalist',`${reg} Region weekly tournament · Week ${WK}`);save();
   return `Knocked out in the ${RR[r]}.${r>=2?' 📜 Certificate earned.':''} A new regional tournament starts Monday.`}
  const r=S.natQ.round;
- if(win){const g=earn(NCOIN[r]);S.natQ.round++;let t=`✅ ${NR[r]} won! ${g?'+'+g+' 🪙':''}`;if(r===3){tCert('National Champion '+C().f,`Shule Connect National Tournament · ${ENG[weekGame[0]].v[weekGame[1]].n}`);t+=' · 🏆 NATIONAL CHAMPION!'}save();return t}
- S.natQ.out=true;if(r===3)tCert('National Runner-up',`Shule Connect National Tournament`);if(r===2)tCert('National Semi-finalist',`Shule Connect National Tournament`);save();return `Out in the ${NR[r]}. Amazing run — you were one of the best in ${C().n}!`;
+ if(win){const g=earn(NCOIN[r]);S.natQ.round++;let t=`✅ ${NR[r]} won! ${g?'+'+g+' 🪙':''}`;if(r===3){tCert('National Champion '+C().f,`Daro School Online National Tournament · ${ENG[weekGame[0]].v[weekGame[1]].n}`);t+=' · 🏆 NATIONAL CHAMPION!'}save();return t}
+ S.natQ.out=true;if(r===3)tCert('National Runner-up',`Daro School Online National Tournament`);if(r===2)tCert('National Semi-finalist',`Daro School Online National Tournament`);save();return `Out in the ${NR[r]}. Amazing run — you were one of the best in ${C().n}!`;
 }
 VIEWS.tourney=el=>{
  const un=gamesUnlocked(),dg=dailyGame(),wg=weekGame,gN=k=>ENG[k[0]].i+' '+ENG[k[0]].v[k[1]].n,reg=myRegion(),T=S.tour,N=S.natQ,dDone=S.daily.d===dayKey()&&S.daily.done;

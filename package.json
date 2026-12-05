@@ -1,10 +1,10 @@
 {
-  "name": "shule-connect",
+  "name": "daro-school-online",
   "version": "1.0.0",
-  "description": "Shule Connect - the whole school in one app",
+  "description": "Daro School Online - the whole school in one app",
   "author": {
-    "name": "Shule Connect (created by Angel)",
-    "email": "hello@shuleconnect.app"
+    "name": "Daro School Online (created by Angel)",
+    "email": "hello@shuleconnect.africa"
   },
   "license": "UNLICENSED",
   "private": true,
@@ -33,9 +33,9 @@
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "ke.shuleconnect.app",
-    "productName": "Shule Connect",
-    "copyright": "Shule Connect - created by Angel",
+    "appId": "ke.daroschool.app",
+    "productName": "Daro School Online",
+    "copyright": "Daro School Online - created by Angel",
     "directories": {
       "output": "dist"
     },
@@ -52,8 +52,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Shule Connect",
-      "artifactName": "ShuleConnect-Setup.${ext}"
+      "shortcutName": "Daro School Online",
+      "artifactName": "DaroSchool-Setup.${ext}"
     },
     "linux": {
       "target": [
@@ -62,12 +62,12 @@
       ],
       "category": "Education",
       "icon": "assets/icon.png",
-      "executableName": "shule-connect",
-      "synopsis": "Shule Connect safe learning launcher",
-      "artifactName": "ShuleConnect-${arch}.${ext}"
+      "executableName": "daro-school-online",
+      "synopsis": "Daro School Online safe learning launcher",
+      "artifactName": "DaroSchool-${arch}.${ext}"
     },
     "deb": {
-      "packageName": "shule-connect"
+      "packageName": "daro-school-online"
     },
     "mac": {
       "target": [
@@ -80,11 +80,11 @@
       ],
       "category": "public.app-category.education",
       "icon": "assets/icon.png",
-      "artifactName": "ShuleConnect-Mac.${ext}",
+      "artifactName": "DaroSchool-Mac.${ext}",
       "identity": null
     },
     "appImage": {
-      "artifactName": "ShuleConnect-Linux.${ext}"
+      "artifactName": "DaroSchool-Linux.${ext}"
     },
     "publish": [
       {

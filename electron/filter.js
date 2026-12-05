@@ -1,9 +1,9 @@
-// Shule Safe web filter: decides which addresses a child may open.
+// Daro Safe web filter: decides which addresses a child may open.
 // Layer 1: Cloudflare for Families DNS (blocks adult and malware sites everywhere) — set in main.js.
 // Layer 2: this file — known unsafe sites, unsafe words in addresses, the parent's own lists,
 //          and forced SafeSearch on Google, Bing, DuckDuckGo and YouTube.
 
-// Always allowed: what the Shule Connect app itself needs to work
+// Always allowed: what the Daro School Online app itself needs to work
 const ESSENTIAL = ['__DOMAIN__', 'supabase.co', 'jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com',
   '8x8.vc', 'jitsi.net', 'meet.jit.si', 'africastalking.com', 'safaricom.co.ke', 'cloudflare-dns.com'];
 

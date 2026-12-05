@@ -24,7 +24,7 @@ QUICK.bursar=['fees','messages','results','holidays','groups','report','_notif',
 const _tabsFor=tabsFor;
 tabsFor=function(){if(USER&&USER.role==='bursar')return[['home','Home','home'],['fees','Fees','trophy'],['messages','Messages','chat'],['holidays','Calendar','clock'],['more','More','menu']];return _tabsFor()};
 
-/* ---------- in-app delivery: every school message arrives inside Shule Connect (no third-party apps) ---------- */
+/* ---------- in-app delivery: every school message arrives inside Daro School Online (no third-party apps) ---------- */
 DB.inbox=store.get('inbox',[]);
 DB.waPref=store.get('waPref',{});
 const nameOfPhone=to=>{const k=Object.keys(PARENTS).find(c=>PARENTS[c][1]===to);return k?PARENTS[k][0]:to};
@@ -34,7 +34,7 @@ const WA={
  async send(messages,kind){
   const stamp=today()+' '+nowT();let n=0;
   messages.forEach(m=>{const to=nameOfPhone(m.to||m.name);if(!to||!WA.wants(to,kind))return;n++;
-   DB.inbox.unshift({id:Date.now()+Math.random(),to,from:USER?USER.n:'Shule Connect',text:m.text,kind,at:stamp,read:false,act:m.act||null})});
+   DB.inbox.unshift({id:Date.now()+Math.random(),to,from:USER?USER.n:'Daro School Online',text:m.text,kind,at:stamp,read:false,act:m.act||null})});
   DB.inbox=DB.inbox.slice(0,600);saveDB('inbox');
   return{count:n,live:true};
  },
@@ -62,13 +62,13 @@ const accOf=n=>DB.feeAcc.find(a=>a.n===n);
 const acctNo=a=>DB.feeCfg.acct==='admission'?a.adm:a.n.replace(/\W/g,'').toUpperCase();
 const overdue=a=>bal(a)>0&&dLeft(DB.feeCfg.due)<0;
 const reminderText=a=>{const [p]=parentOf(a.n),d=dLeft(DB.feeCfg.due);
- return `Dear ${p}, ${a.n}'s school fee balance for ${DB.feeCfg.term} is ${ksh(bal(a))}${d<0?`, which was due on ${niceDate(DB.feeCfg.due)}`:`, due on ${niceDate(DB.feeCfg.due)}${d<=7?` (${d} day${d===1?'':'s'} left)`:''}`}.${DB.feeCfg.paybill?` Pay via M-Pesa Paybill ${DB.feeCfg.paybill}, Account ${acctNo(a)}.`:''} You can also pay in the Shule Connect app. Thank you. – ${schoolName()} Accounts`};
+ return `Dear ${p}, ${a.n}'s school fee balance for ${DB.feeCfg.term} is ${ksh(bal(a))}${d<0?`, which was due on ${niceDate(DB.feeCfg.due)}`:`, due on ${niceDate(DB.feeCfg.due)}${d<=7?` (${d} day${d===1?'':'s'} left)`:''}`}.${DB.feeCfg.paybill?` Pay via M-Pesa Paybill ${DB.feeCfg.paybill}, Account ${acctNo(a)}.`:''} You can also pay in the Daro School Online app. Thank you. – ${schoolName()} Accounts`};
 const receiptText=(a,t)=>`Payment received: ${ksh(t.amt)} for ${a.n} (${acctNo(a)}) via ${t.via}, ref ${t.ref}. New balance: ${ksh(bal(a))}. Thank you. – ${schoolName()} Accounts`;
 function canFees(){return USER&&USER.approved&&['bursar','admin'].includes(USER.role)}
 async function remindFees(list,why){
  const msgs=list.filter(a=>bal(a)>0).map(a=>({to:parentOf(a.n)[1],name:parentOf(a.n)[0],text:reminderText(a)}));
  const r=await WA.send(msgs,'fees');
- SVC.sms.send(msgs.map(m=>m.to),'Shule Connect: you have a school fee balance. Details are in your Shule Connect messages.','fees');
+ SVC.sms.send(msgs.map(m=>m.to),'Daro School Online: you have a school fee balance. Details are in your Daro School Online messages.','fees');
  toast(r.count?`${r.count} reminder${r.count>1?'s':''} sent in the app${why?' · '+why:''}`:'No balances to remind','send');
  return r;
 }
@@ -88,7 +88,7 @@ function payFeesSheet(a){
  <div id="faS" class="mut" style="font-size:13px;margin-top:8px"></div>
  <button class="btn full" style="margin-top:10px" id="faGo" ${pb?'':'disabled'}>📱 Send M-Pesa prompt to my phone</button>
  <details style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">Or pay from the M-Pesa menu</summary><ol style="margin:8px 0 0 18px;font-size:14px;line-height:1.7"><li>M-Pesa → Lipa na M-Pesa → <b>Pay Bill</b></li><li>Business no.: <b>${pb||'(ask the school)'}</b></li><li>Account no.: <b>${esc(acctNo(a))}</b></li><li>Amount, then your PIN</li></ol><div class="mut" style="font-size:12.5px">The payment shows here automatically once the school’s Paybill is connected.</div></details>
- <p class="demo">${SVC.pay.methodsLive().mpesa?'You confirm with your PIN on your phone. Money goes to the school, not to Shule Connect.':'Demo — no real money moves until the school’s Paybill is connected on the server.'}</p>`);
+ <p class="demo">${SVC.pay.methodsLive().mpesa?'You confirm with your PIN on your phone. Money goes to the school, not to Daro School Online.':'Demo — no real money moves until the school’s Paybill is connected on the server.'}</p>`);
  $('#fa').onclick=e=>{const v=e.target.dataset.v;if(!v)return;amt=+v;$('#faIn').value='';[...$('#fa').children].forEach(x=>x.classList.toggle('on',x===e.target))};
  $('#faIn').oninput=e=>{const v=+e.target.value;if(v>0){amt=Math.min(v,b);[...$('#fa').children].forEach(x=>x.classList.remove('on'))}};
  $('#faGo').onclick=async()=>{const ph=$('#faPh').value.replace(/\D/g,'');if(ph.length<9){$('#faS').innerHTML='<b style="color:var(--red)">Enter a valid phone number.</b>';return}if(!(amt>0))return;
@@ -129,7 +129,7 @@ VIEWS.fees=el=>{
  el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#0E3B5C,#16507A);color:#fff;border:0"><div class="row"><div style="flex:1"><b style="font-size:16px">💳 Fees office · ${esc(schoolName())}</b><div style="opacity:.85;font-size:13px">${DB.feeCfg.term} · due ${niceDate(DB.feeCfg.due)} · ${d<0?'overdue':d+' days left'}</div></div></div>
   <div class="row" style="gap:8px;margin-top:12px">${[['Billed',tot],['Collected',col],['Outstanding',out]].map(([l,v])=>`<div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px"><div style="font-size:11.5px;opacity:.8">${l}</div><b style="font-size:15px">${ksh(v)}</b></div>`).join('')}</div>
   <div class="qbar" style="background:rgba(255,255,255,.2);margin:10px 0 0"><i style="width:${tot?col/tot*100:0}%;background:var(--bus)"></i></div></div>
- ${DB.feeCfg.paybill?'':`<div class="card" style="background:#FFF8E1;border-color:#F6DE8D"><b>Add the school’s M-Pesa Paybill</b><div class="mut" style="font-size:13px;margin:4px 0 8px">Parents pay straight into the school’s own Paybill — Shule Connect never holds fee money.</div><button class="btn yellow" onclick="SO.feeSetup()">Set up Paybill & fee structure</button></div>`}
+ ${DB.feeCfg.paybill?'':`<div class="card" style="background:#FFF8E1;border-color:#F6DE8D"><b>Add the school’s M-Pesa Paybill</b><div class="mut" style="font-size:13px;margin:4px 0 8px">Parents pay straight into the school’s own Paybill — Daro School Online never holds fee money.</div><button class="btn yellow" onclick="SO.feeSetup()">Set up Paybill & fee structure</button></div>`}
  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" id="remAll">🔔 Send reminders (${A.filter(a=>bal(a)>0).length})</button><button class="btn ghost" style="flex:1" onclick="SO.feeSetup()">⚙️ Paybill & fees</button></div>
  <div class="mut" style="font-size:12.5px;margin:-4px 0 10px">Automatic reminders go out ${DB.feeCfg.remind.join(', ')} days before the due date and the day after it.</div>
  <div class="chips" id="ff">${[['all','All'],['bal','With balance'],['over','Overdue'],['paid','Fully paid']].map(([k,l])=>`<button data-k="${k}" class="${k===filt?'on':''}">${l}</button>`).join('')}</div>
@@ -224,7 +224,7 @@ setInterval(()=>{if(!USER||!member(USER.school))return;
  const a=DB.alerts&&DB.alerts[0];if(a&&a!==lastAlert){lastAlert=a;if(USER.role==='admin'&&(a.school??USER.school)===USER.school&&Date.now()-(a.ts||0)<15000)WA.send(Object.keys(PARENTS).map(k=>({to:PARENTS[k][1],name:PARENTS[k][0],text:`⚠️ ${schoolName()} alert: ${a.title.replace(/<[^>]+>/g,'')}. ${a.msg.replace(/<[^>]+>/g,'')}`})),'notices')}
 },2500);
 
-/* ---------- Messages: school updates, chats and calls — all inside Shule Connect ---------- */
+/* ---------- Messages: school updates, chats and calls — all inside Daro School Online ---------- */
 const STAFFN=r=>DB.staff.filter(x=>x.role===r).map(x=>x.n);
 const busDriver=plate=>{const b=BUSES.find(x=>x.plate===plate);return b?b.driver:null};
 const childOfParent=p=>Object.keys(PARENTS).find(k=>PARENTS[k][0]===p);
@@ -247,7 +247,7 @@ const canCall=()=>USER&&!isMinor();
 function chat(n){const t=threadWith(n);t.msgs.forEach(m=>{if(m.f!==USER.n){m.r=m.r||[];if(!m.r.includes(USER.n))m.r.push(USER.n)}});saveDB('threads');
  const c=contacts().find(x=>x.n===n)||{role:''};
  sheet(`<div class="row" style="margin-bottom:8px"><div class="av" style="width:42px;height:42px;background:var(--navy2)">${initials(n)}</div><div style="flex:1;min-width:0"><b>${esc(n)}</b><div class="mut" style="font-size:12px">${esc(c.role)}${c.why?' · '+esc(c.why):''}</div></div>${canCall()?`<button class="btn ghost" style="padding:9px 12px" onclick="SO.call('${esc(n)}',false)" aria-label="Voice call">📞</button><button class="btn ghost" style="padding:9px 12px" onclick="SO.call('${esc(n)}',true)" aria-label="Video call">🎥</button>`:''}</div>
- <div class="safe">🛡 Private chat inside Shule Connect · no phone numbers needed${isMinor()?' · your parent can read it':''}</div>
+ <div class="safe">🛡 Private chat inside Daro School Online · no phone numbers needed${isMinor()?' · your parent can read it':''}</div>
  <div class="chat" id="tc">${t.msgs.map(m=>m.type==='call'?`<div class="msg sys">${esc(m.t)} · ${esc(m.at)}</div>`:`<div class="msg ${m.f===USER.n?'me':'them'}">${m.img?`<img src="${m.img}" style="max-width:100%;border-radius:10px;display:block;margin-bottom:4px">`:''}${m.file?`<button data-fd="${t.msgs.indexOf(m)}" style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;margin-bottom:4px;font-weight:700;color:inherit">📄 ${esc(m.file)} ⬇️</button>`:''}${esc(m.t)}<div style="font-size:10.5px;opacity:.65;margin-top:3px">${esc(m.at)}</div></div>`).join('')||'<div class="mut" style="text-align:center;padding:20px">Say hello 👋🏾</div>'}</div>
  <div class="composer"><label class="btn ghost" style="padding:10px 12px;cursor:pointer" aria-label="Attach photo">📎<input type="file" accept="image/*" id="tAtt" style="display:none"></label><input class="in" id="tIn" placeholder="Message ${esc(firstName(n))}…"><button class="btn" id="tSend">${ic('send')}</button></div>`);
  const box=$('#tc');box.scrollTop=1e6;
@@ -258,7 +258,7 @@ function chat(n){const t=threadWith(n);t.msgs.forEach(m=>{if(m.f!==USER.n){m.r=m
  $('#tAtt').onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=await shrink(f,900);push({t:'',img})};
 }
 function sendFile(title,file,note){const C=contacts();
- sheet(`<h3>💬 Send in Shule Connect</h3><p class="mut" style="margin-bottom:8px">${esc(title)}${file?' · 📄 '+esc(file.name):''}</p><div class="search">${ic('search')}<input class="in" id="sfq" placeholder="Search name or role"></div><div id="sfl" style="max-height:50vh;overflow:auto"></div>`);
+ sheet(`<h3>💬 Send in Daro School Online</h3><p class="mut" style="margin-bottom:8px">${esc(title)}${file?' · 📄 '+esc(file.name):''}</p><div class="search">${ic('search')}<input class="in" id="sfq" placeholder="Search name or role"></div><div id="sfl" style="max-height:50vh;overflow:auto"></div>`);
  const draw=()=>{const q=$('#sfq').value.toLowerCase();$('#sfl').innerHTML=C.filter(c=>(c.n+c.role+c.why).toLowerCase().includes(q)).map(c=>`<button class="srch-r" data-n="${esc(c.n)}"><span class="e" style="background:var(--sky)">${initials(c.n)}</span><div style="flex:1"><b style="font-size:14.5px">${esc(c.n)}</b><div class="mut" style="font-size:12px">${esc(c.role)}${c.why?' · '+esc(c.why):''}</div></div><span class="mut">Send</span></button>`).join('')||'<div class="empty">No one found.</div>'};
  draw();$('#sfq').oninput=draw;
  $('#sfl').onclick=async e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,t=threadWith(n);let fdata=null;
@@ -272,7 +272,7 @@ function call(n,video){if(!canCall()){toast('Calls are for parents and staff. St
  const t=threadWith(n);let sec=0,mic=true,cam=video;clearInterval(CALLT);
  sheet(`<div style="background:linear-gradient(160deg,#0B2A44,#16507A);color:#fff;border-radius:18px;padding:26px 16px;text-align:center"><div class="av" style="width:88px;height:88px;font-size:30px;margin:0 auto;background:var(--navy2)">${initials(n)}</div><b style="display:block;font-size:20px;margin-top:10px">${esc(n)}</b><div id="cst" style="opacity:.85;margin-top:4px">${video?'🎥 Video':'📞 Voice'} call · calling…</div><div id="cvid" style="margin-top:12px"></div>
   <div class="row" style="justify-content:center;gap:14px;margin-top:18px"><button class="btn ghost" id="cMic" style="width:56px;height:56px;border-radius:50%">🎤</button>${video?'<button class="btn ghost" id="cCam" style="width:56px;height:56px;border-radius:50%">📷</button>':''}<button class="btn red" id="cEnd" style="width:56px;height:56px;border-radius:50%">📵</button></div></div>
-  <p class="demo">${SVC.video.live()?'Secure call through the school’s video service.':'Demo call — connect the video service in config.js for real calls. Calls stay inside Shule Connect; no phone numbers are shared.'}</p>`);
+  <p class="demo">${SVC.video.live()?'Secure call through the school’s video service.':'Demo call — connect the video service in config.js for real calls. Calls stay inside Daro School Online; no phone numbers are shared.'}</p>`);
  const end=()=>{clearInterval(CALLT);SVC.video.close();const d=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');t.msgs.push({f:USER.n,type:'call',t:`${video?'🎥 Video':'📞 Voice'} call · ${sec?d:'no answer'}`,at:today()+' '+nowT()});t.ts=Date.now();saveDB('threads');chat(n)};
  $('#cEnd').onclick=end;$('#cMic').onclick=()=>{mic=!mic;$('#cMic').textContent=mic?'🎤':'🔇'};if($('#cCam'))$('#cCam').onclick=()=>{cam=!cam;$('#cCam').textContent=cam?'📷':'🚫'};
  if(SVC.video.live())SVC.video.open($('#cvid'),{room:'call-'+[USER.n,n].sort().join('-').replace(/\W/g,''),name:USER.n,isTeacher:true,audioOnly:!video}).catch(()=>{});
@@ -291,7 +291,7 @@ VIEWS.messages=el=>{
  if(MTAB==='chats'){mp.innerHTML=`<button class="btn full" style="margin-bottom:12px" id="nc">✏️ New message</button>`+(T.length?T.map(t=>{const o=other(t),l=t.msgs[t.msgs.length-1],u=unreadT(t);return `<div class="card row" data-n="${esc(o)}" style="cursor:pointer;padding:12px"><div class="av" style="width:42px;height:42px;background:var(--navy2)">${initials(o)}</div><div style="flex:1;min-width:0"><b>${esc(o)}</b><div class="mut" style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l?esc(l.type==='call'?l.t:(l.f===USER.n?'You: ':'')+(l.img?'📷 Photo':l.t)):'No messages yet'}</div></div>${u?`<span class="chip r">${u}</span>`:''}</div>`}).join(''):'<div class="empty">No chats yet.</div>');
   $('#nc').onclick=newChat;mp.onclick=e=>{const c=e.target.closest('[data-n]');if(c)chat(c.dataset.n)}}
  if(MTAB==='sent'){const S2=DB.inbox.filter(m=>m.from===USER.n||USER.role==='admin').slice(0,50);mp.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px">${['fees','results','absence','notices','bus'].map(k=>`<div class="card" style="flex:1;margin:0;text-align:center;padding:10px 4px"><div style="font-size:11px">${KINDS[k].split(' ')[0]}</div><b>${DB.inbox.filter(m=>m.kind===k).length}</b></div>`).join('')}</div>`+(S2.map(m=>`<div class="card" style="padding:12px"><div class="row"><b style="flex:1;font-size:13.5px">To ${esc(m.to)}</b><span class="chip ${m.read?'g':''}" style="font-size:11px">${m.read?'✓ Read':'Delivered'}</span></div><div style="font-size:13.5px;margin-top:4px">${esc(m.text)}</div><div class="mut" style="font-size:11.5px;margin-top:4px">${KINDS[m.kind]||''} · ${esc(m.at)}</div></div>`).join('')||'<div class="empty">Nothing sent yet.</div>')}
- if(MTAB==='settings'){const p=DB.waPref[USER.n]||{};mp.innerHTML=`<div class="card"><b>What I receive</b><div class="mut" style="font-size:13px;margin:2px 0 6px">Messages come inside Shule Connect with a notification on your phone or computer. No WhatsApp, SMS or email needed.</div>${Object.entries(KINDS).filter(([k])=>k!=='chat').map(([k,l])=>`<label class="tog"><b style="flex:1;font-size:14px">${l}</b><input type="checkbox" class="sw" data-k="${k}" ${p[k]!==false?'checked':''}></label>`).join('')}</div>`;
+ if(MTAB==='settings'){const p=DB.waPref[USER.n]||{};mp.innerHTML=`<div class="card"><b>What I receive</b><div class="mut" style="font-size:13px;margin:2px 0 6px">Messages come inside Daro School Online with a notification on your phone or computer. No WhatsApp, SMS or email needed.</div>${Object.entries(KINDS).filter(([k])=>k!=='chat').map(([k,l])=>`<label class="tog"><b style="flex:1;font-size:14px">${l}</b><input type="checkbox" class="sw" data-k="${k}" ${p[k]!==false?'checked':''}></label>`).join('')}</div>`;
   mp.onchange=e=>{const k=e.target.dataset.k;if(!k)return;const pr=DB.waPref[USER.n]=DB.waPref[USER.n]||{};pr[k]=e.target.checked;saveDB('waPref');toast('Saved','check')}}
 };
 // a toast when something new arrives for me
@@ -354,7 +354,7 @@ function playSong(s){
   <div style="position:absolute;bottom:0;left:0;right:0;height:5px;background:rgba(255,255,255,.25)"><i id="svB" style="display:block;height:100%;width:0;background:#fff;transition:width .3s"></i></div></div>
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" id="svP">▶ Play</button><button class="btn ghost" style="flex:1" id="svV">🔊 Voice on</button><button class="btn ghost" style="flex:1" id="svR">⟲ Again</button></div>
  <div class="card" style="margin-top:10px;font-size:14px;line-height:1.7">${s.l.map((x,k)=>`<div data-ln="${k}">${x[0]} ${esc(x[1])}</div>`).join('')}</div>
- <p class="demo">Animated sing-along: the voice reads each line to a beat. Original Shule Connect song.</p>`);
+ <p class="demo">Animated sing-along: the voice reads each line to a beat. Original Daro School Online song.</p>`);
  const per=Math.round(60000/s.bpm*8);
  const beat=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let n=0;beatT=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=n%4===0?110:n%2?220:160;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.13);n++;const e=$('#svE');if(e)e.style.transform=n%2?'scale(1.12) rotate(-4deg)':'scale(1) rotate(3deg)'},60000/s.bpm)}catch(e){}};
  const stop=()=>{playing=false;clearTimeout(timer);clearInterval(beatT);try{speechSynthesis.cancel()}catch(e){}const p=$('#svP');if(p)p.textContent='▶ Play'};
@@ -397,7 +397,7 @@ function revoke(p,why){p.revoked=why;p.rt=today();saveDB('passes');return{ok:fal
 function issuePasses(plate,quiet){const exp=termEnd(),drv=busDriver(plate);let n=0;
  DB.riders.filter(r=>r.bus===plate).forEach(r=>{const parent=parentOf(r.n)[0];const has=DB.passes.find(p=>p.bus===plate&&p.child===r.n&&p.parent===parent&&passState(p).ok);
   if(has){if(has.exp!==exp){has.exp=exp}return}DB.passes.unshift({id:Date.now()+Math.random(),parent,child:r.n,bus:plate,driver:drv,issued:today(),exp});n++;
-  if(!quiet)WA.send([{to:parent,act:{go:'bus'},text:`🚌 Live view of ${plate} is on for ${r.n} until ${niceDate(exp)} (end of term). Open Bus in Shule Connect any time to watch the bus live. – ${drv}, driver`}],'bus')});
+  if(!quiet)WA.send([{to:parent,act:{go:'bus'},text:`🚌 Live view of ${plate} is on for ${r.n} until ${niceDate(exp)} (end of term). Open Bus in Daro School Online any time to watch the bus live. – ${drv}, driver`}],'bus')});
  saveDB('passes');return n}
 const passFor=(parent,child,plate)=>DB.passes.find(p=>p.parent===parent&&p.child===child&&p.bus===plate&&passState(p).ok);
 if(!DB.passes.length)issuePasses('KDA 482Q',true);
@@ -482,14 +482,14 @@ if(typeof adminTransport==='function'){const _at=adminTransport;adminTransport=f
  pane.insertAdjacentHTML('afterbegin',`<div class="card"><b>🧑🏾‍✈️ Bus drivers</b><div class="mut" style="font-size:12.5px;margin:2px 0 8px">Changing a driver ends parents’ live view of that bus until the new driver turns it on.</div>${BUSES.map((b,i)=>`<div class="row" style="gap:8px;margin-bottom:6px"><b style="flex:1;font-size:14px">${esc(b.plate)}</b><input class="in" style="flex:1.3;margin:0" data-drv="${i}" value="${esc(b.driver)}"></div>`).join('')}<button class="btn full" style="margin-top:6px" id="drvSave">Save drivers</button></div>`);
  const s=pane.querySelector('#drvSave');if(s)s.onclick=()=>{const map={};pane.querySelectorAll('[data-drv]').forEach(i=>{const b=BUSES[+i.dataset.drv],v=i.value.trim();if(v&&v!==b.driver){DB.passes.filter(p=>p.bus===b.plate&&!p.revoked).forEach(p=>{revoke(p,'Driver changed');WA.send([{to:p.parent,text:`🚌 ${b.plate} has a new driver (${v}). Live view will be turned on again by the new driver.`}],'bus')});b.driver=v}map[b.plate]=b.driver});store.set('busDrivers',map);render();toast('Drivers saved','bus')}}}
 
-/* ---------- PDFs work everywhere: download, print or send inside Shule Connect ---------- */
+/* ---------- PDFs work everywhere: download, print or send inside Daro School Online ---------- */
 savePDF=async function(title,meta,sections,filename){
  toast('Preparing printable PDF…','book');
  try{const J=await loadJsPDF(),d=new J({unit:'mm',format:'a4'});let y=16;const W=180;
   const add=(t,sz,b,c)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz);d.setTextColor(...(c||[20,33,43]));d.splitTextToSize(plain(t),W).forEach(l=>{if(y>282){d.addPage();y=16}d.text(l,15,y);y+=sz*.47})};
-  add('SHULE CONNECT',9,true,[160,120,0]);add(title,18,true,[14,59,92]);add(meta,10,false,[93,107,118]);y+=2;d.setDrawColor(226,232,237);d.line(15,y,195,y);y+=6;
+  add('DARO SCHOOL ONLINE',9,true,[160,120,0]);add(title,18,true,[14,59,92]);add(meta,10,false,[93,107,118]);y+=2;d.setDrawColor(226,232,237);d.line(15,y,195,y);y+=6;
   sections.forEach(s=>{add(s.h,13,true,[14,59,92]);y+=1;s.lines.forEach(l=>{add(l,11,false);y+=1.2});y+=4});
-  add('Shule Connect supports your school - it does not replace it.',8.5,false,[93,107,118]);
+  add('Daro School Online supports your school - it does not replace it.',8.5,false,[93,107,118]);
   const blob=d.output('blob'),file=new File([blob],filename,{type:'application/pdf'});
   if(window.shareOrPrint){window.shareOrPrint({title,file,onDownload:async()=>{if(DL){try{await DL.save({filename,data:blob})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.__shuleOk=true;document.body.appendChild(a);HTMLAnchorElement.prototype.click.call(a);a.remove()}}});return}
   if(DL){await DL.save({filename,data:blob});toast('Saved — ready to print or share','book');return}

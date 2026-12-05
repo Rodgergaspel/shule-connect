@@ -1,8 +1,8 @@
 #!/bin/bash
-# Builds Shule Connect OS: one ISO that boots PCs with BIOS or UEFI (Secure Boot too) and Intel Macs.
-# Usage (as root, on Ubuntu): os/build-iso.sh path/to/ShuleConnect-amd64.deb [output.iso]
+# Builds Daro School OS: one ISO that boots PCs with BIOS or UEFI (Secure Boot too) and Intel Macs.
+# Usage (as root, on Ubuntu): os/build-iso.sh path/to/DaroSchool-amd64.deb [output.iso]
 set -euo pipefail
-DEB=$(readlink -f "$1"); OUT=$(readlink -f "${2:-ShuleConnectOS.iso}")
+DEB=$(readlink -f "$1"); OUT=$(readlink -f "${2:-DaroSchoolOS.iso}")
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=${WORK:-/tmp/shuleos}; R=$W/chroot; I=$W/image
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
@@ -16,14 +16,14 @@ deb $MIRROR noble main restricted universe multiverse
 deb $MIRROR noble-updates main restricted universe multiverse
 deb http://security.ubuntu.com/ubuntu noble-security main restricted universe multiverse
 EOF
-echo shule-pc > "$R/etc/hostname"
-printf '127.0.0.1 localhost\n127.0.1.1 shule-pc\n' > "$R/etc/hosts"
+echo daro-pc > "$R/etc/hostname"
+printf '127.0.0.1 localhost\n127.0.1.1 daro-pc\n' > "$R/etc/hosts"
 
 for m in dev dev/pts proc sys; do mountpoint -q "$R/$m" || mount --bind "/$m" "$R/$m"; done
 cleanup() { for m in sys proc dev/pts dev; do umount -lf "$R/$m" 2>/dev/null || true; done; }
 trap cleanup EXIT
 
-# 2. Packages + the Shule Connect app
+# 2. Packages + the Daro School Online app
 cp "$HERE/packages.txt" "$R/tmp/packages.txt"; cp "$HERE/office-packages.txt" "$R/tmp/office-packages.txt" 2>/dev/null || true; cp "$HERE/apps-packages.txt" "$R/tmp/apps-packages.txt" 2>/dev/null || true
 cp "$DEB" "$R/tmp/shule.deb"
 chroot "$R" /bin/bash -e <<'EOF'
@@ -51,7 +51,7 @@ EOF
 # 3. Settings that make it a safe, locked learning computer
 install -d "$R/etc/systemd/system/getty@tty1.service.d" "$R/etc/X11/xorg.conf.d" "$R/etc/NetworkManager/conf.d" "$R/etc/systemd/logind.conf.d" "$R/etc/sudoers.d" "$R/usr/local/sbin" "$R/etc/polkit-1/rules.d"
 touch "$R/etc/shule-os"
-echo 'Shule Connect OS 1.0 (created by Angel)' > "$R/etc/shule-os"
+echo 'Daro School OS 1.0 (created by Angel)' > "$R/etc/shule-os"
 
 # the learner account: no password, no admin rights
 chroot "$R" /bin/bash -c 'id student >/dev/null 2>&1 || useradd -m -s /bin/bash -c "Student" -G audio,video,netdev,plugdev,input,render student; passwd -d student >/dev/null; passwd -l root >/dev/null'
@@ -74,7 +74,7 @@ xsetroot -solid '#0E3B5C'
 openbox &
 command -v udiskie >/dev/null && udiskie --no-notify --no-tray --no-file-manager &
 while true; do
-  /opt/Shule\ Connect/shule-connect --os >/tmp/shule.log 2>&1
+  /opt/Daro\ School\ Online/daro-school-online --os >/tmp/shule.log 2>&1
   sleep 1
 done
 EOF
@@ -156,9 +156,9 @@ chmod 0440 "$R/etc/sudoers.d/shule"
 cat > "$R/etc/casper.conf" <<'EOF'
 export USERNAME="student"
 export USERFULLNAME="Student"
-export HOST="shule-pc"
+export HOST="daro-pc"
 export BUILD_SYSTEM="Ubuntu"
-export FLAVOUR="Shule Connect OS"
+export FLAVOUR="Daro School OS"
 EOF
 rm -f "$R/usr/share/initramfs-tools/scripts/casper-bottom/"*adduser* \
       "$R/usr/share/initramfs-tools/scripts/casper-bottom/"*autologin* 2>/dev/null || true
@@ -173,7 +173,7 @@ rm -rf "$I"; mkdir -p "$I/casper" "$I/boot/grub" "$I/EFI/boot" "$I/.disk"
 KV=$(ls "$R/boot" | sed -n 's/^vmlinuz-//p' | sort -V | tail -1)
 cp "$R/boot/vmlinuz-$KV" "$I/casper/vmlinuz"
 cp "$R/boot/initrd.img-$KV" "$I/casper/initrd"
-echo "Shule Connect OS 1.0 - created by Angel - amd64 ($(date +%Y%m%d))" > "$I/.disk/info"
+echo "Daro School OS 1.0 - created by Angel - amd64 ($(date +%Y%m%d))" > "$I/.disk/info"
 mksquashfs "$R" "$I/casper/filesystem.squashfs" -noappend -comp xz -b 1M -e boot/grub -wildcards -e 'proc/*' -e 'sys/*' -e 'dev/*' -e 'run/*' -e 'tmp/*' >/dev/null
 du -sx --block-size=1 "$R" | cut -f1 > "$I/casper/filesystem.size"
 
@@ -183,11 +183,11 @@ set default=0
 set color_normal=white/blue
 set color_highlight=black/light-gray
 search --no-floppy --set=root --file /.disk/info
-menuentry "Start Shule Connect OS" {
+menuentry "Start Daro School OS" {
   linux /casper/vmlinuz boot=casper quiet splash loglevel=3 fsck.mode=skip ---
   initrd /casper/initrd
 }
-menuentry "Start Shule Connect OS (safe graphics)" {
+menuentry "Start Daro School OS (safe graphics)" {
   linux /casper/vmlinuz boot=casper nomodeset quiet loglevel=3 fsck.mode=skip ---
   initrd /casper/initrd
 }
@@ -222,7 +222,7 @@ cat /usr/lib/grub/i386-pc/cdboot.img "$W/core.img" > "$I/boot/grub/bios.img"
 cp "$EFIIMG" "$I/boot/grub/efi.img"
 
 xorriso -as mkisofs -iso-level 3 -full-iso9660-filenames -joliet -joliet-long -rational-rock \
-  -volid "SHULE_OS" -appid "Shule Connect OS" -publisher "Shule Connect" \
+  -volid "DARO_OS" -appid "Daro School OS" -publisher "Daro School Online" \
   -eltorito-boot boot/grub/bios.img -no-emul-boot -boot-load-size 4 -boot-info-table --eltorito-catalog boot/grub/boot.cat \
   --grub2-boot-info --grub2-mbr /usr/lib/grub/i386-pc/boot_hybrid.img \
   -eltorito-alt-boot -e boot/grub/efi.img -no-emul-boot \

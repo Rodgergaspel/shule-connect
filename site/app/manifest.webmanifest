@@ -1,6 +1,6 @@
 {
-  "name": "Shule Connect",
-  "short_name": "Shule Connect",
+  "name": "Daro School Online",
+  "short_name": "Daro School",
   "description": "Live school bus tracking, lessons, revision, competitions and emergency SOS for parents, learners, teachers and schools.",
   "id": "./",
   "start_url": "./index.html",

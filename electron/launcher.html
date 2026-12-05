@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' app: file: data: blob:; script-src 'self' app: file: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' app: file: blob:; connect-src 'self' app: file: data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' app: file: data: blob:; media-src 'self' blob: mediastream:">
-<title>Shule Connect</title>
+<title>Daro School Online</title>
 <style>
 /* colour themes: --a main, --b light, --c deep, --acc accent */
 :root{--a:#0E3B5C;--b:#14557F;--c:#0B2A44;--acc:#F5B700;--ink:#14212B;--mut:#5D6B76;--line:#E3EAF0;--red:#D93A3A;--green:#1E9E6A;--tile:rgba(255,255,255,.96);--tileInk:#14212B}
@@ -195,7 +195,7 @@ video.cam{width:100%;border-radius:14px;background:#000;max-height:50vh}
 </head>
 <body data-theme="navy" data-layout="grid">
 <div class="top">
- <div class="logo"><img src="../www/icons/icon-192.png" alt="">Shule Connect</div>
+ <div class="logo"><img src="../www/icons/icon-192.png" alt="">Daro School Online</div>
  <div class="clock"><b id="time"></b><span id="date"></span></div>
  <span class="pill" id="wifiPill" hidden>📶 <span id="wifiTxt">Wi-Fi</span></span>
  <span class="pill" id="safePill">🛡️ <span id="safeTxt">Safe Mode</span></span>
@@ -253,13 +253,13 @@ const lookSVG=k=>{const t='#fff',d='rgba(255,255,255,.5)';const bg=`<rect width=
   neon:`<rect width="120" height="76" rx="8" fill="#05070F"/><text x="60" y="26" text-anchor="middle" font-size="14" fill="#F5B700">7:45</text><rect x="25" y="32" width="70" height="6" rx="3" fill="none" stroke="#F5B700"/>`+Array.from({length:8},(_,i)=>`<rect x="${12+(i%4)*25}" y="${44+Math.floor(i/4)*14}" width="21" height="10" rx="2" fill="none" stroke="#F5B700" stroke-width=".8"/>`).join('')}[k];
  return `<svg viewBox="0 0 120 76">${k==='neon'?'':bg}${body}</svg>`};
 const TILES=[
- {id:'app',e:'🎒',bg:'#FFF4D1',t:'Shule Connect',s:'Lessons, bus, homework',go:()=>openApp('')},
+ {id:'app',e:'🎒',bg:'#FFF4D1',t:'Daro School Online',s:'Lessons, bus, homework',go:()=>openApp('')},
  {id:'lesson',e:'🎥',bg:'#E3F5EC',t:'Online lesson',s:'Join today’s live class',go:()=>openApp('#calendar')},
  {id:'docs',e:'📝',bg:'#E8F0FE',t:'Docs',s:'Write (Word)',go:()=>openOffice('new-doc')},
  {id:'sheets',e:'📊',bg:'#E6F4EA',t:'Sheets',s:'Tables (Excel)',go:()=>openOffice('new-sheet')},
  {id:'slides',e:'📽️',bg:'#FEF3E2',t:'Slides',s:'Present (PowerPoint)',go:()=>openOffice('new-slides')},
  {id:'web',e:'🌐',bg:'#EAF3FA',t:'Safe browser',s:'Search the web safely',go:()=>openUrl('https://www.google.com/?safe=active')},
- {id:'files',e:'🗂️',bg:'#F1ECFB',t:'Shule Office',s:'Shule Data › Office',go:()=>openOffice('')},
+ {id:'files',e:'🗂️',bg:'#F1ECFB',t:'Daro Office',s:'Daro Data › Office',go:()=>openOffice('')},
  {id:'typing',e:'⌨️',bg:'#F1ECFB',t:'Typing tutor',s:'Learn to touch-type',go:()=>openOffice('typing')},
  {id:'myfiles',e:'📁',bg:'#FFF4D1',t:'My files',s:'Saved on this computer',go:()=>filesSheet()},
  {id:'meet',e:'👥',bg:'#E3F5EC',t:'Join a meeting',s:'Code from your teacher',go:()=>meetSheet()},
@@ -294,7 +294,7 @@ $('#tiles').onclick=async e=>{const a=e.target.closest('[data-app]');if(a){poke(
  const b=e.target.closest('[data-id]');if(b){poke();TILES.find(t=>t.id===b.dataset.id).go()}};
 if(api.onAppsChanged)api.onAppsChanged(()=>refresh());
 $('#moreBtn').onclick=()=>{document.body.classList.toggle('all');$('#moreBtn').textContent=document.body.classList.contains('all')?'▲ Fewer apps':'▦ All apps'};
-async function sidePanel(){const F=(await api.files()).slice(0,5);/* Shule Data › Office */$('#sideExtra').innerHTML=`<div class="card2"><h3>📁 Recent files</h3>${F.length?F.map(f=>`<button class="row" style="width:100%;color:#fff;border:0" data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':'📝'}</span><span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.f)}</span></button>`).join(''):'<div style="opacity:.75;font-size:14px">No files yet — try Docs.</div>'}</div>
+async function sidePanel(){const F=(await api.files()).slice(0,5);/* Daro Data › Office */$('#sideExtra').innerHTML=`<div class="card2"><h3>📁 Recent files</h3>${F.length?F.map(f=>`<button class="row" style="width:100%;color:#fff;border:0" data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':'📝'}</span><span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.f)}</span></button>`).join(''):'<div style="opacity:.75;font-size:14px">No files yet — try Docs.</div>'}</div>
  <div class="card2"><h3>⚡ Quick start</h3><div class="row"><button class="btn" style="flex:1" onclick="document.querySelector('[data-id=lesson]').click()">🎥 Online lesson</button></div><div class="row"><button class="btn ghost" style="flex:1" onclick="document.querySelector('[data-id=docs]').click()">📝 New document</button></div></div>
  <div class="card2"><h3>🛡️ Safety</h3><div style="font-size:14px;opacity:.9">${ST.safe?'Safe Mode is on: unsuitable sites are blocked and SafeSearch is forced.':'Safe Mode is off.'}</div></div>`;
  $('#sideExtra').onclick=e=>{const b=e.target.closest('[data-f]');if(b)api.openFile(b.dataset.f)}}
@@ -313,7 +313,7 @@ $('#vBack').onclick=()=>{try{if(wv.canGoBack())wv.goBack()}catch(e){}};
 $('#vFwd').onclick=()=>{try{if(wv.canGoForward())wv.goForward()}catch(e){}};
 $('#vReload').onclick=()=>{try{wv.reload()}catch(e){}};
 $('#blockBack').onclick=()=>{$('#blocked').classList.remove('show');try{if(wv.canGoBack())wv.goBack()}catch(e){}};
-wv.addEventListener('did-navigate',e=>{$('#addr').value=/^app:/.test(e.url)?(/office\.html/.test(e.url)?'Shule Office':'Shule Connect'):e.url;$('#blocked').classList.remove('show')});
+wv.addEventListener('did-navigate',e=>{$('#addr').value=/^app:/.test(e.url)?(/office\.html/.test(e.url)?'Daro Office':'Daro School Online'):e.url;$('#blocked').classList.remove('show')});
 wv.addEventListener('did-navigate-in-page',e=>{if(!/^app:/.test(e.url))$('#addr').value=e.url});
 api.onBlocked(d=>{show();$('#blockWhy').textContent=d.reason+'. If you need it for school work, ask a parent or teacher.';$('#blockUrl').textContent=d.url;$('#blocked').classList.add('show')});
 
@@ -397,7 +397,7 @@ async function settings(tab){
  const head=`<h2>Parent controls</h2><p class="mut">Unlocked for 5 minutes. Close to lock again.</p><div class="tabs">${Object.entries(T).map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div>`;
  let body='';
  if(tab==='safety')body=`
-  <div class="row"><div><b>Safe Mode</b><span class="mut">${ST.isOS?'Always on in Shule Connect OS.':'Full screen, filtered web, starts with the computer.'}</span></div><input type="checkbox" class="sw" id="sSafe" ${ST.safe?'checked':''} ${ST.isOS?'disabled':''}></div>
+  <div class="row"><div><b>Safe Mode</b><span class="mut">${ST.isOS?'Always on in Daro School OS.':'Full screen, filtered web, starts with the computer.'}</span></div><input type="checkbox" class="sw" id="sSafe" ${ST.safe?'checked':''} ${ST.isOS?'disabled':''}></div>
   <div style="padding:12px 0"><b>What children can open</b>
    <div class="radio"><label class="${ST.mode!=='allow'?'on':''}"><input type="radio" name="mode" value="filter" ${ST.mode!=='allow'?'checked':''}><b>Block unsuitable sites</b><span class="mut">Adult, betting, dating, proxy and piracy sites are blocked. SafeSearch is forced.</span></label>
    <label class="${ST.mode==='allow'?'on':''}"><input type="radio" name="mode" value="allow" ${ST.mode==='allow'?'checked':''}><b>Only sites I allow</b><span class="mut">Best for young children. Everything else is blocked.</span></label></div></div>
@@ -412,18 +412,18 @@ async function settings(tab){
  if(tab==='computer')body=ST.isOS?`
   <div class="row"><div><b>Wi-Fi</b><span class="mut" id="wst">Checking…</span></div><button class="btn ghost" id="wScan">Find networks</button></div>
   <div class="wl" id="wl"></div>
-  <div class="row"><div><b>Install on this computer</b><span class="mut">Run Shule Connect OS from the hard drive instead of the USB stick.</span></div><button class="btn dark" id="instBtn">Install…</button></div>
+  <div class="row"><div><b>Install on this computer</b><span class="mut">Run Daro School OS from the hard drive instead of the USB stick.</span></div><button class="btn dark" id="instBtn">Install…</button></div>
   <div class="row"><div><b>Setup again</b><span class="mut">Colours, home look, student details and lock.</span></div><button class="btn ghost" id="reSetup">Run setup</button></div>
   <div class="row"><div><b>Power</b></div><button class="btn ghost" id="pRestart">Restart</button><button class="btn red" id="pOff">Shut down</button></div>`:`
-  <div class="row"><div><b>Start with the computer</b><span class="mut">Opens Shule Connect full screen when the computer starts (Safe Mode only).</span></div><input type="checkbox" class="sw" id="sAuto" ${ST.autostart?'checked':''}></div>
+  <div class="row"><div><b>Start with the computer</b><span class="mut">Opens Daro School Online full screen when the computer starts (Safe Mode only).</span></div><input type="checkbox" class="sw" id="sAuto" ${ST.autostart?'checked':''}></div>
   <div class="row"><div><b>Setup again</b><span class="mut">Colours, home look, student details and lock.</span></div><button class="btn ghost" id="reSetup">Run setup</button></div>
   <div class="row"><div><b>For stronger protection</b><span class="mut">Give your child their own computer account without admin rights, and set this app to start with it.</span></div></div>
-  <div class="row"><div><b>Close Shule Connect</b><span class="mut">Leaves the app until it is opened again.</span></div><button class="btn red" id="quitBtn">Close app</button></div>`;
+  <div class="row"><div><b>Close Daro School Online</b><span class="mut">Leaves the app until it is opened again.</span></div><button class="btn red" id="quitBtn">Close app</button></div>`;
  if(tab==='apps'){const I=await api.appsInfo();body=`<p class="mut">Install Android and Windows apps for your child. Only you can add or remove apps; your child opens them from the home screen. Websites inside apps still go through the family-safe internet filter.</p>
-  <div class="row"><div><b>🤖 Android apps</b><span class="mut">${!I.android?'Not part of this copy of Shule Connect OS.':I.androidReady?'Ready. Install .apk files below.':'Needs a one-time download of about 1 GB.'}</span></div>${I.android&&!I.androidReady?'<button class="btn dark" id="aSetup">Set up Android</button>':''}</div>
+  <div class="row"><div><b>🤖 Android apps</b><span class="mut">${!I.android?'Not part of this copy of Daro School OS.':I.androidReady?'Ready. Install .apk files below.':'Needs a one-time download of about 1 GB.'}</span></div>${I.android&&!I.androidReady?'<button class="btn dark" id="aSetup">Set up Android</button>':''}</div>
   ${I.android&&!I.androidReady?'<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px"><input type="checkbox" id="aGapps"> Include Google Play (needs a Google account; leave off for a simpler, safer Android)</label>':''}
-  <div class="row"><div><b>🪟 Windows apps</b><span class="mut">${I.wine?'Ready. Many Windows programs work; some (especially games and anti-cheat or hardware tools) do not.':'Not part of this copy of Shule Connect OS.'}</span></div></div>
-  <div class="row"><div><b>🍎 Mac apps</b><span class="mut">Mac apps cannot run on Shule Connect OS (or on any non-Apple computer). Look for the app's Android, Windows or web version instead.</span></div></div>
+  <div class="row"><div><b>🪟 Windows apps</b><span class="mut">${I.wine?'Ready. Many Windows programs work; some (especially games and anti-cheat or hardware tools) do not.':'Not part of this copy of Daro School OS.'}</span></div></div>
+  <div class="row"><div><b>🍎 Mac apps</b><span class="mut">Mac apps cannot run on Daro School OS (or on any non-Apple computer). Look for the app's Android, Windows or web version instead.</span></div></div>
   <div class="foot" style="justify-content:flex-start"><button class="btn" id="aInst">➕ Install an app (.apk, .exe or .msi)</button></div>
   <p class="mut" style="font-size:13px">Put the app file on a USB stick, or download it in the Safe browser while Parent controls are unlocked (it is saved in Downloads › Apps).</p>
   <div class="log" id="alog" hidden></div>
@@ -452,7 +452,7 @@ async function settings(tab){
 /* ===== lock screen (shows who owns the computer if it is lost) ===== */
 function ownerCard(){const O=ST.owner||{};$('#ownerCard').innerHTML=O.name?`<div style="font-size:13px;opacity:.75;margin-bottom:4px">This computer belongs to</div><b>${esc(O.name)}</b>
  ${O.adm?`<div class="r"><span>Admission</span><span>${esc(O.adm)}</span></div>`:''}${O.school?`<div class="r"><span>School</span><span>${esc(O.school)}</span></div>`:''}
- <div class="lost">📞 If found, please call <b>${esc(O.phone||'the school')}</b>${O.email?` or email <b>${esc(O.email)}</b>`:''}. Thank you!</div>`:`<b>Shule Connect</b><div class="r">A safe learning computer</div>`;$('#ownerCard').hidden=false}
+ <div class="lost">📞 If found, please call <b>${esc(O.phone||'the school')}</b>${O.email?` or email <b>${esc(O.email)}</b>`:''}. Thank you!</div>`:`<b>Daro School Online</b><div class="r">A safe learning computer</div>`;$('#ownerCard').hidden=false}
 let locked=false,idleT=0;
 function lockNow(){if(wiz)return;locked=true;$('#lock').hidden=false;stopCam();$('#unlockBtn').textContent=ST.hasStudentPin?'🔐 Unlock with PIN':'Tap to unlock'}
 function unlock(){locked=false;$('#lock').hidden=true;poke()}
@@ -464,8 +464,8 @@ function poke(){idleT=Date.now()}
 setInterval(()=>{if(locked||!ST.lockMins||modal.classList.contains('show'))return;if(Date.now()-idleT>ST.lockMins*60000)lockNow()},15000);
 
 /* ===== office: Docs, Sheets, Slides and files ===== */
-async function office(kind,text){toast('Opening…');const r=await api.office(kind,text);if(!r.ok)open(`<h2>No office app found</h2><p class="mut" style="margin:8px 0 14px">${ST.isOS?'The office apps are missing from this copy of Shule Connect OS.':'Install Microsoft Office or the free LibreOffice to open Docs, Sheets and Slides. Files are kept in Documents › Shule Data › Office.'}</p><div class="foot"><button class="btn" onclick="document.getElementById('modal').classList.remove('show')">OK</button></div>`);else toast('📄 '+r.file)}
-async function filesSheet(){const F=await api.files();open(`<h2>📁 My files</h2><p class="mut">Documents › Shule Data › Office — files saved from Shule Office, Lens photos, and documents to open in Word or LibreOffice.</p><div class="foot" style="justify-content:flex-start"><button class="btn" data-off="">🗂️ Open Shule Office</button><button class="btn ghost" data-new="doc">Open a blank file in Word/LibreOffice</button></div>
+async function office(kind,text){toast('Opening…');const r=await api.office(kind,text);if(!r.ok)open(`<h2>No office app found</h2><p class="mut" style="margin:8px 0 14px">${ST.isOS?'The office apps are missing from this copy of Daro School OS.':'Install Microsoft Office or the free LibreOffice to open Docs, Sheets and Slides. Files are kept in Documents › Daro Data › Office.'}</p><div class="foot"><button class="btn" onclick="document.getElementById('modal').classList.remove('show')">OK</button></div>`);else toast('📄 '+r.file)}
+async function filesSheet(){const F=await api.files();open(`<h2>📁 My files</h2><p class="mut">Documents › Daro Data › Office — files saved from Daro Office, Lens photos, and documents to open in Word or LibreOffice.</p><div class="foot" style="justify-content:flex-start"><button class="btn" data-off="">🗂️ Open Daro Office</button><button class="btn ghost" data-new="doc">Open a blank file in Word/LibreOffice</button></div>
  <div class="wl" style="max-height:50vh" id="fl">${F.length?F.map(f=>`<button data-f="${esc(f.f)}"><span>${/xlsx|ods/.test(f.f)?'📊':/pptx|odp/.test(f.f)?'📽️':/jpe?g|png/.test(f.f)?'🖼️':/pdf/.test(f.f)?'📕':'📝'}</span><span style="flex:1">${esc(f.f)}</span><span class="mut">${new Date(f.t).toLocaleDateString()}</span></button>`).join(''):'<p class="mut" style="padding:10px">No files yet.</p>'}</div><div class="foot"><button class="btn ghost" id="fClose">Close</button></div>`);
  panel.onclick=e=>{const n=e.target.closest('[data-new]'),f=e.target.closest('[data-f]'),o=e.target.closest('[data-off]');if(o){panel.onclick=null;modal.classList.remove('show');openOffice('');return}if(n){modal.classList.remove('show');office(n.dataset.new)}if(f)api.openFile(f.dataset.f)};$('#fClose').onclick=()=>{panel.onclick=null;modal.classList.remove('show')}}
 function meetSheet(){open(`<h2>👥 Join a meeting or online lesson</h2><p class="mut">Type the meeting code or paste the link your teacher sent.</p><input class="in" id="mc" placeholder="e.g. Grade7East-Maths or https://meet.jit.si/…"><div class="foot"><button class="btn ghost" id="mx">Cancel</button><button class="btn" id="mgo">Join</button></div>`);
@@ -512,7 +512,7 @@ function lensResult(t,img){open(`<h2>📷 Text found</h2><p class="mut">Check an
  $('#ldoc').onclick=()=>{const v=$('#lt2').value;modal.classList.remove('show');openOffice('text:'+encodeURIComponent(v.slice(0,6000)))};
  $('#lsave').onclick=async()=>{const ok=await api.savePhoto('Lens '+new Date().toISOString().slice(0,16).replace(/[T:]/g,'-')+'.jpg',img);toast(ok?'Saved to My files':'Could not save')}}
 
-/* Wi-Fi (Shule Connect OS) */
+/* Wi-Fi (Daro School OS) */
 async function wifiStatus(){try{const r=await api.wifiList();$('#wifiTxt').textContent=r.online?'Online':'No internet';return r}catch(e){}}
 async function scanWifi(){const r=await wifiStatus();const wl=$('#wl');if(!wl)return;if($('#wst'))$('#wst').textContent=r&&r.online?'Connected to the internet':'Not connected';
  wl.innerHTML=r&&r.list.length?r.list.map((w,i)=>`<button data-i="${i}"><span>📶</span><span style="flex:1"><b>${esc(w.ssid)}</b> ${w.on?'<span class="mut">· connected</span>':''}</span><span class="mut">${w.secure?'🔒':''} ${w.signal}%</span></button>`).join(''):'<p class="mut" style="padding:8px">No Wi-Fi networks found. A network cable also works.</p>';
@@ -520,10 +520,10 @@ async function scanWifi(){const r=await wifiStatus();const wl=$('#wl');if(!wl)re
   wl.innerHTML=`<p><b>${esc(w.ssid)}</b></p>${w.secure?'<input class="in" id="wpw" type="password" placeholder="Wi-Fi password">':''}<div class="foot"><button class="btn ghost" id="wc">Back</button><button class="btn" id="wgo">Connect</button></div><div class="err" id="werr"></div>`;
   $('#wc').onclick=scanWifi;$('#wgo').onclick=async()=>{$('#werr').textContent='Connecting…';const res=await api.wifiConnect(w.ssid,w.secure?$('#wpw').value:'');$('#werr').textContent=res.ok?'':'Could not connect. Check the password.';if(res.ok)scanWifi()}}}
 
-/* install to the hard drive (Shule Connect OS) */
+/* install to the hard drive (Daro School OS) */
 async function installFlow(){
  const disks=await api.disks();
- open(`<h2>Install on this computer</h2><p class="mut">Works on computers that start in <b>UEFI</b> or <b>Legacy (BIOS)</b> mode. Shule Connect OS will be copied to the disk you choose. <b style="color:#D93A3A">Everything on that disk will be erased</b>, including Windows or macOS and all files. Back up first.</p>
+ open(`<h2>Install on this computer</h2><p class="mut">Works on computers that start in <b>UEFI</b> or <b>Legacy (BIOS)</b> mode. Daro School OS will be copied to the disk you choose. <b style="color:#D93A3A">Everything on that disk will be erased</b>, including Windows or macOS and all files. Back up first.</p>
   <div class="wl" id="dl">${disks.length?disks.map(d=>`<button data-d="${d.name}"><span>💽</span><span style="flex:1"><b>${esc((d.model||'Disk').trim())}</b> <span class="mut">/dev/${d.name} · ${d.tran||''}</span></span><b>${Math.round(d.size/1e9)} GB</b></button>`).join(''):'<p class="mut">No suitable disk found (it must be at least 16 GB).</p>'}</div>
   <div class="foot"><button class="btn ghost" id="iBack">Cancel</button></div>`);
  $('#iBack').onclick=()=>settings('computer');

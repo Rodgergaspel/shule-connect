@@ -1,4 +1,4 @@
-// Shule Connect server: one Supabase Edge Function that holds the secret keys.
+// Daro School Online server: one Supabase Edge Function that holds the secret keys.
 // Routes (all under https://<project>.supabase.co/functions/v1/api):
 //   POST /sms                    send SMS through Africa's Talking (school staff only)
 //   POST /hooks/send-sms         Supabase Auth "Send SMS" hook: sign-in codes by Africa's Talking
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
       const raw = await req.text();
       const secret = env("SEND_SMS_HOOK_SECRET").replace(/^v1,whsec_/, "");
       const body = new Webhook(secret).verify(raw, Object.fromEntries(req.headers)) as { user: { phone: string }; sms: { otp: string } };
-      await sendSms([body.user.phone], `Your Shule Connect code is ${body.sms.otp}. It expires in 10 minutes. Do not share it.`);
+      await sendSms([body.user.phone], `Your Daro School Online code is ${body.sms.otp}. It expires in 10 minutes. Do not share it.`);
       return json({});
     }
 
@@ -153,8 +153,8 @@ Deno.serve(async (req) => {
           PartyB: env("MPESA_PARTYB") || sc,
           PhoneNumber: phone,
           CallBackURL: `${SUPABASE_URL}/functions/v1/api/pay/mpesa/callback?t=${encodeURIComponent(env("MPESA_CALLBACK_TOKEN"))}`,
-          AccountReference: String(o.purpose || "ShuleConnect").replace(/[^\w]/g, "").slice(0, 12) || "ShuleConnect",
-          TransactionDesc: String(o.ref || "Shule Connect").slice(0, 13),
+          AccountReference: String(o.purpose || "DaroSchool").replace(/[^\w]/g, "").slice(0, 12) || "DaroSchool",
+          TransactionDesc: String(o.ref || "Daro School Online").slice(0, 13),
         }),
       });
       const j = await r.json().catch(() => ({}));

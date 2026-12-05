@@ -1,5 +1,5 @@
-// Shule Connect desktop app (Windows, Mac, Linux) and the heart of Shule Connect OS.
-// Opens a home screen (launcher) with Shule Connect, a safe web browser and learning sites.
+// Daro School Online desktop app (Windows, Mac, Linux) and the heart of Daro School OS.
+// Opens a home screen (launcher) with Daro School Online, a safe web browser and learning sites.
 // Parents can switch on Safe Mode with a PIN: full screen, web filtering, starts with the computer.
 const { app, BrowserWindow, ipcMain, session, shell, protocol, net } = require('electron');
 const { pathToFileURL } = require('url');
@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
 // app://shule/... serves the app's own files (launcher, web app, offline voice and text-scanning engines)
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 const serveApp = req => { const u = new URL(req.url); const f = path.normalize(path.join(ROOT, decodeURIComponent(u.pathname))); if (!f.startsWith(ROOT)) return new Response('no', { status: 403 }); return net.fetch(pathToFileURL(f).toString()); };
-const DOCS = () => path.join(app.getPath('documents'), 'Shule Data', 'Office');
+const DOCS = () => path.join(app.getPath('documents'), 'Daro Data', 'Office');
 const SUB = f => /\.(xlsx|ods|csv)$/i.test(f) ? 'Spreadsheets' : /\.(pptx|odp)$/i.test(f) ? 'Presentations' : /\.(png|jpe?g)$/i.test(f) ? 'Pictures' : 'Documents';
 const inDocs = rel => { const fp = path.normalize(path.join(DOCS(), String(rel))); return fp.startsWith(DOCS() + path.sep) ? fp : null; };
 const SETTINGS = () => path.join(app.getPath('userData'), 'shule-safe.json');
@@ -77,10 +77,10 @@ function setupSession() {
     cb({ requestHeaders: h });
   });
   ses.on('will-download', (e, item, wc) => {
-    // Shule Office saves (Word, Excel, PowerPoint, PDF, pictures) go straight into Documents › Shule Data › Office, even in Safe Mode
+    // Daro Office saves (Word, Excel, PowerPoint, PDF, pictures) go straight into Documents › Daro Data › Office, even in Safe Mode
     let from = ''; try { from = wc.getURL(); } catch (err) {}
     if (from.startsWith('app://')) { const name = path.basename(item.getFilename() || 'file'); const dir = path.join(DOCS(), SUB(name)); fs.mkdirSync(dir, { recursive: true }); let fp = path.join(dir, name), i = 1; while (fs.existsSync(fp)) fp = path.join(dir, name.replace(/(\.[^.]+)?$/, ` (${i++})$1`)); item.setSavePath(fp); return; }
-    // parents (PIN unlocked) may download Android and Windows apps on Shule Connect OS; they land in Downloads › Apps
+    // parents (PIN unlocked) may download Android and Windows apps on Daro School OS; they land in Downloads › Apps
     if (APPS && unlocked() && /\.(apk|exe|msi)$/i.test(item.getFilename() || '')) { fs.mkdirSync(APPS.downloadsDir, { recursive: true }); item.setSavePath(path.join(APPS.downloadsDir, path.basename(item.getFilename()))); item.once('done', (ev, st) => win && win.webContents.send('appsLog', st === 'completed' ? `Downloaded ${item.getFilename()} — install it from Parent controls → Apps.\n` : 'Download stopped.\n')); return; }
     if (S.safe) { e.preventDefault(); win && win.webContents.send('blocked', { url: item.getURL(), reason: 'Downloads are switched off in Safe Mode' }); } });
   ses.setPermissionRequestHandler((wc, perm, cb) => cb(['geolocation', 'media', 'notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(perm)));
@@ -90,7 +90,7 @@ function setupSession() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 600, show: false,
-    backgroundColor: '#0E3B5C', title: 'Shule Connect', autoHideMenuBar: true,
+    backgroundColor: '#0E3B5C', title: 'Daro School Online', autoHideMenuBar: true,
     icon: path.join(WWW, 'icons', 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, webviewTag: true }
   });
@@ -151,7 +151,7 @@ ipcMain.handle('save', (e, patch) => {
 ipcMain.handle('quit', () => { if (S.safe && !unlocked()) return false; app.isQuitting = true; app.quit(); return true; });
 ipcMain.handle('openExternal', (e, url) => { if (!S.safe && /^https?:/.test(url)) shell.openExternal(url); });
 
-// ---------- built-in office: Word, Excel and PowerPoint files (LibreOffice in Shule Connect OS; the computer's own Office elsewhere) ----------
+// ---------- built-in office: Word, Excel and PowerPoint files (LibreOffice in Daro School OS; the computer's own Office elsewhere) ----------
 const KINDS = { doc: ['docx', 'Document', '--writer'], sheet: ['xlsx', 'Spreadsheet', '--calc'], slides: ['pptx', 'Presentation', '--impress'] };
 const xmlEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 async function newFile(kind, text) {
@@ -184,7 +184,7 @@ ipcMain.handle('files', () => { try { const out = []; fs.mkdirSync(DOCS(), { rec
 ipcMain.handle('openFile', async (e, f) => { const fp = inDocs(f); if (!fp || !fs.existsSync(fp)) return { ok: false }; const kind = /docx|odt/.test(fp) ? 'doc' : /xlsx|ods/.test(fp) ? 'sheet' : /pptx|odp/.test(fp) ? 'slides' : ''; const err = await openDoc(fp, kind); return { ok: !err, err }; });
 ipcMain.handle('savePhoto', (e, { name, data }) => { try { fs.mkdirSync(DOCS(), { recursive: true }); const dir = path.join(DOCS(), 'Pictures'); fs.mkdirSync(dir, { recursive: true }); const fp = path.join(dir, path.basename(String(name))); fs.writeFileSync(fp, Buffer.from(String(data).split(',')[1], 'base64')); return true; } catch (err) { return false; } });
 
-// ---------- Shule Connect OS only: power, Wi-Fi and installing to the computer ----------
+// ---------- Daro School OS only: power, Wi-Fi and installing to the computer ----------
 const run = (cmd, args) => new Promise(res => execFile(cmd, args, { timeout: 30000 }, (err, out, errOut) => res({ ok: !err, out: String(out || ''), err: String(errOut || (err && err.message) || '') })));
 ipcMain.handle('power', (e, what) => { if (!IS_OS) return false; if (what === 'off') run('systemctl', ['poweroff']); if (what === 'restart') run('systemctl', ['reboot']); return true; });
 ipcMain.handle('wifiList', async () => {
@@ -208,7 +208,7 @@ ipcMain.handle('disks', async () => {
   const r = await run('lsblk', ['-J', '-d', '-b', '-o', 'NAME,SIZE,MODEL,TYPE,RM,TRAN']);
   try { return JSON.parse(r.out).blockdevices.filter(d => d.type === 'disk' && !/^(loop|sr|zram)/.test(d.name) && d.size > 16e9); } catch (err) { return []; }
 });
-// ---------- Shule Connect OS only: App Center (Android apps with Waydroid, Windows apps with Wine) ----------
+// ---------- Daro School OS only: App Center (Android apps with Waydroid, Windows apps with Wine) ----------
 const APPS = IS_OS ? require('./apps')({ getWin: () => win, S, persist, unlocked, applyWindowMode, preload: path.join(__dirname, 'preload.js') }) : null;
 ipcMain.handle('appsInfo', () => APPS ? APPS.info() : { os: false, apps: [] });
 ipcMain.handle('appsInstall', () => APPS ? APPS.pickAndInstall() : { ok: false });

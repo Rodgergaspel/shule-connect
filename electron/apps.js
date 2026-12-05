@@ -1,4 +1,4 @@
-// Shule Connect OS — App Center
+// Daro School OS — App Center
 // Android apps run in Waydroid (inside a full-screen Weston window, because the OS desktop is X11),
 // Windows apps run with Wine. Only a parent (PIN) can install or remove apps; students open them from tiles.
 // While an app is open the launcher steps aside and a small "Home" button stays on top to close it.
@@ -80,7 +80,7 @@ module.exports = function apps({ getWin, S, persist, unlocked, applyWindowMode, 
 
   // ---------- Android session: Weston window + Waydroid ----------
   async function startAndroid() {
-    if (!hasDroid()) throw new Error('Android support is not part of this copy of Shule Connect OS');
+    if (!hasDroid()) throw new Error('Android support is not part of this copy of Daro School OS');
     if (!droidReady()) throw new Error('Set up Android first (Parent controls → Apps)');
     if (!has(path.join(RUNTIME, WL))) {
       spawn('weston', ['--backend=x11-backend.so', '--fullscreen', '--shell=kiosk-shell.so', '--socket=' + WL, '--idle-time=0'], { env: ENV(), detached: true, stdio: 'ignore' }).unref();
@@ -102,7 +102,7 @@ module.exports = function apps({ getWin, S, persist, unlocked, applyWindowMode, 
 
     async setupAndroid(kind) {
       if (!unlocked()) return { ok: false, err: 'Parent PIN needed' };
-      if (!hasDroid()) return { ok: false, err: 'Android support is not part of this copy of Shule Connect OS' };
+      if (!hasDroid()) return { ok: false, err: 'Android support is not part of this copy of Daro School OS' };
       kind = kind === 'GAPPS' ? 'GAPPS' : 'VANILLA';
       return new Promise(res => { log(`Downloading Android (about 1 GB). Keep the computer on and connected…\n`);
         const p = spawn('sudo', ['-n', '/usr/local/sbin/shule-apps', 'android-setup', kind]);
@@ -137,7 +137,7 @@ module.exports = function apps({ getWin, S, persist, unlocked, applyWindowMode, 
         } catch (e) { await stopAndroid(); return { ok: false, err: e.message }; }
       }
       if (ext === '.exe' || ext === '.msi') {
-        if (!hasWine()) return { ok: false, err: 'Windows app support is not part of this copy of Shule Connect OS' };
+        if (!hasWine()) return { ok: false, err: 'Windows app support is not part of this copy of Daro School OS' };
         const before = new Set(windowsApps().map(a => a.name));
         log('Opening the installer for ' + path.basename(file) + '. Follow its steps on screen.\n');
         stepAside('windows'); clearInterval(watch);
@@ -145,9 +145,9 @@ module.exports = function apps({ getWin, S, persist, unlocked, applyWindowMode, 
         await sh('wineserver', ['-w'], { timeout: 600000 });
         await comeBack(false);
         const added = windowsApps().filter(a => !before.has(a.name));
-        return { ok: true, names: added.map(a => a.name), note: added.length ? '' : 'The installer finished, but it did not add an app to open. Some Windows apps do not work on Shule Connect OS.' };
+        return { ok: true, names: added.map(a => a.name), note: added.length ? '' : 'The installer finished, but it did not add an app to open. Some Windows apps do not work on Daro School OS.' };
       }
-      return { ok: false, err: 'Only Android (.apk) and Windows (.exe, .msi) apps can be installed. Mac apps cannot run on Shule Connect OS.' };
+      return { ok: false, err: 'Only Android (.apk) and Windows (.exe, .msi) apps can be installed. Mac apps cannot run on Daro School OS.' };
     },
 
     async launch(id) {

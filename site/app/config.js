@@ -1,4 +1,4 @@
-/* Shule Connect live settings.
+/* Daro School Online live settings.
    DEMO_MODE false = live: demo-only tools are hidden. Set it back to true to show them again.
    The build robot fills in the __VALUES__ from the GitHub repository variables
    (Settings > Secrets and variables > Actions > Variables), so you never edit this file:

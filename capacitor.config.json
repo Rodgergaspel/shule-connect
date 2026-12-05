@@ -1,7 +1,7 @@
 {
-  "appId": "ke.shuleconnect.app",
-  "appName": "Shule Connect",
+  "appId": "ke.daroschool.app",
+  "appName": "Daro School Online",
   "webDir": "www",
-  "android": { "appendUserAgent": "ShuleConnectApp", "backgroundColor": "#0E3B5C" },
-  "ios": { "appendUserAgent": "ShuleConnectApp", "backgroundColor": "#0E3B5C" }
+  "android": { "appendUserAgent": "DaroSchoolApp", "backgroundColor": "#0E3B5C" },
+  "ios": { "appendUserAgent": "DaroSchoolApp", "backgroundColor": "#0E3B5C" }
 }

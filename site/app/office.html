@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E3B5C">
-<title>Shule Office</title>
+<title>Daro Office</title>
 <link rel="icon" href="icons/icon-32.png">
 <style>
 :root{--navy:#0E3B5C;--navy2:#14557F;--sky:#EAF3FA;--bus:#F5B700;--ink:#14212B;--mut:#5D6B76;--line:#E3EAF0;--bg:#F3F6F9;--red:#D93A3A;--green:#1E9E6A;--doc:#2D5BD0;--sheet:#1E8A5A;--slide:#D2691E;--type:#7A3FC4}
@@ -173,8 +173,8 @@ h2.sec{font-size:16px;margin:18px 0 8px}
 </head>
 <body>
 <header class="top">
- <a class="tb" id="back" href="index.html" title="Back to Shule Connect" aria-label="Back">‹</a>
- <div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandT">Shule Office</span></div>
+ <a class="tb" id="back" href="index.html" title="Back to Daro School Online" aria-label="Back">‹</a>
+ <div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandT">Daro Office</span></div>
  <input class="name" id="fname" placeholder="Untitled" hidden aria-label="File name">
  <span class="saved" id="saved"></span>
  <span id="topR" style="display:flex;gap:6px"></span>
@@ -200,21 +200,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.modal'))closeMo
 const TYPES={doc:{n:'Document',f:'Documents',e:'📝',c:'var(--doc)',ext:'docx'},sheet:{n:'Spreadsheet',f:'Spreadsheets',e:'📊',c:'var(--sheet)',ext:'xlsx'},slides:{n:'Presentation',f:'Presentations',e:'📽️',c:'var(--slide)',ext:'pptx'}};
 const IS_DESKTOP=location.protocol==='app:';
 
-/* ================= storage: Shule Data › Office ================= */
+/* ================= storage: Daro Data › Office ================= */
 let _db;function idb(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('shule-office',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 async function tx(mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('files',mode),s=t.objectStore('files');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
 const DB={all:()=>tx('readonly',s=>s.getAll()),get:id=>tx('readonly',s=>s.get(id)),put:f=>tx('readwrite',s=>s.put(f)),del:id=>tx('readwrite',s=>s.delete(id))};
 let CUR=null,saveT=null;
 function dirty(){$('#saved').textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(saveNow,900)}
-async function saveNow(){if(!CUR)return;clearTimeout(saveT);CUR.data=EDITOR.get();CUR.name=($('#fname').value.trim()||'Untitled');CUR.updated=Date.now();await DB.put(CUR);$('#saved').textContent='✓ Saved in Shule Data › Office › '+TYPES[CUR.type].f}
+async function saveNow(){if(!CUR)return;clearTimeout(saveT);CUR.data=EDITOR.get();CUR.name=($('#fname').value.trim()||'Untitled');CUR.updated=Date.now();await DB.put(CUR);$('#saved').textContent='✓ Saved in Daro Data › Office › '+TYPES[CUR.type].f}
 window.addEventListener('beforeunload',()=>{if(CUR&&saveT)saveNow()});
 async function download(blob,filename){
  try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename,data:blob});toast('Saved '+filename);return}}}catch(e){if(e&&e.code==='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- toast(IS_DESKTOP?'Saved to Documents › Shule Data › Office':'Downloaded '+filename)}
+ toast(IS_DESKTOP?'Saved to Documents › Daro Data › Office':'Downloaded '+filename)}
 const safeName=n=>(n||'Untitled').replace(/[\\/:*?"<>|]+/g,'-').slice(0,80);
 
-/* ================= Shule AI ================= */
+/* ================= Daro AI ================= */
 const STOP=new Set('a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no so do does did have has had will would can could should may might must than then there here what which who whom when where why how all any some each more most very just also into out up down over about after before because while such only own same too s t one two'.split(' '));
 const sentences=t=>String(t).split(/\n+/).flatMap(par=>par.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(s=>s.split(' ').length>2);
 const words=t=>(t.toLowerCase().match(/[a-zà-ÿ']+/g)||[]);
@@ -242,8 +242,8 @@ const AI={
  syn:{big:'large, huge, enormous',small:'tiny, little, compact',happy:'joyful, glad, delighted',sad:'unhappy, upset, gloomy',fast:'quick, rapid, swift',slow:'gradual, unhurried',good:'excellent, fine, great',bad:'poor, awful, harmful',said:'replied, explained, shouted, whispered',went:'walked, travelled, hurried',nice:'pleasant, lovely, kind',important:'vital, key, essential',many:'numerous, several, plenty of',beautiful:'lovely, stunning, attractive',help:'assist, support, aid',show:'reveal, display, demonstrate',use:'apply, employ, make use of',make:'create, build, produce',start:'begin, launch, commence',end:'finish, conclude, close',think:'believe, consider, feel',look:'see, watch, observe',hard:'difficult, tough, challenging',easy:'simple, straightforward',angry:'cross, furious, annoyed',scared:'afraid, frightened, nervous',smart:'clever, bright, intelligent',old:'ancient, elderly, aged',new:'modern, fresh, recent',funny:'amusing, humorous, comical',walk:'stroll, march, wander',run:'sprint, dash, race',eat:'consume, feast, munch',cold:'chilly, freezing, cool',hot:'warm, boiling, scorching'},
  async online(task,text){if(!CFG.AI||!CFG.API_BASE)throw new Error('offline');const r=await fetch(CFG.API_BASE.replace(/\/$/,'')+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text:String(text).slice(0,6000),app:'shule-office'})});if(!r.ok)throw new Error('AI '+r.status);const j=await r.json();return j.text||''}
 };
-const AI_OFF='Shule AI online is not switched on yet. The helpers above work without internet. Your school can switch on the online assistant in config.js (AI: true) once its server is ready.';
-async function askOnline(task,text,box){box.innerHTML='<div class="out">✨ Thinking…</div>';try{const r=await AI.online(task,text);box.innerHTML=`<div class="out"><h4>✨ Shule AI</h4><div style="white-space:pre-wrap">${esc(r)}</div><div class="mut" style="font-size:12px;margin-top:6px">Check AI answers before using them, and say when you used AI.</div></div>`;return r}catch(e){box.innerHTML=`<div class="out">🔌 ${e.message==='offline'?AI_OFF:'Could not reach Shule AI. Check the internet and try again.'}</div>`;return null}}
+const AI_OFF='Daro AI online is not switched on yet. The helpers above work without internet. Your school can switch on the online assistant in config.js (AI: true) once its server is ready.';
+async function askOnline(task,text,box){box.innerHTML='<div class="out">✨ Thinking…</div>';try{const r=await AI.online(task,text);box.innerHTML=`<div class="out"><h4>✨ Daro AI</h4><div style="white-space:pre-wrap">${esc(r)}</div><div class="mut" style="font-size:12px;margin-top:6px">Check AI answers before using them, and say when you used AI.</div></div>`;return r}catch(e){box.innerHTML=`<div class="out">🔌 ${e.message==='offline'?AI_OFF:'Could not reach Daro AI. Check the internet and try again.'}</div>`;return null}}
 function sidePanel(title,html,bind){let s=$('#side');if(!s){s=document.createElement('aside');s.className='side';s.id='side';$('.shell').appendChild(s)}s.hidden=false;s.innerHTML=`<div class="sh"><b>${title}</b><button class="tb" id="sideX" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sideX').onclick=()=>s.hidden=true;bind&&bind(s)}
 
 /* ================= routing ================= */
@@ -257,7 +257,7 @@ async function route(){
  if(h.startsWith('text:')){history.replaceState(null,'',location.pathname);const t=h.slice(5);return create('doc','blank',{name:'Lens text '+new Date().toLocaleDateString('en-KE'),html:t.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')||'<p><br></p>'})}
  const nw=h.match(/^new-(doc|sheet|slides)(?::(\w+))?$/);if(nw){return create(nw[1],nw[2]||'blank')}
  if(h.startsWith('typing')){$('#brandT').textContent='Typing tutor';return openTyping(h.split('/')[1])}
- $('#brandT').textContent='Shule Office';home();
+ $('#brandT').textContent='Daro Office';home();
 }
 window.addEventListener('hashchange',route);
 $('#fname').oninput=()=>dirty();
@@ -268,7 +268,7 @@ const TPL={
   letter:['Letter','✉️',`<p style="text-align:right">P.O. Box 123,<br>Nairobi.<br>${new Date().toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'})}</p><p>The Head Teacher,<br>Mwangaza Junior Academy,<br>P.O. Box 456, Nairobi.</p><p>Dear Sir/Madam,</p><p><b><u>RE: TITLE OF YOUR LETTER</u></b></p><p>Write the reason for your letter here.</p><p>Add more details in this paragraph.</p><p>Yours faithfully,</p><p>Your name</p>`],
   composition:['Composition','✍️',`<h1 style="text-align:center">MY TITLE</h1><p>Start with an interesting opening sentence that makes the reader want to continue.</p><p>Body: describe what happened, using the five senses and good vocabulary.</p><p>Ending: finish with a lesson learnt or a memorable final sentence.</p>`],
   notes:['Class notes','🗒️',`<h1>Subject — Topic</h1><p><i>Date: ${new Date().toLocaleDateString('en-KE')}</i></p><h2>Key ideas</h2><ul><li>First idea</li><li>Second idea</li></ul><h2>Examples</h2><p>Write examples here.</p><h2>Questions I still have</h2><ul><li></li></ul>`],
-  cv:['CV','👤',`<h1>YOUR NAME</h1><p>Phone · Email · Town</p><h2>Profile</h2><p>Two sentences about you and your goals.</p><h2>Education</h2><p><b>School name</b> — Grade/Form, years</p><h2>Skills</h2><ul><li>Communication and teamwork</li><li>Computer skills: Shule Docs, Sheets, Slides</li></ul><h2>Activities and awards</h2><ul><li></li></ul><h2>Referees</h2><p>Name, title, phone</p>`],
+  cv:['CV','👤',`<h1>YOUR NAME</h1><p>Phone · Email · Town</p><h2>Profile</h2><p>Two sentences about you and your goals.</p><h2>Education</h2><p><b>School name</b> — Grade/Form, years</p><h2>Skills</h2><ul><li>Communication and teamwork</li><li>Computer skills: Daro Docs, Sheets, Slides</li></ul><h2>Activities and awards</h2><ul><li></li></ul><h2>Referees</h2><p>Name, title, phone</p>`],
   report:['Project report','📑',`<p class="title">Project Title</p><p><i>By: your name · Grade · School</i></p><h2>1. Introduction</h2><p></p><h2>2. Aim</h2><p></p><h2>3. Method</h2><ol><li></li></ol><h2>4. Results</h2><table><tbody><tr><th>Item</th><th>Result</th></tr><tr><td></td><td></td></tr></tbody></table><h2>5. Conclusion</h2><p></p>`]},
  sheet:{blank:['Blank sheet','▦',{}],
   budget:['Budget','💰',(()=>{const c={A1:'Item',B1:'Planned (KSh)',C1:'Actual (KSh)',D1:'Difference'},it=[['Food',3000,2800],['Transport',800,950],['School items',1200,1000],['Airtime',300,300],['Savings',700,700]];it.forEach((r,i)=>{const n=i+2;c['A'+n]=r[0];c['B'+n]=r[1];c['C'+n]=r[2];c['D'+n]=`=B${n}-C${n}`});const t=it.length+2;c['A'+t]='TOTAL';c['B'+t]=`=SUM(B2:B${t-1})`;c['C'+t]=`=SUM(C2:C${t-1})`;c['D'+t]=`=B${t}-C${t}`;return c})(),{A1:{b:1},B1:{b:1},C1:{b:1},D1:{b:1},A7:{b:1},B7:{b:1},C7:{b:1},D7:{b:1}}],
@@ -287,15 +287,15 @@ async function create(type,tpl,extra){
  await DB.put(f);location.replace('#'+type+'/'+f.id);
 }
 
-/* ================= home: Shule Data › Office ================= */
+/* ================= home: Daro Data › Office ================= */
 let FOLDER='all';
 async function home(){
  const all=(await DB.all()).sort((a,b)=>b.updated-a.updated);
  const L=all.filter(f=>FOLDER==='all'||f.type===FOLDER);
  const ty=JSON.parse(localStorage.getItem('shule-typing')||'{}');
  $('#main').innerHTML=`<div class="home">
- <div class="crumb">📁 Shule Data › <b>Office</b>${FOLDER!=='all'?' › <b>'+TYPES[FOLDER].f+'</b>':''}</div>
- <div class="hero"><h1>Shule Office</h1><div style="opacity:.9">Write, calculate and present like in Word, Excel and PowerPoint, with ✨ Shule AI helpers and a typing tutor. Works without internet.</div></div>
+ <div class="crumb">📁 Daro Data › <b>Office</b>${FOLDER!=='all'?' › <b>'+TYPES[FOLDER].f+'</b>':''}</div>
+ <div class="hero"><h1>Daro Office</h1><div style="opacity:.9">Write, calculate and present like in Word, Excel and PowerPoint, with ✨ Daro AI helpers and a typing tutor. Works without internet.</div></div>
  <div class="newg">
   <button class="newc" data-new="doc"><span class="ico" style="background:var(--doc)">📝</span>New document<small>Like Word</small></button>
   <button class="newc" data-new="sheet"><span class="ico" style="background:var(--sheet)">📊</span>New spreadsheet<small>Like Excel</small></button>
@@ -309,7 +309,7 @@ async function home(){
   <div class="chips" id="fold" style="margin:0;flex:1">${[['all','📁 All'],['doc','📝 Documents'],['sheet','📊 Spreadsheets'],['slides','📽️ Presentations']].map(([k,l])=>`<button data-f="${k}" class="${k===FOLDER?'on':''}">${l}</button>`).join('')}</div>
   <button class="btn ghost" id="imp">⬆️ Open a file</button></div>
  <div class="files" id="fl" style="margin-top:10px">${L.length?L.map(f=>`<div class="frow"><span class="fi" style="background:${TYPES[f.type].c}">${TYPES[f.type].e}</span><div class="fn" data-open="${f.id}"><b>${esc(f.name)}</b><span class="mut" style="font-size:12.5px">${TYPES[f.type].f} · ${new Date(f.updated).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><button class="tb" data-more="${f.id}" aria-label="More">⋯</button></div>`).join(''):'<div class="empty">No files here yet. Make a new one above.</div>'}</div>
- <p class="mut" style="font-size:12.5px;margin-top:12px">Files are kept in <b>Shule Data › Office</b> on this device. Use ⋯ → Save to device to keep a Word, Excel or PowerPoint copy${IS_DESKTOP?' (saved in Documents › Shule Data › Office)':''}.</p>
+ <p class="mut" style="font-size:12.5px;margin-top:12px">Files are kept in <b>Daro Data › Office</b> on this device. Use ⋯ → Save to device to keep a Word, Excel or PowerPoint copy${IS_DESKTOP?' (saved in Documents › Daro Data › Office)':''}.</p>
  </div>`;
  $('#main').onclick=async e=>{const n=e.target.closest('[data-new]');if(n)return create(n.dataset.new,n.dataset.tpl||'blank');
   const o=e.target.closest('[data-open]');if(o){const f=all.find(x=>x.id===o.dataset.open);location.hash=f.type+'/'+f.id;return}
@@ -362,7 +362,7 @@ function openDoc(f){
  <div class="canvas" id="dcanvas"><div class="page" id="page" contenteditable="true" spellcheck="true" lang="en-GB"></div></div>
  <div class="status"><span id="dwc"></span><span id="drt"></span><span class="mut">Spell check on · right-click a red word for suggestions</span></div>
  </div></div>`;
- topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="tyBtn" title="Typing tutor">⌨️</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Daro AI</button><button class="tb" id="tyBtn" title="Typing tutor">⌨️</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
  const pg=$('#page');pg.innerHTML=f.data.html||'<p><br></p>';
  try{document.execCommand('styleWithCSS',false,true);document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
  EDITOR={get:()=>({html:pg.innerHTML})};
@@ -405,7 +405,7 @@ function saveMenu(anchor,opts){$$('.menu').forEach(m=>m.remove());const m=docume
 function shrinkImage(file,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
 
 function docAI(pg){
- sidePanel('✨ Shule AI — writing helper',`
+ sidePanel('✨ Daro AI — writing helper',`
  <div class="aig">
   <button data-a="check"><span>✅</span>Check my writing</button><button data-a="sum"><span>📌</span>Summarise</button>
   <button data-a="outline"><span>🗂️</span>Outline</button><button data-a="quiz"><span>❓</span>Make a quiz</button>
@@ -413,7 +413,7 @@ function docAI(pg){
   <button data-a="read"><span>🔊</span>Read aloud</button><button data-a="dict"><span>🎙️</span>Dictate</button>
   <button data-a="type"><span>⌨️</span>Practise typing this</button><button data-a="stats"><span>📈</span>Reading level</button>
  </div>
- <div style="font-weight:800;margin-top:4px">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div style="font-weight:800;margin-top:4px">💬 Ask Daro AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
  <div class="chips" style="margin:6px 0" id="aq"><button data-q="improve">Improve</button><button data-q="shorter">Shorter</button><button data-q="simpler">Simpler</button><button data-q="kiswahili">To Kiswahili</button><button data-q="feedback">Give feedback</button></div>
  <div class="ask"><input id="aiIn" placeholder="e.g. Give me 3 ideas for my next paragraph"><button class="btn" id="aiGo">Ask</button></div>
  <div id="aiOut"></div>
@@ -427,7 +427,7 @@ function docAI(pg){
   if(a==='sum'){const S=AI.summary(t,4);show(`<h4>Summary</h4><ul style="padding-left:18px;margin:0">${S.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn ghost full" id="ins" style="margin-top:8px">Add summary to document</button>`);$('#ins').onclick=()=>insertEnd(`<h2>Summary</h2><ul>${S.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}
   if(a==='outline'){const H=[...pg.querySelectorAll('h1,h2,h3,.title')];show(H.length?`<h4>Outline</h4>${H.map(h=>`<div style="padding-left:${(+h.tagName[1]||1)*10-10}px;cursor:pointer" class="ol">• ${esc(h.innerText)}</div>`).join('')}`:`<h4>No headings yet</h4>Use Heading 1 and Heading 2 from the style menu. Key points found:<ul style="padding-left:18px">${AI.keywords(t,6).map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`);out.querySelectorAll('.ol').forEach((d,i)=>d.onclick=()=>H[i].scrollIntoView({behavior:'smooth'}))}
   if(a==='quiz'){const Q=AI.quiz(t,5);if(!Q.length)return show('Write a few longer sentences first.');show(`<h4>Quiz from your text</h4><ol style="padding-left:18px;margin:0">${Q.map(q=>`<li style="margin:6px 0">${esc(q.q)}<div class="mut" style="font-size:12px">Answer: ${esc(q.a)}</div></li>`).join('')}</ol><button class="btn ghost full" id="ins" style="margin-top:8px">Add quiz to document</button>`);$('#ins').onclick=()=>insertEnd(`<div class="pb" contenteditable="false"></div><h2>Quiz</h2><ol>${Q.map(q=>`<li>${esc(q.q)}</li>`).join('')}</ol><p><i>Answers: ${Q.map((q,i)=>(i+1)+'. '+esc(q.a)).join(' · ')}</i></p>`)}
-  if(a==='words'){const ws=[...new Set(words(t))].filter(w=>AI.syn[w]);show(ws.length?`<h4>Try a stronger word</h4>${ws.map(w=>`<div class="issue"><b>${esc(w)}</b> → ${esc(AI.syn[w])}</div>`).join('')}`:'<h4>🌟 Good word choice!</h4>No common weak words found. Select one word and ask Shule AI online for more ideas.')}
+  if(a==='words'){const ws=[...new Set(words(t))].filter(w=>AI.syn[w]);show(ws.length?`<h4>Try a stronger word</h4>${ws.map(w=>`<div class="issue"><b>${esc(w)}</b> → ${esc(AI.syn[w])}</div>`).join('')}`:'<h4>🌟 Good word choice!</h4>No common weak words found. Select one word and ask Daro AI online for more ideas.')}
   if(a==='slides'){docToSlides(pg)}
   if(a==='read'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,4000));u.lang=pg.lang==='sw'?'sw-KE':'en-GB';u.rate=.95;speechSynthesis.speak(u);show('🔊 Reading… <button class="btn ghost" id="stopR" style="margin-left:6px">Stop</button>');$('#stopR').onclick=()=>speechSynthesis.cancel()}catch(e){show('Read aloud is not available here.')}}
   if(a==='dict'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return show('Dictation is not available in this browser. Try Chrome, or use the 🎤 key on your phone keyboard.');const r=new SR();r.lang=pg.lang==='sw'?'sw-KE':'en-KE';r.interimResults=false;r.continuous=true;show('🎙️ Listening… speak now. <button class="btn ghost" id="stopD">Stop</button>');$('#stopD').onclick=()=>r.stop();r.onresult=ev=>{const txt=[...ev.results].slice(ev.resultIndex).map(x=>x[0].transcript).join(' ');pg.focus();document.execCommand('insertText',false,txt+' ');dirty()};r.onend=()=>show('Dictation stopped.');r.start()}
@@ -468,7 +468,7 @@ async function htmlToDocx(html,title){
  const z=new JSZip();
  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
- z.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(title)}</dc:title><dc:creator>Shule Office</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
+ z.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(title)}</dc:title><dc:creator>Daro Office</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
  const sty=(id,name,rpr,ppr='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>${ppr?'<w:pPr>'+ppr+'</w:pPr>':''}<w:rPr>${rpr}</w:rPr></w:style>`;
  z.file('word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${sty('Title','Title','<w:b/><w:color w:val="0E3B5C"/><w:sz w:val="56"/>')}${sty('Heading1','heading 1','<w:b/><w:sz w:val="44"/>','<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>')}${sty('Heading2','heading 2','<w:b/><w:color w:val="1F3864"/><w:sz w:val="32"/>','<w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/>')}${sty('Heading3','heading 3','<w:b/><w:color w:val="2F5496"/><w:sz w:val="26"/>','<w:keepNext/><w:outlineLvl w:val="2"/>')}${sty('Quote','Quote','<w:i/><w:color w:val="40505C"/>','<w:ind w:left="720" w:right="720"/>')}${sty('ListParagraph','List Paragraph','')}</w:styles>`);
@@ -549,7 +549,7 @@ function openSheet(f){
  <div class="canvas" id="sc" style="background:#fff;position:relative" tabindex="0"><table class="grid" id="sg"></table></div>
  <div class="status"><span id="sStat"></span><span class="mut">Tip: type = to start a formula, e.g. =SUM(B2:B10)</span></div>
  </div></div>`;
- topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Daro AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
  const g=$('#sg');
  g.innerHTML=`<thead><tr><th class="rh"></th>${Array.from({length:COLS},(_,c)=>`<th data-col="${c}" style="${D.w[c]?'min-width:'+D.w[c]+'px':''}">${CL(c)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:ROWS},(_,r)=>`<tr><td class="rh" data-row="${r+1}">${r+1}</td>${Array.from({length:COLS},(_,c)=>`<td data-k="${CL(c)}${r+1}"></td>`).join('')}</tr>`).join('')}</tbody>`;
  const td=k=>g.querySelector(`td[data-k="${k}"]`);
@@ -630,11 +630,11 @@ function openSheet(f){
  paintAll();$('#sc').focus();
 }
 function sheetAI(D,getCalc,rect,commit,each){
- sidePanel('✨ Shule AI — numbers helper',`<div class="aig">
+ sidePanel('✨ Daro AI — numbers helper',`<div class="aig">
   <button data-a="ins"><span>🔎</span>Insights</button><button data-a="fill"><span>🪄</span>Smart fill</button>
   <button data-a="exp"><span>💡</span>Explain formula</button><button data-a="chart"><span>📈</span>Best chart</button>
   <button data-a="grade"><span>🏫</span>Add CBC levels</button><button data-a="clean"><span>🧹</span>Tidy text</button></div>
- <div style="font-weight:800">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div style="font-weight:800">💬 Ask Daro AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
  <div class="ask"><input id="aiIn" placeholder="e.g. Which formula shows the top student?"><button class="btn" id="aiGo">Ask</button></div><div id="aiOut"></div>
  <p class="mut" style="font-size:12px;margin-top:12px">Select cells first, then choose a helper.</p>`,()=>{
  const out=$('#aiOut'),show=h=>out.innerHTML=`<div class="out">${h}</div>`;
@@ -734,7 +734,7 @@ function openSlides(f){
  </div>
  <div class="sl" style="flex:1;min-height:0"><div class="thumbs" id="pth"></div><div class="stagew"><div class="stage" id="pst"></div><textarea class="notes" id="pNotes" placeholder="Speaker notes — what you will say for this slide"></textarea></div></div>
  </div></div>`;
- topBtns(`<button class="tb ai" id="aiBtn">✨ Shule AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
+ topBtns(`<button class="tb ai" id="aiBtn">✨ Daro AI</button><button class="tb" id="saveBtn" title="Save to device / print">💾</button>`);
  const st=$('#pst');
  const thumbs=()=>{const tw=Math.max(60,$('#pth').clientWidth-34);$('#pth').style.setProperty('--ms',(tw/960).toFixed(4));$('#pth').innerHTML=D.slides.map((s,i)=>`<div class="th ${i===cur?'on':''}" data-i="${i}"><small>${i+1}</small><div class="mini" style="${themeVars(D.theme)}">${slideHTML(s,false)}</div></div>`).join('')};
  const show=()=>{const s=D.slides[cur];st.setAttribute('style',themeVars(D.theme));st.innerHTML=slideHTML(s,true);$('#pLay').value=s.l;$('#pTheme').value=D.theme;$('#pNotes').value=s.n||'';
@@ -764,16 +764,16 @@ function present(D,i){const m=document.createElement('div');m.className='present
  document.addEventListener('keydown',k);m.onclick=e=>{if(e.clientX<innerWidth/3){if(i>0){i--;go()}}else if(i<D.slides.length-1){i++;go()}else end()}}
 function renderPrintSlides(){const D=CUR.data;$('#printSlides').innerHTML=D.slides.map(s=>`<div class="stage" style="${themeVars(D.theme)};-webkit-print-color-adjust:exact;print-color-adjust:exact">${slideHTML(s,false)}</div>`).join('')}
 function slidesAI(D,getCur,goTo){
- sidePanel('✨ Shule AI — presentation helper',`<div class="aig">
+ sidePanel('✨ Daro AI — presentation helper',`<div class="aig">
   <button data-a="make"><span>🪄</span>Slides from notes</button><button data-a="topic"><span>💡</span>Slides from a topic</button>
   <button data-a="design"><span>🎨</span>Design ideas</button><button data-a="notes"><span>🗣️</span>Write speaker notes</button>
   <button data-a="check"><span>✅</span>Check my slides</button><button data-a="quiz"><span>❓</span>Add quiz slide</button></div>
- <div style="font-weight:800">💬 Ask Shule AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
+ <div style="font-weight:800">💬 Ask Daro AI <span class="mut" style="font-weight:600;font-size:12px">(online)</span></div>
  <div class="ask"><input id="aiIn" placeholder="e.g. Suggest a strong opening line"><button class="btn" id="aiGo">Ask</button></div><div id="aiOut"></div>`,()=>{
  const out=$('#aiOut'),show=h=>out.innerHTML=`<div class="out">${h}</div>`;const refresh=i=>{dirty();goTo(i==null?getCur():i)};
  document.querySelector('#side .aig').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='make')modal(`<h3>🪄 Slides from your notes</h3><p class="mut">Paste notes. Each heading, or each paragraph, becomes a slide; sentences become bullet points.</p><textarea id="nt" placeholder="# Water cycle&#10;Water evaporates from oceans and lakes.&#10;&#10;# Condensation&#10;Water vapour cools and forms clouds."></textarea><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="ok">Make slides</button></div>`,p=>p.querySelector('#ok').onclick=()=>{const S=notesToSlides($('#nt').value);if(!S.length)return;closeModal();S.forEach(s=>D.slides.push({id:uid(),...s}));refresh(D.slides.length-S.length);show('Added '+S.length+' slides.')});
-  if(a==='topic')modal(`<h3>💡 Slides from a topic</h3><input class="in" id="tp" placeholder="e.g. Climate change in Kenya"><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="ok">Make outline</button></div>`,p=>p.querySelector('#ok').onclick=()=>{const t=$('#tp').value.trim();if(!t)return;closeModal();const S=[{l:'title',t,b:'Your name · Grade · School'},{l:'content',t:'What is '+t+'?',b:'Explain it in one sentence\nA simple example from Kenya'},{l:'content',t:'Why it matters',b:'Who it affects\nWhy we should care'},{l:'two',t:'Facts and examples',b:'Fact\nFact',b2:'Example\nExample'},{l:'image',t:'A picture tells the story',b:'What the picture shows\nWhy it is important'},{l:'content',t:'What we can do',b:'At home\nAt school\nIn our community'},{l:'title',t:'Summary',b:'Three things to remember · Questions?'}];S.forEach(s=>D.slides.push({id:uid(),n:'',...s}));refresh(D.slides.length-S.length);show('Added an outline of '+S.length+' slides. Fill in your own facts — check them in your textbook. Online Shule AI can suggest content once switched on.')});
+  if(a==='topic')modal(`<h3>💡 Slides from a topic</h3><input class="in" id="tp" placeholder="e.g. Climate change in Kenya"><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="ok">Make outline</button></div>`,p=>p.querySelector('#ok').onclick=()=>{const t=$('#tp').value.trim();if(!t)return;closeModal();const S=[{l:'title',t,b:'Your name · Grade · School'},{l:'content',t:'What is '+t+'?',b:'Explain it in one sentence\nA simple example from Kenya'},{l:'content',t:'Why it matters',b:'Who it affects\nWhy we should care'},{l:'two',t:'Facts and examples',b:'Fact\nFact',b2:'Example\nExample'},{l:'image',t:'A picture tells the story',b:'What the picture shows\nWhy it is important'},{l:'content',t:'What we can do',b:'At home\nAt school\nIn our community'},{l:'title',t:'Summary',b:'Three things to remember · Questions?'}];S.forEach(s=>D.slides.push({id:uid(),n:'',...s}));refresh(D.slides.length-S.length);show('Added an outline of '+S.length+' slides. Fill in your own facts — check them in your textbook. Online Daro AI can suggest content once switched on.')});
   if(a==='design'){const ks=Object.keys(THEMES);D.theme=ks[(ks.indexOf(D.theme)+1)%ks.length];refresh();show('🎨 Trying the <b>'+THEMES[D.theme][0]+'</b> design. Tap again for the next one.')}
   if(a==='notes'){let n=0;D.slides.forEach(s=>{if(s.n)return;const pts=(s.b||'').split('\n').filter(Boolean).concat((s.b2||'').split('\n').filter(Boolean));s.n=s.l==='title'?`Good morning everyone. Today I will talk about ${s.t}.`:`This slide is about ${(s.t||'this topic').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}. `+pts.map((p,i)=>(i===0?'First, ':i===pts.length-1?'Finally, ':'Next, ')+p.replace(/[.]$/,'').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+'.').join(' ');n++});refresh();show('🗣️ Wrote notes for '+n+' slides. Read them and change them into your own words.')}
   if(a==='check'){const issues=[];D.slides.forEach((s,i)=>{const w=((s.b||'')+' '+(s.b2||'')).split(/\s+/).filter(Boolean).length,l=(s.b||'').split('\n').filter(Boolean).length;if(!s.t)issues.push([i,'No title']);if(w>45)issues.push([i,w+' words — too much text; aim for under 40']);if(l>6)issues.push([i,l+' bullets — keep it to 6 or fewer']);if((s.b||'').split('\n').some(x=>x.split(' ').length>14))issues.push([i,'A bullet is a long sentence — shorten it'])});if(D.slides.length>3&&!D.slides.some(s=>s.l==='image'))issues.push([0,'Add at least one picture to keep people interested']);
@@ -791,7 +791,7 @@ function docToSlides(pg){const parts=[];let cur=null;[...pg.children].forEach(n=
  saveNow().then(()=>create('slides','blank',{name:CUR.name+' — slides',slides,theme:'navy'}))}
 /* ---- PPTX export ---- */
 function loadPptx(){return window.PptxGenJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='pptxgen.bundle.js';s.onload=ok;s.onerror=()=>no(new Error('PowerPoint tool missing'));document.head.appendChild(s)})}
-async function slidesToPptx(D){await loadPptx();const p=new PptxGenJS();p.layout='LAYOUT_16x9';p.title=CUR?CUR.name:'Presentation';p.company='Shule Office';const T=THEMES[D.theme]||THEMES.navy,h=c=>c.replace('#','');const font=/Georgia/.test(T[4])?'Georgia':'Calibri';
+async function slidesToPptx(D){await loadPptx();const p=new PptxGenJS();p.layout='LAYOUT_16x9';p.title=CUR?CUR.name:'Presentation';p.company='Daro Office';const T=THEMES[D.theme]||THEMES.navy,h=c=>c.replace('#','');const font=/Georgia/.test(T[4])?'Georgia':'Calibri';
  for(const s of D.slides){const sl=p.addSlide();sl.background={color:h(T[1])};
   const bul=(t,x,y,w,hh)=>{const L=(t||'').split('\n').filter(Boolean);if(L.length)sl.addText(L.map(l=>({text:l,options:{bullet:{code:'25CF'},breakLine:true}})),{x,y,w,h:hh,fontFace:font,fontSize:22,color:h(T[2]),valign:'top',paraSpaceAfter:8})};
   if(s.l==='title'){sl.addText(s.t||'',{x:.6,y:1.6,w:8.8,h:1.4,fontFace:font,fontSize:44,bold:true,align:'center',color:h(T[2])});sl.addShape(p.ShapeType.rect,{x:4.3,y:3.05,w:1.4,h:.08,fill:{color:h(T[3])},line:{color:h(T[3])}});if(s.b)sl.addText(s.b,{x:.6,y:3.3,w:8.8,h:.8,fontFace:font,fontSize:20,align:'center',color:h(T[2])})}
@@ -824,7 +824,7 @@ function openTyping(sub){
  if(!sub){$('#main').innerHTML=`<div class="ty"><div class="hero" style="background:linear-gradient(135deg,#3B2A7A,#7A3FC4)"><h1>⌨️ Typing tutor</h1><div style="opacity:.9">Learn to type with all ten fingers without looking. Keep your fingers on <b>A S D F</b> and <b>J K L ;</b> — feel the bumps on F and J.</div>${P.best?`<div style="margin-top:8px;font-weight:800">🏆 Best speed: ${P.best} words per minute</div>`:''}</div>
   <div class="lessons">${TL.map(([id,t,,target],i)=>{const r=P.l[id];return`<button data-l="${id}"><span class="mut" style="font-size:12px">Lesson ${i+1}</span><b>${t}</b><span class="stars">${r?'★'.repeat(r.s)+'☆'.repeat(3-r.s):'☆☆☆'}</span><div class="mut" style="font-size:12px">${r?r.wpm+' wpm · '+r.acc+'%':target?'Goal: '+target+' wpm':'How fast are you?'}</div></button>`}).join('')}
   ${localStorage.getItem('shule-typing-custom')?'<button data-l="custom"><span class="mut" style="font-size:12px">From my document</span><b>My own text</b><span class="stars">✍️</span></button>':''}</div>
-  <p class="mut" style="font-size:13px;margin-top:14px">Tip: in Docs, open ✨ Shule AI → “Practise typing this” to practise with your own writing.</p></div>`;
+  <p class="mut" style="font-size:13px;margin-top:14px">Tip: in Docs, open ✨ Daro AI → “Practise typing this” to practise with your own writing.</p></div>`;
   $('#main').onclick=e=>{const b=e.target.closest('[data-l]');if(b)location.hash='typing/'+b.dataset.l};return}
  $('#main').onclick=null;
  const L=sub==='custom'?['custom','My own text',localStorage.getItem('shule-typing-custom')||'',20]:TL.find(x=>x[0]===sub);if(!L){location.hash='typing';return}

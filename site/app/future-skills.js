@@ -1,5 +1,5 @@
 /* =========================================================
-   v3.3 AI & FUTURE SKILLS + SHULE OFFICE
+   v3.3 AI & FUTURE SKILLS + DARO OFFICE
    Understand AI · prompting (KAZI recipe + prompt coach) · human skills that
    don't need AI (unplugged challenges) · living and working with AI and new
    technology. Lessons by band (PP1 to Grade 12), quizzes, the AI promise,
@@ -210,13 +210,13 @@ function guide(){
  <button class="btn ghost full" onclick="closeSheet()">Close</button>`);
 }
 
-/* ---------- Shule Office (Docs, Sheets, Slides, typing tutor) ---------- */
+/* ---------- Daro Office (Docs, Sheets, Slides, typing tutor) ---------- */
 VIEWS.office=el=>{const n=(()=>{try{return JSON.parse(localStorage.getItem('shule-typing')||'{}').best||0}catch(e){return 0}})();
- el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#0B2A44,#14557F 55%,#2D5BD0);color:#fff;border:0"><b style="font-size:18px">🗂️ Shule Office</b><div style="opacity:.92;font-size:13.5px;margin-top:4px">Docs, Sheets and Slides like Word, Excel and PowerPoint, with ✨ Shule AI helpers and a typing tutor. Saved in Shule Data › Office.</div></div>
+ el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#0B2A44,#14557F 55%,#2D5BD0);color:#fff;border:0"><b style="font-size:18px">🗂️ Daro Office</b><div style="opacity:.92;font-size:13.5px;margin-top:4px">Docs, Sheets and Slides like Word, Excel and PowerPoint, with ✨ Daro AI helpers and a typing tutor. Saved in Daro Data › Office.</div></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">${[['office.html#new-doc','📝','Docs','Write (Word)','#E8F0FE'],['office.html#new-sheet','📊','Sheets','Tables (Excel)','#E3F5EC'],['office.html#new-slides','📽️','Slides','Present (PowerPoint)','#FDF0E6'],['office.html#typing','⌨️','Typing tutor',n?'Best: '+n+' wpm':'Learn to touch-type','#F1ECFB']].map(([h,e,t,s,bg])=>`<a class="card" href="${h}" style="margin:0;background:${bg};border:0;text-decoration:none;color:inherit"><div style="font-size:28px">${e}</div><b>${t}</b><div class="mut" style="font-size:12.5px">${s}</div></a>`).join('')}</div>
- <a class="btn full" href="office.html" style="text-decoration:none">📁 Open Shule Data › Office (my files)</a>`};
-try{if(!FEAT.some(x=>x[0]==='office')){const i=FEAT.findIndex(x=>x[0]==='future');FEAT.splice(i<0?FEAT.length:i+1,0,['office','Shule Office','🗂️','#E8F0FE','learn','office docs word excel powerpoint sheets slides spreadsheet document presentation typing tutor keyboard write data entry'])}}catch(e){}
-try{TITLES.office='Shule Office';PARENT.office='learn';if(!LEARN_VIEWS.includes('office'))LEARN_VIEWS.push('office')}catch(e){}
+ <a class="btn full" href="office.html" style="text-decoration:none">📁 Open Daro Data › Office (my files)</a>`};
+try{if(!FEAT.some(x=>x[0]==='office')){const i=FEAT.findIndex(x=>x[0]==='future');FEAT.splice(i<0?FEAT.length:i+1,0,['office','Daro Office','🗂️','#E8F0FE','learn','office docs word excel powerpoint sheets slides spreadsheet document presentation typing tutor keyboard write data entry'])}}catch(e){}
+try{TITLES.office='Daro Office';PARENT.office='learn';if(!LEARN_VIEWS.includes('office'))LEARN_VIEWS.push('office')}catch(e){}
 
 /* ---------- register ---------- */
 try{if(!FEAT.some(x=>x[0]==='future')){const i=FEAT.findIndex(x=>x[0]==='library');FEAT.splice(i<0?FEAT.length:i+1,0,['future','AI & Future Skills','🚀','#E8F0FE','learn','ai artificial intelligence prompt chatgpt future skills technology coding careers jobs robots digital literacy kazi deepfake'])}}catch(e){}

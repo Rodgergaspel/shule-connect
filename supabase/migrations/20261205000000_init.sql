@@ -1,4 +1,4 @@
--- Shule Connect database: accounts, approvals, shared school data, payments.
+-- Daro School Online database: accounts, approvals, shared school data, payments.
 -- Applied automatically by .github/workflows/supabase.yml
 
 create table if not exists public.profiles (

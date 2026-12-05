@@ -1,4 +1,4 @@
-/* Shule Connect — services layer.
+/* Daro School Online — services layer.
    One place where the app talks to real services. Every call falls back to a
    safe demo when config.js has no settings, so the app always runs.
      SVC.auth   – phone sign-in with SMS code (Supabase Auth + Africa's Talking via the Send SMS hook)

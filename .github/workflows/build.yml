@@ -1,5 +1,5 @@
-# Shule Connect build robot. Every push to main builds:
-#   Android app, Windows app, Mac app, Linux app, Shule Connect OS (bootable ISO)
+# Daro School Online build robot. Every push to main builds:
+#   Android app, Windows app, Mac app, Linux app, Daro School OS (bootable ISO)
 # then publishes them as a release and puts the website + web app live on GitHub Pages.
 name: Build and deploy
 
@@ -51,9 +51,9 @@ jobs:
       - run: npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk ShuleConnect.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk DaroSchool.apk
       - uses: actions/upload-artifact@v4
-        with: { name: android, path: ShuleConnect.apk }
+        with: { name: android, path: DaroSchool.apk }
 
   windows:
     runs-on: windows-latest
@@ -71,7 +71,7 @@ jobs:
           mkdir -p vmx electron/vendor && cd vmx && unzip -q ../vm.zip && mv vosk-model-small-en-us-0.15 model && tar -czf ../electron/vendor/vosk-model.tar.gz model
       - run: npm run build:win
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: dist/ShuleConnect-Setup.exe }
+        with: { name: windows, path: dist/DaroSchool-Setup.exe }
 
   mac:
     runs-on: macos-latest
@@ -89,7 +89,7 @@ jobs:
       - run: npm run build:mac
         env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
       - uses: actions/upload-artifact@v4
-        with: { name: mac, path: dist/ShuleConnect-Mac.dmg }
+        with: { name: mac, path: dist/DaroSchool-Mac.dmg }
 
   linux:
     runs-on: ubuntu-latest
@@ -109,8 +109,8 @@ jobs:
         with:
           name: linux
           path: |
-            dist/ShuleConnect-Linux.AppImage
-            dist/ShuleConnect-amd64.deb
+            dist/DaroSchool-Linux.AppImage
+            dist/DaroSchool-amd64.deb
 
   os:
     needs: linux
@@ -121,18 +121,18 @@ jobs:
         with: { name: linux, path: linux }
       - name: Tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
-      - name: Build Shule Connect OS
-        run: sudo WORK=/mnt/shuleos bash os/build-iso.sh linux/ShuleConnect-amd64.deb ShuleConnectOS.iso
+      - name: Build Daro School OS
+        run: sudo WORK=/mnt/shuleos bash os/build-iso.sh linux/DaroSchool-amd64.deb DaroSchoolOS.iso
       - name: Checksum, and split the ISO if it is too big for GitHub (2 GiB per file)
         run: |
-          sha256sum ShuleConnectOS.iso > ShuleConnectOS.iso.sha256
-          SIZE=$(stat -c %s ShuleConnectOS.iso); echo "ISO size: $((SIZE/1048576)) MB"
-          mkdir -p osout; mv ShuleConnectOS.iso.sha256 osout/
+          sha256sum DaroSchoolOS.iso > DaroSchoolOS.iso.sha256
+          SIZE=$(stat -c %s DaroSchoolOS.iso); echo "ISO size: $((SIZE/1048576)) MB"
+          mkdir -p osout; mv DaroSchoolOS.iso.sha256 osout/
           if [ "$SIZE" -gt 2000000000 ]; then
-            split -b 1900M -d -a 1 ShuleConnectOS.iso osout/ShuleConnectOS.iso.part
-            printf 'The ISO is in parts because GitHub allows 2 GB per file.\nDownload every ShuleConnectOS.iso.part file into one folder, then join them:\n\nWindows (Command Prompt in that folder):\n  copy /b ShuleConnectOS.iso.part0 + ShuleConnectOS.iso.part1 ShuleConnectOS.iso\n  (add + ShuleConnectOS.iso.part2 if there is a third part)\n\nMac or Linux (Terminal in that folder):\n  cat ShuleConnectOS.iso.part* > ShuleConnectOS.iso\n\nThen write ShuleConnectOS.iso to a USB stick with balenaEtcher or Rufus.\n' > osout/HOW-TO-JOIN-THE-ISO.txt
+            split -b 1900M -d -a 1 DaroSchoolOS.iso osout/DaroSchoolOS.iso.part
+            printf 'The ISO is in parts because GitHub allows 2 GB per file.\nDownload every DaroSchoolOS.iso.part file into one folder, then join them:\n\nWindows (Command Prompt in that folder):\n  copy /b DaroSchoolOS.iso.part0 + DaroSchoolOS.iso.part1 DaroSchoolOS.iso\n  (add + DaroSchoolOS.iso.part2 if there is a third part)\n\nMac or Linux (Terminal in that folder):\n  cat DaroSchoolOS.iso.part* > DaroSchoolOS.iso\n\nThen write DaroSchoolOS.iso to a USB stick with balenaEtcher or Rufus.\n' > osout/HOW-TO-JOIN-THE-ISO.txt
           else
-            mv ShuleConnectOS.iso osout/
+            mv DaroSchoolOS.iso osout/
           fi
           ls -la osout
       - uses: actions/upload-artifact@v4
@@ -150,14 +150,14 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Shule Connect 1.0.${{ github.run_number }}
+          name: Daro School Online 1.0.${{ github.run_number }}
           make_latest: true
           files: |
-            out/android/ShuleConnect.apk
-            out/windows/ShuleConnect-Setup.exe
-            out/mac/ShuleConnect-Mac.dmg
-            out/linux/ShuleConnect-Linux.AppImage
-            out/linux/ShuleConnect-amd64.deb
+            out/android/DaroSchool.apk
+            out/windows/DaroSchool-Setup.exe
+            out/mac/DaroSchool-Mac.dmg
+            out/linux/DaroSchool-Linux.AppImage
+            out/linux/DaroSchool-amd64.deb
             out/os/*
 
   website:

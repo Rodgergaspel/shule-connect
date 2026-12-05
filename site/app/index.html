@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E3B5C">
-<meta name="description" content="Shule Connect: live school bus tracking, lessons, revision papers, competitions and emergency SOS for parents, learners, teachers and schools.">
+<meta name="description" content="Daro School Online: live school bus tracking, lessons, revision papers, competitions and emergency SOS for parents, learners, teachers and schools.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Shule Connect">
-<title>Shule Connect</title>
+<meta name="apple-mobile-web-app-title" content="Daro School Online">
+<title>Daro School Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -285,7 +285,7 @@ nav.tabs button.on svg{stroke:var(--navy2)}
   <aside id="side"></aside>
   <header class="top">
     <button class="back" id="backBtn" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" style="stroke:#fff"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <h1 id="title">Shule Connect</h1>
+    <h1 id="title">Daro School Online</h1>
     <button class="hbtn" id="srchBtn" onclick="searchSheet()" aria-label="Search the app"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button id="bellBtn" onclick="notifPanel()" aria-label="Notifications" style="position:relative;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);font-size:18px;display:none">🔔<span id="bellN" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px"></span></button>
     <button class="sos-mini" onclick="go('sos')">SOS</button>
@@ -504,7 +504,7 @@ function award(id){if(S.badges.includes(id))return;S.badges.push(id);save();cons
 
 /* ---------- router ---------- */
 const TABS=[['home','Home','home'],['map','Map','pin'],['learn','Learn','book'],['compete','Compete','trophy'],['more','More','menu']];
-const TITLES={home:'Shule Connect',bus:'Live Bus',map:'Live Map',learn:'Learn',compete:'Competitions',more:'More',schools:'Find a School',revision:'Revision Papers',teachers:'Online Teachers',counsel:'Guidance & Counselling',sos:'Report Emergency',register:'Create account',admin:'School Admin',myclass:'My Class',report:'Report an Incident',games:'Games Arcade',rewards:'Coins & Certificates',calendar:'Lesson Calendar',live:'Live Class',groups:'Class & School Groups',shorts:'Career Shorts',career:'Career Match',homework:'Homework & Notes'};
+const TITLES={home:'Daro School Online',bus:'Live Bus',map:'Live Map',learn:'Learn',compete:'Competitions',more:'More',schools:'Find a School',revision:'Revision Papers',teachers:'Online Teachers',counsel:'Guidance & Counselling',sos:'Report Emergency',register:'Create account',admin:'School Admin',myclass:'My Class',report:'Report an Incident',games:'Games Arcade',rewards:'Coins & Certificates',calendar:'Lesson Calendar',live:'Live Class',groups:'Class & School Groups',shorts:'Career Shorts',career:'Career Match',homework:'Homework & Notes'};
 const PARENT={homework:'learn',calendar:'learn',live:'calendar',groups:'more',shorts:'learn',career:'learn',rewards:'compete',admin:'more',myclass:'more',report:'more',games:'compete',bus:'map',schools:'more',revision:'learn',teachers:'learn',counsel:'more',sos:'home'};
 let cleanup=null;
 
@@ -579,7 +579,7 @@ function searchSheet(){
 }
 document.addEventListener('keydown',e=>{if((e.key==='/'||(e.key==='k'&&(e.ctrlKey||e.metaKey)))&&USER&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();searchSheet()}});
 function drawSide(active){const el=$('#side');if(!el)return;if(!USER){el.innerHTML='';return}const F=myFeat();
- el.innerHTML=`<div class="logo"><i>🚌</i>Shule Connect</div><button class="ss" onclick="searchSheet()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search… <span style="margin-left:auto;opacity:.6;font-size:12px">/</span></button>
+ el.innerHTML=`<div class="logo"><i>🚌</i>Daro School Online</div><button class="ss" onclick="searchSheet()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search… <span style="margin-left:auto;opacity:.6;font-size:12px">/</span></button>
  <a class="${active==='home'?'on':''}" onclick="go('home')"><span>🏠</span>Home</a>
  ${GROUPS.map(([g,l])=>{const x=F.filter(f=>f[4]===g);return x.length?`<h5>${l}</h5>`+x.map(f=>`<a class="${f[0]===active?'on':''}" onclick="${fAct(f)}"><span>${f[2]}</span>${f[1]}</a>`).join(''):''}).join('')}`}
 function activeTab(view,tabs){const ids=tabs.map(t=>t[0]);let v=view,n=0;while(v&&!ids.includes(v)&&n++<6)v=PARENT[v];return ids.includes(v)?v:'more'}
@@ -809,7 +809,7 @@ VIEWS.home=el=>{
  if(member(0))top=`<div class="card buscard" onclick="go('bus')"><div style="flex:1"><span class="pill">${DB.drv.online?'● LIVE':'○ DRIVER OFFLINE'} · KDA 482Q</span><div class="eta" id="hEta"></div><div style="opacity:.85;font-size:13px;margin-top:4px">${myBusLabel()} · ${T.name}${riderOf(myChild())&&['parent','student'].includes(USER.role)?' · '+(ST[rideSt(myChild()).st]||ST.waiting)[0]:''}</div></div><div style="width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">${ic('bus','','width:34px;height:34px;stroke:var(--bus)')}</div></div>`;
  if(USER.role==='police')top=`<div class="card buscard"><div style="flex:1"><span class="pill">👮🏾 VERIFIED POLICE</span><div style="font-size:19px;font-weight:800">${USER.station}</div><div style="opacity:.85;font-size:13px;margin-top:4px">You receive missing-learner alerts and sightings for nearby schools</div></div></div>`;
  else if(USER.role==='driver')top=`<div class="card buscard" onclick="go('driver')"><div style="flex:1"><span class="pill">${DB.drv.online?'● ONLINE':'○ OFFLINE'} · ${USER.bus}</span><div style="font-size:20px;font-weight:800">Driver mode</div><div style="opacity:.85;font-size:13px;margin-top:4px">Go online, mark boarding & drop-off</div></div><div style="font-size:40px">🚌</div></div>`;
- else if(member(USER.school)&&!member(0))top=`<div class="card row"><span style="font-size:26px">🚌</span><div style="flex:1"><b>Bus tracking not set up yet</b><div class="mut">${sch.n} hasn’t added its buses to Shule Connect.</div></div></div>`;
+ else if(member(USER.school)&&!member(0))top=`<div class="card row"><span style="font-size:26px">🚌</span><div style="flex:1"><b>Bus tracking not set up yet</b><div class="mut">${sch.n} hasn’t added its buses to Daro School Online.</div></div></div>`;
  else if(USER.role==='freelance')top=`<div class="card buscard" onclick="go('teachers')"><div style="flex:1"><span class="pill">💻 FREELANCE${USER.tsc?' · TSC ✓':''}</span><div style="font-size:20px;font-weight:800">Your profile is live</div><div style="opacity:.85;font-size:13px;margin-top:4px">Answer questions and teach online for donations</div></div></div>`;
  const roleCard=USER.role==='admin'&&USER.approved?`<div class="card row" onclick="go('admin')" style="cursor:pointer"><span style="font-size:24px">🛡</span><div style="flex:1"><b>Admin panel</b><div class="mut">${DB.pending.length} approvals · ${DB.incidents.filter(x=>x.status==='New').length} new incidents</div></div><span class="mut">›</span></div>`:USER.role==='classteacher'&&USER.approved?`<div class="card row" onclick="go('myclass')" style="cursor:pointer"><span style="font-size:24px">📋</span><div style="flex:1"><b>My class · ${USER.cls||'Grade 7 East'}</b><div class="mut">Attendance and notices to parents</div></div><span class="mut">›</span></div>`:'';
  const notice=member(0)&&DB.notices.length?`<div class="card" style="background:#FFF8E1;border-color:#F6DE8D"><div style="font-size:14px">📢 <b>${DB.notices[0].t}</b></div><div class="mut" style="margin-top:4px">${DB.notices[0].by} · ${DB.notices[0].date} · only for ${sch.n}</div></div>`:'';
@@ -1015,7 +1015,7 @@ function bindNear(id,onChange){
 
 /* ---------- donations ---------- */
 function donateSheet(i){
- if(isMinor()){sheet(`<h3>Donations come from parents</h3><p class="mut" style="margin:6px 0 14px">Students under 18 can’t send money in Shule Connect. You can ask your parent to donate.</p><button class="btn yellow full" onclick="closeSheet();toast('Request sent to your parent','heart')">💛 Ask my parent to donate</button>`);return}
+ if(isMinor()){sheet(`<h3>Donations come from parents</h3><p class="mut" style="margin:6px 0 14px">Students under 18 can’t send money in Daro School Online. You can ask your parent to donate.</p><button class="btn yellow full" onclick="closeSheet();toast('Request sent to your parent','heart')">💛 Ask my parent to donate</button>`);return}
  const t=i!=null?TEACHERS[i]:null;let amt=t?t.p:250;
  sheet(`<h3>${t?'Donate to '+t.n:'Donate for app maintenance'}</h3>
  <p class="mut" style="margin-bottom:12px">${t?'Lessons run on donations. Your donation keeps '+t.n.split(' ')[0]+' '+t.n.split(' ')[1]+' teaching online. Suggested: '+fmt(t.p)+' per session.':'Your donation maintains the app and system — servers, SMS alerts, the safety team and payments — so learners and teachers stay online.'}</p>
@@ -1096,7 +1096,7 @@ VIEWS.compete=el=>{
  const myRank=lb.findIndex(r=>r[0]==='You')+1;if(myRank<=3&&S.points>0)award('top3');
  el.innerHTML=`
  <div class="card row" onclick="go('tourney')" style="cursor:pointer;background:linear-gradient(135deg,#0E3B5C,#16507A);color:#fff;border:0"><span style="font-size:30px">🏆</span><div style="flex:1"><b style="font-size:16px">Tournaments</b><div style="font-size:13px;opacity:.9">Daily vs AI · weekly regional · national every 2 weeks</div></div><span>›</span></div>
- <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Shule Coins</b><div class="mut">${S.certs.length} certificates · coins pay 1 in 4 lessons</div></div><span class="mut">›</span></div>
+ <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Daro Coins</b><div class="mut">${S.certs.length} certificates · coins pay 1 in 4 lessons</div></div><span class="mut">›</span></div>
  <div class="card row" onclick="go('games')" style="cursor:pointer;background:linear-gradient(135deg,#6B4FC9,#4F37A3);color:#fff;border:0"><span style="font-size:34px">🎮</span><div style="flex:1"><b style="font-size:17px">Games Arcade</b><div style="font-size:13px;opacity:.9">Word Builder · Quiz Blitz · IQ Challenge — ${gamesUnlocked()?'🔓 unlocked today':'🔒 '+fmtDur(learnSec())+' of 4h learned'}</div></div><span>›</span></div>
  <div class="card" style="background:linear-gradient(135deg,#F5B700,#E09A00);border:0;color:var(--navy)">
   <div class="row"><div style="flex:1"><b style="font-size:18px">Daily Auto-Competition</b><div style="font-size:13px;font-weight:600">5 questions · 15 seconds each · new questions every round</div></div><div style="font-size:40px">🏆</div></div>
@@ -1156,14 +1156,14 @@ VIEWS.more=el=>{
  if(['classteacher','admin'].includes(USER.role))items.push(['myclass','My Class','Attendance and notices to parents','book','#E3F5EC','var(--green)']);
  if(USER.role==='driver')items.push(['driver','Driver mode','Go online, mark boarding and drop-off','bus','#E3F5EC','var(--green)']);
  if(['teacher','classteacher','freelance'].includes(USER.role))items.push(['earnings','My Earnings','Payouts by mobile money or bank · you keep 70%','trophy','#E3F5EC','var(--green)']);
- items.push(['holidays','School Calendar','Term dates, exams, events and holidays — with reminders','clock','#FFF4D1','#A07800'],['needs','Support Fund','Help learners in need — confirmed by school and parents','heart','#FCE9F1','#B5487B'],['elections','Student Elections','Nominate and vote for student representatives','teacher','#E8F1F8','var(--navy)'],['homework','Homework & class notes','Homework, AI helper, printable notes','book','#E3F5EC','var(--green)'],['groups','Class & School Groups','Parents’ class group, joint school concerns','chat','#E8F1F8','var(--navy)'],['calendar','Lesson Calendar','Live classes and topic alerts','clock','#E8F1F8','var(--navy2)'],['report','Report an incident','Bullying, unsafe behaviour, bus or chat problems','chat','#FFF1E3','#C2653A'],['games','Games Arcade','Word Builder, Quiz Blitz, IQ Challenge','trophy','#FFF4D1','#A07800'],['rewards','Coins & Certificates','Your Shule Coins, regional levels and certificates','trophy','#FFF4D1','#A07800'],['map','Live Map','Buses, schools and teachers near you','pin','#FFF4D1','#A07800'],['schools','Find a School','Search schools by area, curriculum and fees','school','#E8F1F8','var(--navy)'],['counsel','Guidance & Counselling','Talk to a counsellor privately','heart','#FCE9F1','#B5487B'],['sos','Report Emergency','Alert school, parents & driver instantly','alert','var(--red-l)','var(--red)']);
+ items.push(['holidays','School Calendar','Term dates, exams, events and holidays — with reminders','clock','#FFF4D1','#A07800'],['needs','Support Fund','Help learners in need — confirmed by school and parents','heart','#FCE9F1','#B5487B'],['elections','Student Elections','Nominate and vote for student representatives','teacher','#E8F1F8','var(--navy)'],['homework','Homework & class notes','Homework, AI helper, printable notes','book','#E3F5EC','var(--green)'],['groups','Class & School Groups','Parents’ class group, joint school concerns','chat','#E8F1F8','var(--navy)'],['calendar','Lesson Calendar','Live classes and topic alerts','clock','#E8F1F8','var(--navy2)'],['report','Report an incident','Bullying, unsafe behaviour, bus or chat problems','chat','#FFF1E3','#C2653A'],['games','Games Arcade','Word Builder, Quiz Blitz, IQ Challenge','trophy','#FFF4D1','#A07800'],['rewards','Coins & Certificates','Your Daro Coins, regional levels and certificates','trophy','#FFF4D1','#A07800'],['map','Live Map','Buses, schools and teachers near you','pin','#FFF4D1','#A07800'],['schools','Find a School','Search schools by area, curriculum and fees','school','#E8F1F8','var(--navy)'],['counsel','Guidance & Counselling','Talk to a counsellor privately','heart','#FCE9F1','#B5487B'],['sos','Report Emergency','Alert school, parents & driver instantly','alert','var(--red-l)','var(--red)']);
  const sch=USER.school!=null?SCHOOLS[USER.school].n:'No school linked';
  el.innerHTML=`<div class="card"><div class="row"><div class="av" style="background:var(--navy)">${initials(USER.n)}</div><div style="flex:1"><b>${USER.n}</b><div class="mut">${ROLES[USER.role]} · ${sch}</div></div><span class="chip ${USER.approved?'g':'y'}">${USER.approved?'Approved':'Pending'}</span></div>
   <div class="timeline" style="margin-top:10px;font-size:13.5px"><div>🪪 ${USER.idl}</div><div>📱 ${USER.phone}</div>${USER.child?`<div>👧🏾 ${USER.child}</div>`:''}${USER.grade?`<div>🎒 ${USER.grade}</div>`:''}${isMinor()?'<div>🛡 Safe mode on — no payments, chats visible to parent, bookings need parent approval</div>':''}${USER.verified?'<div>🙂🎙 Face & voice verified</div>':''}<div>🏠 ${homeActive()?'Learning from home until '+myAbs().to:myAbs()?'Learn-from-home request pending':'At school'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="absenceSheet()">${myAbs()?'View':'Can’t attend?'}</a></div><div>🤝 ${isSponsored()?'Sponsored learner — all lessons free':'Free sponsored learning'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="sponsorSheet()">${isSponsored()?'View':'Apply'}</a></div><div>📶 Low-data mode: <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="S.lowData=!S.lowData;save();render();toast(S.lowData?'Low-data mode on — lessons start as audio':'Low-data mode off','bell')">${S.lowData?'On':'Off'}</a></div><div>${C().f} ${C().n} · ${LANGS[myLang()]} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="countrySheet()">Change</a></div><div>${BANDS[myBand()][0]} Level: ${BANDS[myBand()][1]} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="levelSheet()">Change</a></div><div>${USER.faith?FAITHS[USER.faith][0]+' '+FAITHS[USER.faith][1]:'🕊 Faith not set'} · <a style="color:var(--navy2);font-weight:700;cursor:pointer" onclick="faithSheet()">Change</a></div></div></div>
  ${moreGroups()}
- <button class="card row" style="width:100%;text-align:left" onclick="whatsNew(true)"><span style="font-size:22px">✨</span><div style="flex:1"><b>What’s new</b><div class="mut" style="font-size:12.5px">Shule Connect ${APP_VERSION}</div></div><span class="mut">›</span></button>
+ <button class="card row" style="width:100%;text-align:left" onclick="whatsNew(true)"><span style="font-size:22px">✨</span><div style="flex:1"><b>What’s new</b><div class="mut" style="font-size:12.5px">Daro School Online ${APP_VERSION}</div></div><span class="mut">›</span></button>
  ${IS_LIVE?'':`<div class="card" style="background:var(--sky);border:0"><b>Demo: switch role</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="sw">${Object.entries(DEMO_USERS).map(([k,u])=>`<button class="chip" style="padding:8px 12px;font-size:13px;${u.role===USER.role&&u.n===USER.n?'background:var(--navy);color:#fff':''}" data-d="${k}">${ROLES[u.role]}</button>`).join('')}</div></div>`}
- <button class="btn ghost full" style="margin-bottom:10px" onclick="aboutSheet()">ⓘ About Shule Connect</button>
+ <button class="btn ghost full" style="margin-bottom:10px" onclick="aboutSheet()">ⓘ About Daro School Online</button>
  <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" id="out">Sign out</button>${IS_LIVE?'':'<button class="btn ghost" style="flex:1" id="rst">Reset demo</button>'}</div>`;
  if($('#sw'))$('#sw').onclick=e=>{const k=e.target.dataset.d;if(k)loginAs(k)};
  $('#out').onclick=()=>{SVC.auth.signOut();USER=null;store.set('user',null);go('register')};
@@ -1184,7 +1184,7 @@ VIEWS.schools=el=>{
   $('#cnt').textContent=L.length+' schools'+(LOC?' within '+LOC.km+' km':'')+' · nearest first';
   $('#sL').innerHTML=L.length?L.map(([s,i])=>`<div class="card" onclick="openSchool(${i})"><div class="row" style="align-items:flex-start"><span style="width:46px;height:46px;border-radius:14px;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('school','','stroke:var(--navy)')}</span>
    <div style="flex:1"><b>${s.n}</b><div class="mut">${ic('pin','','width:13px;height:13px;vertical-align:-2px')} ${s.a} · ${kmTxt(s.ll)}</div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">${s.c}</span><span class="chip g">${s.t}</span><span class="chip y">${fmt(s.f)}/term</span></div></div><span class="stars">★ ${s.r}</span></div></div>`).join(''):(myCountry()!=='KE'?`<div class="empty">${C().f} No schools in ${C().n} have joined yet.<br>Ask your school to register on Shule Connect.</div>`:'<div class="empty">No schools match. Try widening the filters.</div>');
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">${s.c}</span><span class="chip g">${s.t}</span><span class="chip y">${fmt(s.f)}/term</span></div></div><span class="stars">★ ${s.r}</span></div></div>`).join(''):(myCountry()!=='KE'?`<div class="empty">${C().f} No schools in ${C().n} have joined yet.<br>Ask your school to register on Daro School Online.</div>`:'<div class="empty">No schools match. Try widening the filters.</div>');
  }
  bindNear('nearS',draw);draw();$('#sq').oninput=draw;$('#fr').oninput=e=>{max=+e.target.value;draw()};
  const chipF=(id,set)=>$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;set(v);[...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));draw()};
@@ -1311,7 +1311,7 @@ const DB={
   {n:'Faith Atieno',role:'parent',detail:'Parent of Zawadi A. · Grade 8',idl:'••••6631'},
   {n:'Mr. Kariuki S.',role:'teacher',detail:'TSC ••••771 · asks for Teacher role',idl:'••••0459'}]),
  incidents:store.get('incidents',[
-  {ref:'INC-1043',cat:'🤖 AI identity alert',desc:'A new freelance sign-up matched the face of a blocked teacher (94% match). The sign-up was stopped. A person must review before any action.',by:'Shule Connect AI',where:'Registration',date:'19 Nov',status:'New',auto:true,ai:true},
+  {ref:'INC-1043',cat:'🤖 AI identity alert',desc:'A new freelance sign-up matched the face of a blocked teacher (94% match). The sign-up was stopped. A person must review before any action.',by:'Daro School Online AI',where:'Registration',date:'19 Nov',status:'New',auto:true,ai:true},
   {ref:'INC-1042',cat:'😠 Bullying',desc:'Older learners taking lunch from Grade 5 learners at break.',by:'Name kept private (student)',where:'Playground / field',date:'18 Nov',status:'New'},
   {ref:'INC-1041',cat:'🚌 Bus safety',desc:'Bus seemed to be over-speeding on James Gichuru Rd this morning.',by:'Grace Wambui (parent)',where:'School bus',date:'18 Nov',status:'In review'}]),
  notices:store.get('notices',[
@@ -1340,8 +1340,8 @@ const RX={
  rude:/\b(fuck\w*|shit|bitch|bastard|idiot|stupid|mjinga|fala|malaya)\b/i
 };
 function screenMsg(text,ctx){
- if(ctx!=='counsel'&&RX.shame.test(text))return{flag:/kill yourself|kys|hate you/i.test(text),msg:'🚫 Not posted. Shule Connect has zero tolerance for bullying or shaming. Try helping instead — e.g. “Here’s a tip that helped me…”'};
- if(ctx!=='adult'&&DB.safety.contact&&RX.contact.test(text))return{msg:'🚫 Not sent. Phone numbers, emails and social media can’t be shared in chats. Keep all lessons inside Shule Connect.'};
+ if(ctx!=='counsel'&&RX.shame.test(text))return{flag:/kill yourself|kys|hate you/i.test(text),msg:'🚫 Not posted. Daro School Online has zero tolerance for bullying or shaming. Try helping instead — e.g. “Here’s a tip that helped me…”'};
+ if(ctx!=='adult'&&DB.safety.contact&&RX.contact.test(text))return{msg:'🚫 Not sent. Phone numbers, emails and social media can’t be shared in chats. Keep all lessons inside Daro School Online.'};
  if(ctx==='counsel')return null;
  if(RX.unsafe.test(text))return{flag:true,msg:'🚫 Not sent. This breaks the child-safety rules (meeting up, secrets, photos or private contact). It has been flagged to the school safeguarding lead.'};
  if(RX.rude.test(text))return{msg:'🚫 Not sent. Please keep language respectful.'};
@@ -1356,7 +1356,7 @@ VIEWS.register=el=>{
  const RO=[['parent','👪','Parent / Guardian','Track the bus and follow your child'],['student','🎒','Student','Learn, compete and ask teachers'],['teacher','🧑🏾‍🏫','Teacher at a school','Your school admin confirms your role'],['freelance','💻','Freelance teacher','Teach online for donations'],['staff','🏫','School admin or staff','Your school admin assigns your role']];
  const schoolOpts=(name,first)=>`<select class="in" name="${name}"><option value="">${first}</option>${SCHOOLS.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}</select>`;
  function step1(){
-  el.innerHTML=`<div style="text-align:center;margin:6px 0 16px"><div style="font-size:46px">🏫</div><h2 style="font-size:24px;font-weight:800">Welcome to Shule Connect</h2><p class="mut">Register with your ID number, phone and school.</p></div>
+  el.innerHTML=`<div style="text-align:center;margin:6px 0 16px"><div style="font-size:46px">🏫</div><h2 style="font-size:24px;font-weight:800">Welcome to Daro School Online</h2><p class="mut">Register with your ID number, phone and school.</p></div>
   ${store.get('interest',null)!=null&&SCHOOLS[store.get('interest')]?`<div class="card" style="background:#E3F5EC;border-color:#BFE6D2"><b>🎓 Applying to ${SCHOOLS[store.get('interest')].n}</b><div class="mut" style="font-size:13px;margin-top:2px">Sign up as <b>Parent / Guardian</b>. You can leave “current school” and child number blank. After sign-up you’ll see the location, contacts and the admission form.</div></div>`:''}
   <button class="card row" style="width:100%;text-align:left;cursor:pointer;background:linear-gradient(135deg,#0E3B5C,#1C6A9C);color:#fff" onclick="go('schools')"><span style="font-size:30px">🔎</span><div style="flex:1"><b style="font-size:15.5px">Looking for a school?</b><div style="opacity:.85;font-size:13px">Compare fees per year, girls/boys, faith and amenities — no sign-up needed</div></div><span style="font-size:20px">›</span></button>
   <button class="card row" style="width:100%;text-align:left;cursor:pointer" onclick="countrySheet()"><span style="font-size:28px">${C().f}</span><div style="flex:1"><b>${C().n} · ${LANGS[myLang()]}</b><div class="mut">Country & language — tap to change</div></div><span class="mut">›</span></button>
@@ -1404,14 +1404,14 @@ VIEWS.register=el=>{
   if(!f.ok)return'Please accept the child-safety rules to continue.';
   const idl=String(f.id||f.upi||'').trim().slice(-4).toUpperCase();
   const hit=DB.blocked.find(b=>(idl&&b.idl.toUpperCase().endsWith(idl))||(b.phone.startsWith(ph.slice(0,4))&&b.phone.endsWith(ph.slice(-3))));
-  if(hit){flagIncident('⛔ Blocked person tried to register',`Someone tried to register as ${ROLES[role]} using details that match blocked account “${hit.n}”. Registration was stopped.`,'Shule Connect AI',{where:'Registration'});return'🚫 Registration blocked: these details match an account blocked by a school. Contact the school if you think this is a mistake.'}
+  if(hit){flagIncident('⛔ Blocked person tried to register',`Someone tried to register as ${ROLES[role]} using details that match blocked account “${hit.n}”. Registration was stopped.`,'Daro School Online AI',{where:'Registration'});return'🚫 Registration blocked: these details match an account blocked by a school. Contact the school if you think this is a mistake.'}
   return null;
  }
  function stepFace(){
   el.innerHTML=`<h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Identity check</h2>
   <p class="mut" style="margin-bottom:12px">Teachers and staff do a one-time face and voice check. AI compares it with people blocked by schools, so a blocked person can’t come back under a new name or number.</p>
   <div class="card"><b>1. Face</b><div class="mut" style="margin:4px 0 10px">Take or upload a clear selfie.</div><label class="btn ghost full" style="cursor:pointer">📷 Take / upload selfie<input type="file" accept="image/*" capture="user" id="selfie" style="display:none"></label><div id="fOk" class="mut" style="margin-top:8px"></div></div>
-  <div class="card"><b>2. Voice</b><div class="mut" style="margin:4px 0 10px">Read aloud: “I am a teacher on Shule Connect and I keep children safe.”</div><button class="btn ghost full" id="rec">🎙 Record voice sample</button><div class="qbar" style="margin:10px 0 6px"><i id="vb" style="width:0%"></i></div><div id="vOk" class="mut"></div></div>
+  <div class="card"><b>2. Voice</b><div class="mut" style="margin:4px 0 10px">Read aloud: “I am a teacher on Daro School Online and I keep children safe.”</div><button class="btn ghost full" id="rec">🎙 Record voice sample</button><div class="qbar" style="margin:10px 0 6px"><i id="vb" style="width:0%"></i></div><div id="vOk" class="mut"></div></div>
   <button class="btn full" id="chk" disabled>Run AI safety check</button>
   <div id="aiRes" style="margin-top:12px"></div>
   <p class="demo">Demo: the check is simulated — no face or voice is analysed or stored. Students are never face- or voice-scanned.</p>`;
@@ -1444,14 +1444,14 @@ VIEWS.register=el=>{
   const msg={parent:applyS&&sch==null?`You can now see ${applyS.n}’s location and contacts and send your admission request.`:`${s}’s administrator will confirm you are the parent of learner ${form.child.trim()}.`,student:`Your parent gets an SMS to approve your account. Safe mode is on${form.age<18?' because you are under 18':''}.`,teacher:`${s}’s administrator will confirm you and assign your role (Teacher or Class Teacher).`,staff:`${s}’s administrator will assign your role: Administrator, Class Teacher, Teacher or Staff.`,freelance:`Your freelance profile is live${form.tsc?' with a ✓ TSC-verified badge':''}. Students can find you by subject, rating and donation.`}[role];
   el.innerHTML=`<div class="card" style="text-align:center;padding:28px 18px"><div style="font-size:50px">${USER.approved?'🎉':'⏳'}</div><h2 style="font-size:21px;font-weight:800;margin:6px 0">${USER.approved?'You’re all set':'Account created — awaiting approval'}</h2><p class="mut">${msg}</p>
   ${applyS?`<button class="btn full" style="margin-top:16px" onclick="go('schools')">🎓 Continue to ${applyS.n}</button>`:''}
-  <button class="btn ${applyS?'ghost ':''}full" style="margin-top:${applyS?8:16}px" onclick="go('home')">Enter Shule Connect</button></div>`;
+  <button class="btn ${applyS?'ghost ':''}full" style="margin-top:${applyS?8:16}px" onclick="go('home')">Enter Daro School Online</button></div>`;
  }
  step1();
 };
 
 /* ---------- report an incident ---------- */
 VIEWS.report=el=>{
- let cat=null;const to=USER.school!=null?SCHOOLS[USER.school].n+' administrator and safeguarding lead':'Shule Connect safety team';
+ let cat=null;const to=USER.school!=null?SCHOOLS[USER.school].n+' administrator and safeguarding lead':'Daro School Online safety team';
  el.innerHTML=`<div class="card" style="border-color:#F5C2C2;background:var(--red-l)"><b style="color:var(--red)">In danger right now?</b><div class="mut" style="margin-top:2px">Use <a onclick="go('sos')" style="color:var(--red);font-weight:800;cursor:pointer">SOS</a> or call ${C().sos}.${C().child?' Children can call '+C().child+' (free).':''}</div></div>
  <div class="sec-t">What happened?</div>
  <div class="types" id="cats">${['😠 Bullying','🧑🏾‍🏫 Teacher or staff behaviour','🛑 Abuse or harm','🚌 Bus safety','💬 Online chat problem','🎒 Theft or damage','⚠️ Something else'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
@@ -1535,7 +1535,7 @@ VIEWS.admin=el=>{
    if(!f.n.trim()||(f.id||'').trim().length<4||!/^0[17]\d{8}$/.test(ph)||!f.reason.trim()){$('#berr').textContent='Fill in name, ID/UPI, a valid phone and the reason.';return}
    DB.blocked.unshift({n:f.n.trim(),role:f.role,reason:f.reason.trim(),idl:'••••'+f.id.trim().slice(-4).toUpperCase(),phone:(f.role==='student'?'Parent ':'')+maskPhone(ph),face:f.role!=='student'&&!!f.face,voice:f.role!=='student'&&!!f.voice,date:today()});saveDB('blocked');
    const si=DB.staff.findIndex(s=>s.idl.endsWith(f.id.trim().slice(-4)));if(si>=0){DB.staff.splice(si,1);saveDB('staff')}
-   render();toast(f.n.trim()+' blocked across Shule Connect','alert')};
+   render();toast(f.n.trim()+' blocked across Daro School Online','alert')};
   pane.addEventListener('click',e=>{const b=e.target.closest('[data-ub]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap to confirm';return}const x=DB.blocked.splice(+b.dataset.ub,1)[0];saveDB('blocked');render();toast(x.n+' unblocked','alert')});
  }
 
@@ -1545,7 +1545,7 @@ VIEWS.admin=el=>{
   const schG=Object.entries(DB.earn).filter(([n])=>TEACHERS.some(t=>t.n===n&&t.sch===USER.school)).reduce((a,[,L])=>a+L.reduce((b,x)=>b+x.g,0),0);
   pane.insertAdjacentHTML('beforeend','');setTimeout(()=>{const c=document.createElement('div');c.className='card';c.style.cssText='border:2px solid var(--green)';c.innerHTML=`<b>🏫 ${SCHOOLS[USER.school].n} earnings this month</b><div style="font-size:26px;font-weight:800;color:var(--green);margin:4px 0">${fmt(splitOf(schG).s)}</div><div class="mut" style="font-size:12.5px">10% of ${fmt(schG)} paid for lessons by your teachers · paid to the school account monthly</div>`;pane.prepend(c)},0);
   const F=[['st','Active students',500,''],['pct','Families who donate',40,'%'],['don','Average donation per family / month',300,'KSh'],['sp','Sponsors per month',20000,'KSh'],['tsh','Teachers’ share',70,'%'],['ssh','Schools’ share',10,'%'],['fee','M-Pesa & SMS fees',4,'%'],['srv','Servers, SMS & support per student / month',12,'KSh'],['cn','Coins redeemed per student / month',40,'coins']];
-  pane.innerHTML=`<div class="card" style="background:var(--sky);border:0;font-size:13.5px">Every payment splits 70% teacher · 10% school · 20% donation for app & system maintenance. Fees, servers and coins come out of the 20% maintenance donation. This calculator shows whether donations and sponsors cover teachers, fees, servers and coins — so Shule Connect breaks even.</div>
+  pane.innerHTML=`<div class="card" style="background:var(--sky);border:0;font-size:13.5px">Every payment splits 70% teacher · 10% school · 20% donation for app & system maintenance. Fees, servers and coins come out of the 20% maintenance donation. This calculator shows whether donations and sponsors cover teachers, fees, servers and coins — so Daro School Online breaks even.</div>
   <div class="card" id="beF">${F.map(([k,l,v,u])=>`<label class="l">${l}${u?` (${u})`:''}</label><input class="in" type="number" min="0" data-k="${k}" value="${v}">`).join('')}</div><div id="beR"></div>`;
   const calc=()=>{const v={};pane.querySelectorAll('[data-k]').forEach(i=>v[i.dataset.k]=+i.value||0);
    const donors=v.st*v.pct/100,inc=donors*v.don,toT=inc*v.tsh/100,toS=inc*v.ssh/100,fees=inc*v.fee/100,plat=inc-toT-toS-fees+v.sp,coins=v.st*v.cn,run=v.st*v.srv,net=plat-coins-run;
@@ -1644,7 +1644,7 @@ VIEWS.games=el=>{
   <div class="qbar" style="background:rgba(255,255,255,.25);margin:0 0 6px"><i id="lp" style="width:${pct}%"></i></div>
   <div class="row" style="font-size:13px;font-weight:700"><span style="flex:1" id="lt">${fmtDur(s)} of 4h learned today</span>${un?'':`<span>${fmtDur(NEED-s)} to go</span>`}</div>
   ${un?'':`<div class="row" style="gap:8px;margin-top:12px"><button class="btn yellow" style="flex:1" onclick="go('revision')">📚 Start learning</button>${IS_LIVE?'':'<button class="btn" style="flex:1;background:rgba(255,255,255,.18)" id="skip">+1 hour (demo)</button>'}</div>`}</div>
- <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Shule Coins · ${S.certs.length} certificates</b><div class="mut">Play solo, vs your class, or in the ${REGION} levels</div></div><span class="mut">›</span></div>
+ <div class="card row" onclick="go('rewards')" style="cursor:pointer"><span style="font-size:26px">🪙</span><div style="flex:1"><b>${S.coins.toLocaleString()} Daro Coins · ${S.certs.length} certificates</b><div class="mut">Play solo, vs your class, or in the ${REGION} levels</div></div><span class="mut">›</span></div>
  ${GAMES.map(g=>`<div class="card" style="${un?'':'opacity:.6'}"><div class="row" style="align-items:flex-start"><span style="font-size:36px">${g.e}</span><div style="flex:1"><b style="font-size:16px">${g.n}</b><div class="mut">${g.d}</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="chip">⏱ ${g.t}</span><span class="chip y">Best: ${S['best_'+g.id]||0}</span><span class="chip g">🌍 Level ${S.reg[g.id]||1}</span></div></div></div><button class="btn ${un?'':'ghost'} full" style="margin-top:12px" data-g="${g.id}">${un?'▶ Play':'🔒 Locked'}</button></div>`).join('')}`;
  if($('#skip'))$('#skip').onclick=()=>{addLearn(3600);render()};
  el.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;if(!gamesUnlocked()){toast(`Learn ${fmtDur(NEED-learnSec())} more to unlock`,'trophy');return}const g=b.dataset.g;chooseMode(g,{word:wordGame,blitz:blitzGame,iq:iqGame}[g])};
@@ -1761,7 +1761,7 @@ function rivalScore(game,r,level){const base={word:[18,95],blitz:[40,190],iq:[3,
 const GAMENAME={word:'Word Builder',blitz:'Quiz Blitz',iq:'IQ Challenge'};
 const PRIZE=[50,30,20,10,10,10,10,10,10,10];
 const me=()=>({n:USER?USER.n:'You',school:USER&&USER.school!=null?SCHOOLS[USER.school].n:'Independent'});
-function addCoins(n,why){const g=earn(n);if(g>0)setTimeout(()=>toast(`+${g} 🪙 Shule Coins — ${why}`,'trophy'),900);return g}
+function addCoins(n,why){const g=earn(n);if(g>0)setTimeout(()=>toast(`+${g} 🪙 Daro Coins — ${why}`,'trophy'),900);return g}
 function compete(game,score){
  const lv=S.reg[game]||1;
  if(MODE==='class'){
@@ -1778,7 +1778,7 @@ function compete(game,score){
   if(top){const coins=PRIZE[pos-1];addCoins(coins,`top 10 in ${REGION}`);
    const cert={id:'SC-'+new Date().getFullYear()+'-'+String(Math.floor(1000+Math.random()*9000)),name:USER.n,school:me().school,title:pos<=3?['Gold','Silver','Bronze'][pos-1]+' Award':'Top 10 Award',detail:`#${pos} of ${rows.length} · ${GAMENAME[game]} · Level ${lv} · ${REGION}`,date:new Date().toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}),coins};
    S.certs.unshift(cert);if(lv<LEVELS)S.reg[game]=lv+1;save();
-   reward=`<div class="card" style="border:2px solid var(--bus);background:#FFF8E1;margin-top:12px;text-align:center"><div style="font-size:34px">🏅</div><b style="font-size:16px">Top 10! You won:</b><div style="margin:6px 0">📜 ${cert.title} certificate · 🪙 ${coins} Shule Coins${lv<LEVELS?` · 🔓 Level ${lv+1} unlocked`:' · 👑 Final level complete'}</div><button class="btn yellow full" onclick="openCert(0)">View my certificate</button></div>`;
+   reward=`<div class="card" style="border:2px solid var(--bus);background:#FFF8E1;margin-top:12px;text-align:center"><div style="font-size:34px">🏅</div><b style="font-size:16px">Top 10! You won:</b><div style="margin:6px 0">📜 ${cert.title} certificate · 🪙 ${coins} Daro Coins${lv<LEVELS?` · 🔓 Level ${lv+1} unlocked`:' · 👑 Final level complete'}</div><button class="btn yellow full" onclick="openCert(0)">View my certificate</button></div>`;
   }else reward=`<div class="card" style="margin-top:12px;text-align:center"><b>So close!</b><div class="mut">Top 10 win a certificate and coins. You need <b>${rows[9][2]-score+1}</b> more to beat #10. Try again — your best score counts.</div></div>`;
   return reward+`<div class="card lb" style="text-align:left;margin-top:12px"><b>🌍 ${REGION} · ${GAMENAME[game]} · Level ${lv}</b><div class="mut" style="margin-bottom:4px">You placed <b>#${pos} of ${rows.length}</b></div>${rows.slice(0,10).map((r,i)=>`<div class="r ${r[3]?'me':''}"><span class="n">${['🥇','🥈','🥉'][i]||i+1}</span><div style="flex:1"><b>${r[0]}</b><div class="mut" style="font-size:11.5px">${r[1]}</div></div><span style="font-weight:800">${r[2]}</span></div>`).join('')}${top?'':`<div class="r me"><span class="n">${pos}</span><b style="flex:1">${me().n} (you)</b><span style="font-weight:800">${score}</span></div>`}</div>`;
  }
@@ -1797,13 +1797,13 @@ function chooseMode(game,start){
 function openCert(i){
  const c=S.certs[i];if(!c)return;
  sheet(`<div style="border:3px double #C99400;border-radius:14px;padding:22px 16px;text-align:center;background:linear-gradient(#FFFDF5,#FFF6DA)">
-  <div style="font-size:12px;letter-spacing:.2em;color:#A07800;font-weight:800">SHULE CONNECT</div>
+  <div style="font-size:12px;letter-spacing:.2em;color:#A07800;font-weight:800">DARO SCHOOL ONLINE</div>
   <div style="font-size:22px;font-weight:800;color:var(--navy);margin:6px 0 2px">Certificate of Achievement</div>
   <div style="font-size:40px;margin:4px 0">${c.title.startsWith('Gold')?'🥇':c.title.startsWith('Silver')?'🥈':c.title.startsWith('Bronze')?'🥉':'🏅'}</div>
   <div class="mut">This certifies that</div><div style="font-size:24px;font-weight:800;color:var(--navy);border-bottom:1px solid #E2C77A;display:inline-block;padding:0 14px 2px;margin:4px 0">${c.name}</div>
   <div class="mut" style="margin-bottom:8px">${c.school}</div>
   <div style="font-weight:700">earned the <b>${c.title}</b></div><div style="font-size:14px;margin-top:2px">${c.detail}</div>
-  <div style="margin-top:10px;font-weight:800;color:#A07800">🪙 ${c.coins} Shule Coins awarded</div>
+  <div style="margin-top:10px;font-weight:800;color:#A07800">🪙 ${c.coins} Daro Coins awarded</div>
   <div class="row" style="justify-content:space-between;margin-top:18px;font-size:11.5px;color:var(--mut)"><div>📅 ${c.date}</div><div>No. ${c.id}</div></div>
  </div>
  <p class="demo" style="margin-top:10px">Schools and employers can check the certificate number. Download and print come in the full app.</p>
@@ -1811,11 +1811,11 @@ function openCert(i){
 }
 VIEWS.rewards=el=>{
  el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#F5B700,#E09A00);border:0;color:var(--navy)">
-  <div class="row"><div style="flex:1"><div style="font-weight:700;font-size:13px">My Shule Coins</div><div style="font-size:36px;font-weight:800">🪙 ${S.coins.toLocaleString()}</div><div style="font-size:12.5px;font-weight:600">50 🪙 = one group lesson · coins pay 1 in every 4 lessons a month </div></div></div>
+  <div class="row"><div style="flex:1"><div style="font-weight:700;font-size:13px">My Daro Coins</div><div style="font-size:36px;font-weight:800">🪙 ${S.coins.toLocaleString()}</div><div style="font-size:12.5px;font-weight:600">50 🪙 = one group lesson · coins pay 1 in every 4 lessons a month </div></div></div>
   <button class="btn full" style="margin-top:12px" onclick="TSTATE.src='top';go('teachers')">Use coins to book a teacher</button></div>
  <div class="card"><b>How to earn coins</b><div class="timeline" style="margin-top:6px;font-size:14px">
   <div>🎮 Games: 1–3 coins a win · 👥 class top 3: 5 / 3 / 2 · 🌍 regional top 10: up to 50</div><div>🤝 Helping a classmate: 2 coins</div><div>📚 Coins can pay for <b>1 in every 4 lessons</b> each month; a parent or sponsor pays the others. Coins can’t be cashed out.</div></div></div>
- <div class="card" style="background:var(--sky);border:0;font-size:13.5px">💡 Coins are a small thank-you for learning — not a way to pay for everything. Learning comes first — coins help keep Shule Connect affordable and fair for teachers.</div>
+ <div class="card" style="background:var(--sky);border:0;font-size:13.5px">💡 Coins are a small thank-you for learning — not a way to pay for everything. Learning comes first — coins help keep Daro School Online affordable and fair for teachers.</div>
  <div class="sec-t">Regional levels · ${REGION}</div>
  <div class="card">${Object.keys(GAMENAME).map(g=>{const lv=S.reg[g]||1;return `<div class="row" style="padding:7px 0"><b style="flex:1">${GAMENAME[g]}</b><span class="mut" style="margin-right:8px">Level ${lv} of ${LEVELS}</span><div style="width:80px" class="qbar"><i style="width:${(lv-1)/LEVELS*100}%"></i></div></div>`}).join('')}</div>
  <div class="sec-t">My certificates (${S.certs.length})</div>
@@ -1856,7 +1856,7 @@ const tName=L=>L.ti!=null&&L.ti>=0?TEACHERS[L.ti].n:L.tn;
 const lessonVisible=L=>(!isForeignL(L)||S.intl)&&(!L.band||L.band===myBand()||['admin','classteacher','teacher','freelance'].includes(USER&&USER.role))&&(!L.faith||(USER&&USER.faith===L.faith)||['admin','classteacher','teacher'].includes(USER&&USER.role));
 const _pl=0;const priceLbl=()=>S.freeUsed<FREE_LESSONS?`<span class="chip g">FREE · ${FREE_LESSONS-S.freeUsed} of 3 left</span>`:`<span class="chip y">${fmt(LESSON_KSH)}</span>`;
 const waLink=t=>`https://wa.me/?text=${encodeURIComponent(t)}`;
-const canWA=()=>false; // all sharing stays inside Shule Connect (Messages)
+const canWA=()=>false; // all sharing stays inside Daro School Online (Messages)
 function notify(text){S.notifs.unshift({ts:Date.now(),t:text,at:new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'})});S.notifs=S.notifs.slice(0,12);save();toast(text,'bell')}
 setTimeout(()=>{if(!USER||!S.topics.length)return;const L=DB.lessons.find(l=>S.topics.includes(l.sub)&&lessonVisible(l)&&l.joined<MAX_SEATS);if(L)notify(`🔔 ${L.sub}: “${L.topic}” ${dayLbl(L.d).toLowerCase()} at ${L.time} — ${MAX_SEATS-L.joined} seats left`)},25000);
 
@@ -1876,7 +1876,7 @@ VIEWS.calendar=el=>{
    <div style="flex:1"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px"><span class="chip">${l.sub}</span>${isForeignL(l)?`<span class="chip r">${COUNTRIES[lessonCountry(l)].f} International · ${INTL}×</span>`:''}${l.faith?'<span class="chip y">Your faith</span>':''}</div><b>${l.topic}</b><div class="mut">${tName(l)} · ${l.dur} min</div>${freeReason(l)?`<span class="chip g" style="margin-top:4px">FREE · ${freeReason(l)==='home'?'🏠 learning from home':'🤝 sponsored'}</span>`:''}<div class="mut" style="font-size:11.5px;margin-top:3px">📺 TV · 📱 phone/laptop · 🎧 audio · 🖨 notes</div>
    <div class="qbar" style="margin:8px 0 3px"><i style="width:${l.joined/MAX_SEATS*100}%;background:${full?'var(--red)':'var(--green)'}"></i></div><div class="mut" style="font-size:12px">${l.joined}/${MAX_SEATS} students${full?' · FULL':''}</div></div></div>
    <div class="row" style="gap:8px;margin-top:10px">${mine?`<button class="btn" style="flex:1;padding:10px" onclick="LIVE=${l.id};go('live')">▶ Enter class</button>`:full?`<button class="btn ghost" style="flex:1;padding:10px" onclick="toast('Added to waiting list — we’ll alert you if a seat opens','bell')">Join waiting list</button>`:`<button class="btn" style="flex:1;padding:10px" onclick="joinLesson(${l.id})">Join · ${isForeignL(l)?fmt(LESSON_KSH*INTL):freeReason(l)||S.freeUsed<FREE_LESSONS?'Free':fmt(LESSON_KSH)}</button>`}
-   <button class="btn ghost" style="padding:10px 12px" title="Printable notes" onclick="lessonPDF(DB.lessons.find(x=>x.id===${l.id}))">🖨</button><button class="btn ghost" style="padding:10px 12px" onclick="notify('⏰ Reminder set: ${l.topic.replace(/'/g,'')} at ${l.time}')">🔔</button>${canWA()?`<a class="btn ghost" style="padding:10px 12px;text-decoration:none" href="${waLink(`Shule Connect lesson: ${l.topic} (${l.sub}) ${dayLbl(l.d)} ${l.time}. Join in the app.`)}" target="_blank" rel="noopener">🟢 WhatsApp</a>`:''}</div></div>`}).join(''):'<div class="empty">No lessons this day yet.</div>'};
+   <button class="btn ghost" style="padding:10px 12px" title="Printable notes" onclick="lessonPDF(DB.lessons.find(x=>x.id===${l.id}))">🖨</button><button class="btn ghost" style="padding:10px 12px" onclick="notify('⏰ Reminder set: ${l.topic.replace(/'/g,'')} at ${l.time}')">🔔</button>${canWA()?`<a class="btn ghost" style="padding:10px 12px;text-decoration:none" href="${waLink(`Daro School Online lesson: ${l.topic} (${l.sub}) ${dayLbl(l.d)} ${l.time}. Join in the app.`)}" target="_blank" rel="noopener">🟢 WhatsApp</a>`:''}</div></div>`}).join(''):'<div class="empty">No lessons this day yet.</div>'};
  draw();
  $('#days').onclick=e=>{const d=e.target.dataset.d;if(d==null)return;day=+d;[...$('#days').children].forEach(b=>b.classList.toggle('on',b===e.target));draw()};
  $('#intr').onclick=e=>{const t=e.target.dataset.t;if(!t)return;const on=S.topics.includes(t);S.topics=on?S.topics.filter(x=>x!==t):[...S.topics,t];save();render();if(!on){toast('You’ll be notified about '+t+' lessons','bell');const L=DB.lessons.find(l=>l.sub===t&&lessonVisible(l));if(L)setTimeout(()=>notify(`🔔 ${t}: “${L.topic}” ${dayLbl(L.d).toLowerCase()} at ${L.time}`),4000)}};
@@ -1889,7 +1889,7 @@ function joinLesson(id){
  const fr=freeReason(L);
  const needPay=!fr&&(isForeignL(L)||(S.freeUsed>=FREE_LESSONS&&!(canCoin()&&S.coins>=LESSON_KSH)));
  if(needPay&&!isMinor()&&!L._paid){const amt=isForeignL(L)?LESSON_KSH*INTL:LESSON_KSH;mobilePay({amount:amt,purpose:'lesson',label:'Lesson: '+L.topic,onPaid:r=>{L._paid=1;lmNow().paid++;save();toast(`Paid ${fmt(amt)} · receipt ${r.receipt||''} · 70% to the teacher`,'book');S.joinedL.push(id);L.joined++;save();saveDB('lessons');LIVE=id;go('live')}});return}
- if(needPay&&isMinor())SVC.sms.send(USER.phone,`Shule Connect: ${USER.n} wants to join "${L.topic}". Approve the payment in the app.`,'parent-pay');if(fr){toast(fr==='home'?'Joined free — learning from home 🏠':'Joined free — sponsored learner 🤝','book')}
+ if(needPay&&isMinor())SVC.sms.send(USER.phone,`Daro School Online: ${USER.n} wants to join "${L.topic}". Approve the payment in the app.`,'parent-pay');if(fr){toast(fr==='home'?'Joined free — learning from home 🏠':'Joined free — sponsored learner 🤝','book')}
  else if(isForeignL(L)){toast(`Joined · international lesson ${fmt(LESSON_KSH*INTL)} (${INTL}×) · ${isMinor()?'your parent is asked to pay':'paid by M-Pesa'} (demo)`,'book')}
  else if(S.freeUsed<FREE_LESSONS){S.freeUsed++;toast(`Joined free (${FREE_LESSONS-S.freeUsed} free left)`,'book')}
  else{toast(`Joined · ${payLesson(LESSON_KSH)} · 70% to the teacher (demo)`,'book')}
@@ -1917,7 +1917,7 @@ let LIVE=store.get('live',1);
 const FACES=['👧🏾','👦🏾','👧🏽','👦🏿','👧🏿','👦🏽','🧒🏾','👧🏾'];
 const QA={};
 async function aiAnswer(q,sub){
- const prompt=`You are a kind tutor inside "Shule Connect", a school app in ${C().n}, answering a learner (${BANDS[myBand()][1]}, ${C().curric}) during an online ${sub} class.
+ const prompt=`You are a kind tutor inside "Daro School Online", a school app in ${C().n}, answering a learner (${BANDS[myBand()][1]}, ${C().curric}) during an online ${sub} class.
 Rules: answer in 2–5 short, simple sentences; for maths show the steps; be encouraging and never shame; do not ask for personal details. If the question is about sexuality or reproductive health, drugs, or party politics, say kindly that this topic is taught in school by the class teacher or counsellor. If the learner seems unsafe or upset, encourage them to talk to a trusted adult or the school counsellor, or call ${C().child||'a child helpline'}.
 Learner's question: ${q}${langNote()}`;
  if(AI){try{const r=await AI(prompt,{modelTier:'quick',cache:false});if(r&&r.text)return r.text.trim()}catch(e){}}
@@ -1977,7 +1977,7 @@ VIEWS.live=el=>{
 const ISSUE_CATS=['🚌 Transport','💳 Fees','🍲 Food & meals','🔐 Security','🏫 Facilities','📚 Academics','⚖️ Discipline'];
 const JOINT_AT=3;
 DB.issues=store.get('issues',[{cls:'Grade 6 West',cat:'🚌 Transport',t:'Bus arrives after 7:30, children miss assembly.'},{cls:'Grade 8 North',cat:'🚌 Transport',t:'Afternoon pick-up is late almost every day.'},{cls:'Grade 5 South',cat:'🍲 Food & meals',t:'Portions too small for older learners.'},{cls:'Grade 6 West',cat:'🍲 Food & meals',t:'No fruit on most days.'},{cls:'Grade 4 East',cat:'🍲 Food & meals',t:'Lunch served cold.'}]);
-DB.joint=store.get('joint',[{cat:'🍲 Food & meals',classes:['Grade 5 South','Grade 6 West','Grade 4 East'],status:'Admin responded',msgs:[{w:'Shule Connect',t:'🤝 3 class groups raised the same concern, so this school group was formed automatically. Parents, one student rep per class and the administration are members.'},{w:'Mrs. Kamau J. (Administrator)',t:'Thank you. From next week fruit will be served daily and portions for Grades 6–9 increased. Please share feedback here.'},{w:'Parent · Grade 6 West',t:'Thank you, we appreciate the quick response 👏🏾'}]}]);
+DB.joint=store.get('joint',[{cat:'🍲 Food & meals',classes:['Grade 5 South','Grade 6 West','Grade 4 East'],status:'Admin responded',msgs:[{w:'Daro School Online',t:'🤝 3 class groups raised the same concern, so this school group was formed automatically. Parents, one student rep per class and the administration are members.'},{w:'Mrs. Kamau J. (Administrator)',t:'Thank you. From next week fruit will be served daily and portions for Grades 6–9 increased. Please share feedback here.'},{w:'Parent · Grade 6 West',t:'Thank you, we appreciate the quick response 👏🏾'}]}]);
 DB.gmsg=store.get('gmsg',[{w:'Mr. Otieno K. (Class teacher)',t:'Welcome to the Grade 7 East group 👋🏾 Science Fair trip is on Friday.'},{w:'Parent · Faith’s mum',t:'Thank you, teacher. What time will they be back?'},{w:'Mr. Otieno K. (Class teacher)',t:'Around 3:30 PM. You can track the bus live in the app.'}]);
 const myCls=()=>USER.cls||(USER.grade&&/East|West|North|South/.test(USER.grade)?USER.grade:'Grade 7 East');
 function groupName(){return USER.role==='student'?myCls()+' · Students (moderated by class teacher)':myCls()+' · Parents & class teacher'}
@@ -1992,7 +1992,7 @@ VIEWS.groups=el=>{
   gp.innerHTML=`<div class="card row" style="background:var(--navy);color:#fff;border:0"><span style="font-size:26px">👥</span><div style="flex:1"><b>${groupName()}</b><div style="opacity:.8;font-size:12.5px">${USER.role==='student'?'32 students':'31 parents'} · ${SCHOOLS[USER.school].n}</div></div></div>
   <div class="card"><div class="chat" id="gchat" style="min-height:160px">${DB.gmsg.map(m=>`<div class="msg ${m.me?'me':'them'}">${m.me?'':`<div class="who">${m.w}</div>`}${m.t}</div>`).join('')}</div>
   <div class="composer"><input class="in" id="gIn" placeholder="Message the group…"><button class="btn" id="gSend">${ic('send')}</button></div></div>
-  <div class="row" style="gap:8px;margin-bottom:14px"><button class="btn yellow" style="flex:1" id="raise">📣 Raise an issue</button>${canWA()?`<a class="btn ghost" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`${groupName()} (Shule Connect): ${DB.notices[0]?DB.notices[0].t:''}`)}">🟢 Share to WhatsApp</a>`:''}</div>
+  <div class="row" style="gap:8px;margin-bottom:14px"><button class="btn yellow" style="flex:1" id="raise">📣 Raise an issue</button>${canWA()?`<a class="btn ghost" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`${groupName()} (Daro School Online): ${DB.notices[0]?DB.notices[0].t:''}`)}">🟢 Share to WhatsApp</a>`:''}</div>
   <div class="card" style="background:var(--sky);border:0;font-size:13.5px">🤝 When <b>${JOINT_AT} or more class groups</b> raise the same kind of issue, a <b>school concern group</b> forms automatically with parents, student reps and the administration, so it’s solved together.</div>
   ${myIssues.length?`<div class="sec-t">Issues raised by this class</div>${myIssues.map(x=>`<div class="card" style="padding:12px"><b>${x.cat}</b><div style="font-size:14px">${x.t}</div></div>`).join('')}`:''}`;
   const send=()=>{const v=$('#gIn').value.trim();if(!v)return;const chk=screenMsg(v,USER.role==='student'?'lesson':'adult');if(chk){toast(chk.msg.replace(/^🚫 /,''),'alert');if(chk.flag)flagIncident('😠 Bullying / unsafe message blocked',`In ${groupName()}: ${USER.n}: “${v.slice(0,90).replace(/</g,'&lt;')}”`,'🤖 Safety filter');return}
@@ -2013,9 +2013,9 @@ function raiseIssue(){
   const chk=screenMsg(t,'adult');if(chk&&!/Phone/.test(chk.msg)){toast(chk.msg.replace(/^🚫 /,''),'alert');return}
   DB.issues.push({cls:myCls(),cat,t:t.replace(/</g,'&lt;')});saveDB('issues');closeSheet();
   const classes=[...new Set(DB.issues.filter(x=>x.cat===cat).map(x=>x.cls))];const j=DB.joint.find(x=>x.cat===cat);
-  if(j){if(!j.classes.includes(myCls())){j.classes.push(myCls());j.msgs.push({w:'Shule Connect',t:`➕ ${myCls()} joined this concern.`})}saveDB('joint');toast(`Added to the existing ${cat} school concern`,'chat')}
-  else if(classes.length>=JOINT_AT){DB.joint.unshift({cat,classes,status:'Open',msgs:[{w:'Shule Connect',t:`🤝 ${classes.length} class groups (${classes.join(', ')}) raised the same concern, so this school group was formed automatically. Parents, one student rep per class and the administration are members.`},...DB.issues.filter(x=>x.cat===cat).map(x=>({w:'Parents · '+x.cls,t:x.t}))]});saveDB('joint');
-   flagIncident(cat+' · joint concern',`${classes.length} classes raised: ${cat}. A school concern group was formed.`,'Shule Connect',{where:'Class groups',auto:true});
+  if(j){if(!j.classes.includes(myCls())){j.classes.push(myCls());j.msgs.push({w:'Daro School Online',t:`➕ ${myCls()} joined this concern.`})}saveDB('joint');toast(`Added to the existing ${cat} school concern`,'chat')}
+  else if(classes.length>=JOINT_AT){DB.joint.unshift({cat,classes,status:'Open',msgs:[{w:'Daro School Online',t:`🤝 ${classes.length} class groups (${classes.join(', ')}) raised the same concern, so this school group was formed automatically. Parents, one student rep per class and the administration are members.`},...DB.issues.filter(x=>x.cat===cat).map(x=>({w:'Parents · '+x.cls,t:x.t}))]});saveDB('joint');
+   flagIncident(cat+' · joint concern',`${classes.length} classes raised: ${cat}. A school concern group was formed.`,'Daro School Online',{where:'Class groups',auto:true});
    GTAB='joint';render();setTimeout(()=>toast(`🤝 ${classes.length} classes raised ${cat} — a school concern group was formed with the administration`,'chat'),300)}
   else toast(`Issue raised. ${classes.length} of ${JOINT_AT} classes have raised ${cat} so far.`,'chat');
   render()};
@@ -2026,7 +2026,7 @@ function openJoint(i){
  <div class="chat" id="jc">${j.msgs.map(m=>`<div class="msg ${m.me?'me':'them'}">${m.me?'':`<div class="who">${m.w}</div>`}${m.t}</div>`).join('')}</div>
  <div class="composer"><input class="in" id="jIn" placeholder="Add to the discussion…"><button class="btn" id="jS">${ic('send')}</button></div>
  ${USER.role==='admin'?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" id="jR">Mark responded</button><button class="btn" style="flex:1" id="jD">Mark solved ✓</button></div>`:''}
- ${canWA()?`<a class="btn ghost full" style="margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`School concern (${j.cat}) at ${SCHOOLS[USER.school].n}: status ${j.status}. Follow in Shule Connect.`)}">🟢 Share update to WhatsApp</a>`:''}`);
+ ${canWA()?`<a class="btn ghost full" style="margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${waLink(`School concern (${j.cat}) at ${SCHOOLS[USER.school].n}: status ${j.status}. Follow in Daro School Online.`)}">🟢 Share update to WhatsApp</a>`:''}`);
  const s=()=>{const v=$('#jIn').value.trim();if(!v)return;const chk=screenMsg(v,isMinor()?'lesson':'adult');if(chk){toast(chk.msg.replace(/^🚫 /,''),'alert');return}j.msgs.push({w:USER.n,t:v.replace(/</g,'&lt;'),me:true});saveDB('joint');openJoint(i)};
  $('#jS').onclick=s;$('#jIn').onkeydown=e=>{if(e.key==='Enter')s()};$('#jc').scrollTop=1e5;
  if($('#jR'))$('#jR').onclick=()=>{j.status='Admin responded';saveDB('joint');openJoint(i)};
@@ -2036,7 +2036,7 @@ function openJoint(i){
 /* ----- faith & quotes ----- */
 const FAITHS={christian:['✝️','Christian'],muslim:['☪️','Muslim'],hindu:['🕉','Hindu'],none:['🌍','Prefer not to say']};
 const QUOTES={
- general:[['Education is the most powerful weapon which you can use to change the world.','Nelson Mandela'],['It always seems impossible until it’s done.','Nelson Mandela'],['Haba na haba hujaza kibaba. (Little by little fills the measure.)','Swahili proverb'],['Mtaka cha mvunguni sharti ainame. (To get what is under the bed, you must bend.)','Swahili proverb'],['No profession is useless when it is used the right way.','Shule Connect'],['Asiyefunzwa na mamaye hufunzwa na ulimwengu. (Who isn’t taught at home is taught by the world.)','Swahili proverb']],
+ general:[['Education is the most powerful weapon which you can use to change the world.','Nelson Mandela'],['It always seems impossible until it’s done.','Nelson Mandela'],['Haba na haba hujaza kibaba. (Little by little fills the measure.)','Swahili proverb'],['Mtaka cha mvunguni sharti ainame. (To get what is under the bed, you must bend.)','Swahili proverb'],['No profession is useless when it is used the right way.','Daro School Online'],['Asiyefunzwa na mamaye hufunzwa na ulimwengu. (Who isn’t taught at home is taught by the world.)','Swahili proverb']],
  christian:[['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],['Trust in the LORD with all thine heart; and lean not unto thine own understanding.','Proverbs 3:5'],['Whatsoever thy hand findeth to do, do it with thy might.','Ecclesiastes 9:10']],
  muslim:[['Verily, with every difficulty there is relief.','Qur’an 94:6'],['O my Lord! advance me in knowledge.','Qur’an 20:114'],['Allah does not burden a soul beyond what it can bear.','Qur’an 2:286']],
  hindu:[['You have a right to your duty, but not to the fruits of your action.','Bhagavad Gita 2:47'],['There is nothing in this world as purifying as knowledge.','Bhagavad Gita 4:38']]
@@ -2056,7 +2056,7 @@ const SHORTS=[
  {c:'Careers',e:'🩺',t:'Nurse',g:'#1E9E6A,#0E6B47',s:[['🩺','Nurses care for life','From newborns to grandparents, nurses are often the first help we get.'],['❤️','Skills you need','Biology, chemistry, kindness, calm under pressure.'],['🎓','How to get there','STEM pathway → KMTC or university nursing → Nursing Council licence.'],['✨','Why it matters','A caring nurse can be the difference between fear and hope.']]},
  {c:'Careers',e:'🌱',t:'Agripreneur',g:'#4C9A2A,#2E6B18',s:[['🌱','Farming is business','Agripreneurs grow, process and sell food — with phones, data and markets.'],['📈','Skills you need','Agriculture, science, money basics and patience.'],['🎓','How to get there','Agriculture courses at TVET or university, or start small at home.'],['✨','Why it matters','Everyone eats. Feeding Kenya is one of the most important jobs there is.']]},
  {c:'Careers',e:'🔧',t:'Mechanic',g:'#476A85,#2B4357',s:[['🔧','Keep Kenya moving','Mechanics fix matatus, boda bodas, tractors — and now electric vehicles.'],['🧠','Skills you need','Problem solving, physics, careful hands.'],['🎓','How to get there','TVET motor-vehicle course → apprenticeship → own garage.'],['✨','Why it matters','A good mechanic keeps families safe on the road.']]},
- {c:'Careers',e:'👩🏾‍💻',t:'Software developer',g:'#2D6CDF,#1A3F8A',s:[['👩🏾‍💻','Builders of apps','Developers made M-Pesa, Shule Connect and the games you play.'],['🧩','Skills you need','Maths, logic, English and lots of practice.'],['🎓','How to get there','STEM pathway → computer science degree, diploma or bootcamp.'],['✨','Why it matters','One good app can help millions of people.']]},
+ {c:'Careers',e:'👩🏾‍💻',t:'Software developer',g:'#2D6CDF,#1A3F8A',s:[['👩🏾‍💻','Builders of apps','Developers made M-Pesa, Daro School Online and the games you play.'],['🧩','Skills you need','Maths, logic, English and lots of practice.'],['🎓','How to get there','STEM pathway → computer science degree, diploma or bootcamp.'],['✨','Why it matters','One good app can help millions of people.']]},
  {c:'AI in life',e:'🤖',t:'AI in your phone',g:'#6B4FC9,#3E2A8C',s:[['🤖','You already use AI','Maps traffic, translation, voice typing and fraud checks all use AI.'],['🧠','AI is a tool','It learns from data. It can be wrong — always check important facts.'],['🔒','Stay safe','Never share passwords or personal details with an AI or stranger.'],['✨','Your future','People who know how to use AI well will do every job better.']]},
  {c:'AI in life',e:'🛰',t:'Jobs AI creates',g:'#8A4FBF,#5A2C8A',s:[['🛰','New jobs are coming','AI trainers, data analysts, robotics technicians, drone pilots.'],['📊','Skills you need','Maths, computers, curiosity and good communication.'],['🌍','Made in Kenya','Kenyan teams already train AI and build tech for Africa.'],['✨','Your future','Learn the tools now — and you can create jobs, not just find them.']]},
  {c:'Computers',e:'💻',t:'Computer basics',g:'#0E8F8F,#086060',s:[['💻','Typing is a superpower','Touch typing helps you write, code and apply for jobs faster.'],['📁','Stay organised','Name files clearly and keep them in folders.'],['🔑','Strong passwords','Use long passphrases and never share them — even with friends.'],['✨','Practice daily','10 minutes a day makes you a computer pro.']]},
@@ -2149,9 +2149,9 @@ async function savePDF(title,meta,sections,filename){
  toast('Preparing printable PDF…','book');
  try{const J=await loadJsPDF(),d=new J({unit:'mm',format:'a4'});let y=16;const W=180;
   const add=(t,sz,b,c)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz);d.setTextColor(...(c||[20,33,43]));d.splitTextToSize(plain(t),W).forEach(l=>{if(y>282){d.addPage();y=16}d.text(l,15,y);y+=sz*.47});};
-  add('SHULE CONNECT',9,true,[160,120,0]);add(title,18,true,[14,59,92]);add(meta,10,false,[93,107,118]);y+=2;d.setDrawColor(226,232,237);d.line(15,y,195,y);y+=6;
+  add('DARO SCHOOL ONLINE',9,true,[160,120,0]);add(title,18,true,[14,59,92]);add(meta,10,false,[93,107,118]);y+=2;d.setDrawColor(226,232,237);d.line(15,y,195,y);y+=6;
   sections.forEach(s=>{add(s.h,13,true,[14,59,92]);y+=1;s.lines.forEach(l=>{add(l,11,false);y+=1.2});y+=4});
-  add('Shule Connect supports your school - it does not replace it. Homework, tuition and learning from home.',8.5,false,[93,107,118]);
+  add('Daro School Online supports your school - it does not replace it. Homework, tuition and learning from home.',8.5,false,[93,107,118]);
   await DL.save({filename,data:d.output('blob')});toast('Saved — ready to print or share','book')}
  catch(e){if(e&&e.code==='declined')return;toast('Could not create the PDF here','alert')}
 }
@@ -2171,8 +2171,8 @@ const notePDF=n=>savePDF(`${n.sub}: ${n.topic}`,`Class notes from ${n.by} · ${m
 const paperPDF=i=>{const p=PAPERS[i];savePDF(`${p.sub} — ${p.g}`,`${p.t} · ${p.y}`,[{h:'Questions',lines:p.qs.map((q,k)=>`${k+1}. ${q[0]}   ______________`)},{h:'Answers',lines:p.qs.map((q,k)=>`${k+1}. ${q[1]}`)}],`${p.g}-${p.sub}`.replace(/[^\w]+/g,'-').toLowerCase()+'.pdf')};
 
 /* ---------- about: supports school ---------- */
-function aboutSheet(){sheet(`<h3>About Shule Connect</h3>
- <p style="margin:8px 0"><b>Shule Connect supports school — it does not replace it.</b> It’s for homework, tuition and revision, and for learners who can’t be in class.</p>
+function aboutSheet(){sheet(`<h3>About Daro School Online</h3>
+ <p style="margin:8px 0"><b>Daro School Online supports school — it does not replace it.</b> It’s for homework, tuition and revision, and for learners who can’t be in class.</p>
  <div class="timeline" style="font-size:14px"><div>📚 Homework help and revision after school</div><div>🏠 Free lessons from your own school when you’re sick or can’t attend</div><div>🌍 Sponsored free access for learners in marginalised and remote areas</div><div>📶 Low-data audio lessons and printable notes for weak networks</div><div>📺 Live lessons on a TV or projector for a whole class or community centre</div></div>
  <button class="btn full" style="margin-top:12px" onclick="closeSheet()">Got it</button>`)}
 
@@ -2210,7 +2210,7 @@ function sponsorSheet(){
 
 /* ---------- homework ---------- */
 async function hwHelp(q,sub){
- const prompt=`You help a learner in ${C().n} (${BANDS[myBand()][1]}, ${C().curric}) with ${sub} homework in the Shule Connect app.
+ const prompt=`You help a learner in ${C().n} (${BANDS[myBand()][1]}, ${C().curric}) with ${sub} homework in the Daro School Online app.
 Rules: do NOT just give the final answer. Explain the method in 3–6 short, simple sentences, using a similar example with different numbers or words, then ask the learner to try their own question. Be warm and encouraging. Never shame. Don't ask for personal details. If the question is about sexuality, drugs or party politics, say it is taught in school by the class teacher or counsellor.
 Learner's homework question: ${q}${langNote()}`;
  if(AI){try{const r=await AI(prompt,{modelTier:'quick',cache:false});if(r&&r.text)return r.text.trim()}catch(e){}}
@@ -2300,7 +2300,7 @@ const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short
 function holdSheet(H,what){const nx=SVC.nextTermDay(new Date(H.to+'T00:00'),myCountry());
  sheet(`<div style="font-size:42px;text-align:center">🏖️</div><h3 style="text-align:center">No tuition during school holidays</h3>
  <p class="mut" style="margin:6px 0 10px;text-align:center">${H.n}: ${fmtD(H.from+'T00:00')} – ${fmtD(H.to+'T00:00')}. ${what||'Paid and live lessons'} reopen on <b>${fmtD(nx)}</b>.</p>
- <div class="card" style="background:#FFF8E1;border-color:#F6DE8D;font-size:13px"><b>Why?</b> ${SVC.HOLIDAYS.KE.law} Shule Connect follows the law, so teachers and learners are protected.</div>
+ <div class="card" style="background:#FFF8E1;border-color:#F6DE8D;font-size:13px"><b>Why?</b> ${SVC.HOLIDAYS.KE.law} Daro School Online follows the law, so teachers and learners are protected.</div>
  <div class="card" style="font-size:13.5px"><b>Still open in the holidays</b><div class="mut" style="margin-top:4px">📚 Revision papers & notes · ✏️ Homework help · 🎮 Games & tournaments · 🎬 Career shorts · 💬 Counselling · 🚨 Safety alerts</div></div>
  <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" onclick="closeSheet();go('revision')">📚 Revision papers</button><button class="btn" style="flex:1" onclick="closeSheet();go('homework')">✏️ Homework help</button></div>`)}
 function holdBanner(){if(!USER)return'';const H=tuitionHold();if(!H)return'';const nx=SVC.nextTermDay(new Date(),myCountry());
@@ -2372,7 +2372,7 @@ function busNoticeSheet(){
    :`<button class="btn full" style="margin-top:12px" id="bnGo">Send to driver & school</button>`;
   $('#bnGo').onclick=()=>{const today=new Date().toDateString();let x={n,type:t,date:today};
    if(t==='handover'){const hn=$('#hn').value.trim(),hr=$('#hr').value.trim(),hi=$('#hi').value.trim();if(hn.split(' ').length<2||!/^\d{4}$/.test(hi)){toast('Enter the full name and last 4 ID digits','alert');return}const code=String(rnd2(1000,9999));Object.assign(x,{detail:`Handover: ${hn.replace(/</g,'&lt;')} (${hr.replace(/</g,'&lt;')||'family'}, ID ••••${hi}) will receive ${n}. Ask for the code.`,code});
-    DB.busNotes.unshift(x);saveDB('busNotes');sheet(`<h3>🤝 Handover authorised</h3><p style="margin:8px 0">Give this code to <b>${hn.replace(/</g,'&lt;')}</b>. The driver releases ${n} only after they say it and show their ID.</p><div style="font-size:44px;font-weight:800;letter-spacing:10px;text-align:center;margin:14px 0;color:var(--navy)">${code}</div>${canWA()?`<a class="btn ghost full" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Shule Connect handover code for ${n}: ${code}. Show your ID to the driver.`)}">🟢 Send code by WhatsApp</a>`:''}<button class="btn full" style="margin-top:8px" onclick="closeSheet();render()">Done</button>`);return}
+    DB.busNotes.unshift(x);saveDB('busNotes');sheet(`<h3>🤝 Handover authorised</h3><p style="margin:8px 0">Give this code to <b>${hn.replace(/</g,'&lt;')}</b>. The driver releases ${n} only after they say it and show their ID.</p><div style="font-size:44px;font-weight:800;letter-spacing:10px;text-align:center;margin:14px 0;color:var(--navy)">${code}</div>${canWA()?`<a class="btn ghost full" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Daro School Online handover code for ${n}: ${code}. Show your ID to the driver.`)}">🟢 Send code by WhatsApp</a>`:''}<button class="btn full" style="margin-top:8px" onclick="closeSheet();render()">Done</button>`);return}
    x.detail=t==='not'?`${n} is not taking the bus (${{am:'morning',pm:'afternoon',both:'both trips'}[$('#tr').value]})`:t==='keep'?`Parent can’t receive ${n} — please keep at school`:`Parent running late — please wait 3 min at ${riderOf(n).stop}`;x.trip=t==='not'?$('#tr').value:null;
    DB.busNotes.unshift(x);saveDB('busNotes');if(t==='not')setRide(n,'absent',{stop:'parent notified'});if(t==='keep')setRide(n,'kept');closeSheet();render();toast('Driver and school notified','bus')}};
 }
@@ -2485,7 +2485,7 @@ function breakdownSheet(){
  <button class="btn red full" style="margin-top:12px" id="baGo" disabled>Send alert</button>`);
  let k=null;$('#baT').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;k=c.dataset.k;[...$('#baT').children].forEach(x=>x.style.border=x===c?'2px solid var(--red)':'');$('#baGo').disabled=false};
  $('#baGo').onclick=()=>{const T=BA_TYPES.find(x=>x[0]===k),m=$('#baM').value,R=TRIPS[BUS.trip].R,near=(R.stops.filter(s=>s.f<=BUS.prog).pop()||R.stops[0]).n,note=$('#baN').value.trim().replace(/</g,'&lt;');
-  SVC.sms.send(['bus:'+USER.school],'Shule Connect: school bus update — check the app.','bus');DB.busAlert={d:new Date().toDateString(),ts:Date.now(),k,label:T[1].slice(T[1].indexOf(' ')+1),detail:`${T[2]}. Expected delay about ${m} minutes.${note?' '+note:' All learners are safe with the driver.'}`,t:nowT(),near,resolved:false};
+  SVC.sms.send(['bus:'+USER.school],'Daro School Online: school bus update — check the app.','bus');DB.busAlert={d:new Date().toDateString(),ts:Date.now(),k,label:T[1].slice(T[1].indexOf(' ')+1),detail:`${T[2]}. Expected delay about ${m} minutes.${note?' '+note:' All learners are safe with the driver.'}`,t:nowT(),near,resolved:false};
   saveDB('busAlert');flagIncident('🚌 Bus '+DB.busAlert.label.toLowerCase(),`KDA 482Q near ${near}: ${DB.busAlert.detail}`,'Driver Peter M.',{where:'School bus'});
   closeSheet();if(k==='accident'){go('sos');toast('Alert sent — now use SOS for the accident','alert')}else{render();toast(`Alert sent to ${DB.riders.filter(r=>r.bus==='KDA 482Q').length} parents and the school`,'bus')}};
 }
@@ -2511,7 +2511,7 @@ function adminAlerts(pane){
  $('#alT').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;k=b.dataset.k;[...$('#alT').children].forEach(x=>x.classList.toggle('on',x===b));if(['fire','demo','security','accident','incident'].includes(k)){lv='urgent'}else if(k==='holiday'){lv='info'}[...$('#alL').children].forEach(x=>x.classList.toggle('on',x.dataset.l===lv))};
  $('#alL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lv=b.dataset.l;[...$('#alL').children].forEach(x=>x.classList.toggle('on',x===b))};
  $('#alGo').onclick=()=>{const ti=$('#alTi').value.trim(),m=$('#alM').value.trim();if(!k||ti.length<3||m.length<8){toast('Choose a type, add a title and tell families what to do','alert');return}
-  SVC.sms.send(['school:'+USER.school],'Shule Connect alert: '+ti,'alert');DB.alerts.unshift({id:Date.now(),ts:Date.now(),type:k,lvl:lv,title:ti.replace(/</g,'&lt;'),msg:m.replace(/</g,'&lt;'),aud:$('#alA').value.replace('📍 ',''),t:today()+' '+nowT(),active:true,acks:[],school:USER.school,scope:$('#alA').value.startsWith('📍')?'area':'school',ll:SCHOOLS[USER.school].ll,km:5});saveDB('alerts');render();toast($('#alA').value.startsWith('📍')?`Alert sent to ${schoolsIn(SCHOOLS[USER.school].ll,5).length} schools in the area`:'Alert sent to everyone in '+$('#alA').value.toLowerCase(),'bell')};
+  SVC.sms.send(['school:'+USER.school],'Daro School Online alert: '+ti,'alert');DB.alerts.unshift({id:Date.now(),ts:Date.now(),type:k,lvl:lv,title:ti.replace(/</g,'&lt;'),msg:m.replace(/</g,'&lt;'),aud:$('#alA').value.replace('📍 ',''),t:today()+' '+nowT(),active:true,acks:[],school:USER.school,scope:$('#alA').value.startsWith('📍')?'area':'school',ll:SCHOOLS[USER.school].ll,km:5});saveDB('alerts');render();toast($('#alA').value.startsWith('📍')?`Alert sent to ${schoolsIn(SCHOOLS[USER.school].ll,5).length} schools in the area`:'Alert sent to everyone in '+$('#alA').value.toLowerCase(),'bell')};
  pane.onclick=e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=DB.alerts.find(x=>x.id===+b.dataset.end);a.active=false;DB.alerts.unshift({id:Date.now(),ts:Date.now(),school:a.school,scope:a.scope,ll:a.ll,km:a.km,endedBy:USER.n,type:a.type,lvl:'info',title:'All clear: '+a.title,msg:'The situation is over. Normal routine resumes.',aud:a.aud,t:today()+' '+nowT(),active:true,acks:[]});saveDB('alerts');render();toast('All-clear sent','bell')};
 }
 
@@ -2581,7 +2581,7 @@ function missingReport(){
  $('#mGo').onclick=()=>{const n=$('#mn').value.trim(),p=$('#mp').value.trim(),d=$('#md').value.trim();if(n.length<2||p.length<3||d.length<5){toast('Add the name, where they were last seen and a description','alert');return}
   const src=$('#ml').value,ll=src==='pin'&&LOC?LOC.ll:src==='bus'?(xy=>[LAT0-xy[1]/K,LNG0+xy[0]/K])(TRIPS[BUS.trip].R.at(BUS.prog)):SCHOOLS[USER.school].ll;const f=$('#mph').files[0];
   const m={id:Date.now(),name:n.replace(/</g,'&lt;'),age:+$('#ma').value||'',cls:$('#mc').value.replace(/</g,'&lt;'),school:USER.school,place:p.replace(/</g,'&lt;'),ll,time:($('#mt').value||nowT())+' today',desc:d.replace(/</g,'&lt;'),km,status:'active',by:`${USER.n} (${ROLES[USER.role]})`,sight:[],photo:f?URL.createObjectURL(f):null,blur:$('#mbl').checked,d:new Date().toDateString()};
-  m.ts=Date.now();DB.missing.unshift(m);saveDB('missing');SVC.sms.send(['area:'+(USER.school??'all')],`MISSING LEARNER: ${m.name}. Last seen ${m.where||''}. If seen, report in Shule Connect or call ${C().sos||'999'}.`,'missing');flagIncident('🔍 Missing learner',`${m.name}, last seen ${m.place} at ${m.time}. Area alert ${km} km.`,m.by,{where:m.place});closeSheet();go('home');setTimeout(()=>toast(`Missing alert sent to ${km?schoolsIn(ll,km).length+' schools within '+km+' km':'all parents in the app'}. Please call ${C().sos}.`,'alert'),300)};
+  m.ts=Date.now();DB.missing.unshift(m);saveDB('missing');SVC.sms.send(['area:'+(USER.school??'all')],`MISSING LEARNER: ${m.name}. Last seen ${m.where||''}. If seen, report in Daro School Online or call ${C().sos||'999'}.`,'missing');flagIncident('🔍 Missing learner',`${m.name}, last seen ${m.place} at ${m.time}. Area alert ${km} km.`,m.by,{where:m.place});closeSheet();go('home');setTimeout(()=>toast(`Missing alert sent to ${km?schoolsIn(ll,km).length+' schools within '+km+' km':'all parents in the app'}. Please call ${C().sos}.`,'alert'),300)};
 }
 
 /* ---------- holiday & school-calendar reminders ---------- */
@@ -2644,8 +2644,8 @@ TITLES.holidays='School Calendar';PARENT.holidays='more';
 
 /* ---------- country-based data, language, international pricing ---------- */
 const TR={
- sw:{tabs:{home:'Nyumbani',map:'Ramani',learn:'Jifunze',compete:'Shindana',more:'Zaidi'},titles:{home:'Shule Connect',bus:'Basi Mubashara',map:'Ramani Mubashara',learn:'Jifunze',compete:'Mashindano',more:'Zaidi',schools:'Tafuta Shule',revision:'Karatasi za Marudio',teachers:'Walimu Mtandaoni',counsel:'Ushauri Nasaha',sos:'Ripoti Dharura',homework:'Kazi ya Nyumbani',calendar:'Ratiba ya Masomo',holidays:'Kalenda ya Shule',games:'Michezo',elections:'Uchaguzi wa Wanafunzi',needs:'Mfuko wa Msaada',groups:'Vikundi vya Darasa',report:'Ripoti Tukio',admin:'Msimamizi',tourney:'Mashindano',rewards:'Sarafu na Vyeti',shorts:'Video za Kazi',career:'Kazi Inayokufaa',live:'Darasa Mubashara',myclass:'Darasa Langu',register:'Fungua Akaunti',driver:'Dereva',play:'Michezo'},greet:['Habari za asubuhi','Habari za mchana','Habari za jioni'],hi:'Habari'},
- fr:{tabs:{home:'Accueil',map:'Carte',learn:'Apprendre',compete:'Défis',more:'Plus'},titles:{home:'Shule Connect',bus:'Bus en direct',map:'Carte en direct',learn:'Apprendre',compete:'Compétitions',more:'Plus',schools:'Trouver une école',revision:'Sujets de révision',teachers:'Enseignants en ligne',counsel:'Orientation et écoute',sos:'Urgence',homework:'Devoirs',calendar:'Calendrier des cours',holidays:'Calendrier scolaire',games:'Jeux',elections:'Élections des élèves',needs:'Fonds de soutien',groups:'Groupes de classe',report:'Signaler un incident',admin:'Administration',tourney:'Tournois',rewards:'Pièces et certificats',shorts:'Vidéos métiers',career:'Métiers pour moi',live:'Cours en direct',myclass:'Ma classe',register:'Créer un compte',driver:'Chauffeur',play:'Jeux'},greet:['Bonjour','Bon après-midi','Bonsoir'],hi:'Bonjour'}
+ sw:{tabs:{home:'Nyumbani',map:'Ramani',learn:'Jifunze',compete:'Shindana',more:'Zaidi'},titles:{home:'Daro School Online',bus:'Basi Mubashara',map:'Ramani Mubashara',learn:'Jifunze',compete:'Mashindano',more:'Zaidi',schools:'Tafuta Shule',revision:'Karatasi za Marudio',teachers:'Walimu Mtandaoni',counsel:'Ushauri Nasaha',sos:'Ripoti Dharura',homework:'Kazi ya Nyumbani',calendar:'Ratiba ya Masomo',holidays:'Kalenda ya Shule',games:'Michezo',elections:'Uchaguzi wa Wanafunzi',needs:'Mfuko wa Msaada',groups:'Vikundi vya Darasa',report:'Ripoti Tukio',admin:'Msimamizi',tourney:'Mashindano',rewards:'Sarafu na Vyeti',shorts:'Video za Kazi',career:'Kazi Inayokufaa',live:'Darasa Mubashara',myclass:'Darasa Langu',register:'Fungua Akaunti',driver:'Dereva',play:'Michezo'},greet:['Habari za asubuhi','Habari za mchana','Habari za jioni'],hi:'Habari'},
+ fr:{tabs:{home:'Accueil',map:'Carte',learn:'Apprendre',compete:'Défis',more:'Plus'},titles:{home:'Daro School Online',bus:'Bus en direct',map:'Carte en direct',learn:'Apprendre',compete:'Compétitions',more:'Plus',schools:'Trouver une école',revision:'Sujets de révision',teachers:'Enseignants en ligne',counsel:'Orientation et écoute',sos:'Urgence',homework:'Devoirs',calendar:'Calendrier des cours',holidays:'Calendrier scolaire',games:'Jeux',elections:'Élections des élèves',needs:'Fonds de soutien',groups:'Groupes de classe',report:'Signaler un incident',admin:'Administration',tourney:'Tournois',rewards:'Pièces et certificats',shorts:'Vidéos métiers',career:'Métiers pour moi',live:'Cours en direct',myclass:'Ma classe',register:'Créer un compte',driver:'Chauffeur',play:'Jeux'},greet:['Bonjour','Bon après-midi','Bonsoir'],hi:'Bonjour'}
 };
 const tr=(kind,k,dflt)=>{const t=TR[myLang()];return t&&t[kind]&&t[kind][k]||dflt};
 const langNote=()=>myLang()==='sw'?' Answer in simple Kiswahili.':myLang()==='fr'?' Answer in simple French.':'';
@@ -2669,7 +2669,7 @@ const UGT=TEACHERS.findIndex(t=>t.n==='Mr. Ssemakula R.'),TZT=TEACHERS.findIndex
  {id:141,date:'2026-12-25',type:'public',title:'Christmas Day',note:'Public holiday.',school:null,acks:[],ctry:'GH'},{id:142,date:'2026-12-26',type:'public',title:'Boxing Day',note:'Public holiday.',school:null,acks:[],ctry:'GH'},{id:143,date:'2027-01-01',type:'public',title:'New Year’s Day',note:'Public holiday.',school:null,acks:[],ctry:'GH'}
 ].forEach(x=>{if(!DB.cal.some(c=>c.id===x.id))DB.cal.push(x)});
 function countrySheet(){
- sheet(`<h3>🌍 Country & language</h3><p class="mut" style="margin-bottom:10px">Shule Connect shows the schools, teachers, lessons, prices, holidays and emergency numbers of your country.</p>
+ sheet(`<h3>🌍 Country & language</h3><p class="mut" style="margin-bottom:10px">Daro School Online shows the schools, teachers, lessons, prices, holidays and emergency numbers of your country.</p>
  <label class="l">Country</label><div class="list" id="cs">${Object.entries(COUNTRIES).map(([k,c])=>`<div class="card row" data-c="${k}" style="cursor:pointer;padding:11px 14px;${myCountry()===k?'border:2px solid var(--navy)':''}"><span style="font-size:24px">${c.f}</span><b style="flex:1">${c.n}</b><span class="mut" style="font-size:12.5px">${c.cur}</span>${myCountry()===k?' ✓':''}</div>`).join('')}</div>
  <label class="l">Language</label><div class="chips" id="ls">${Object.entries(LANGS).map(([k,l])=>`<button data-l="${k}" class="${myLang()===k?'on':''}">${l}</button>`).join('')}</div>
  <p class="mut" style="font-size:12px">${USER?'Your country is normally set from your ID at registration (changeable here for the demo).':''} Menus, the AI tutor and homework helper use your language; more screens are translated in the full app.</p>`);
@@ -2901,7 +2901,7 @@ function openSchool(i){
  ${contact}`);
  const f=$('#adm');if(f)f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if((d.n||'').trim().split(/\s+/).length<2){$('#aErr').textContent='Enter the learner’s full name.';return}
   DB.adm=DB.adm||[];DB.adm.unshift({id:Date.now(),school:i,n:d.n.trim().replace(/</g,'&lt;'),g:d.g,y:d.y,b:d.b||s.t,m:(d.m||'').replace(/</g,'&lt;'),by:USER.n,ph:USER.phone,date:today(),status:'New'});saveDB('adm');
-  SVC.sms.send(['school:'+i],`New admission request: ${d.n.trim()} (${d.g}) via Shule Connect`,'admission');
+  SVC.sms.send(['school:'+i],`New admission request: ${d.n.trim()} (${d.g}) via Daro School Online`,'admission');
   closeSheet();toast('Request sent to '+s.n+' — they will call you','book')};
 }
 function compareSheet(){const L=shortL().filter(i=>SCHOOLS[i]).slice(0,4);if(!L.length)return;
@@ -2923,13 +2923,13 @@ function voiceInto(btn,sel){const SR=window.SpeechRecognition||window.webkitSpee
  const r=new SR();r.lang=myLang()==='sw'?'sw-KE':myLang()==='fr'?'fr-FR':'en-KE';r.interimResults=true;r.maxAlternatives=1;
  btn.classList.add('on');r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');const i=$(sel);if(i){i.value=t;i.dispatchEvent(new Event('input'))}};
  r.onend=()=>btn.classList.remove('on');r.onerror=()=>{btn.classList.remove('on');toast('Voice search isn’t available here — please type','alert')};try{r.start()}catch(e){btn.classList.remove('on')}}
-async function shareSchool(i){const s=SCHOOLS[i],url=location.href.split('#')[0]+'#schools',text=`${s.n} (${town(s)}) — ${fmt(fy(s))} per year, ${GEN[s.g]}, ${s.fa}. Found on Shule Connect.`;
+async function shareSchool(i){const s=SCHOOLS[i],url=location.href.split('#')[0]+'#schools',text=`${s.n} (${town(s)}) — ${fmt(fy(s))} per year, ${GEN[s.g]}, ${s.fa}. Found on Daro School Online.`;
  try{if(navigator.share){await navigator.share({title:s.n,text,url});return}await navigator.clipboard.writeText(text+' '+url);toast('Copied — paste it into WhatsApp or SMS','check')}catch(e){}}
 function whatsNew(force){if(!USER||(!force&&store.get('seenVer','')===APP_VERSION))return;store.set('seenVer',APP_VERSION);
- sheet(`<div style="text-align:center"><div style="font-size:44px;animation:rise .5s var(--spring)">✨</div><h3>What’s new in Shule Connect ${APP_VERSION}</h3></div>
+ sheet(`<div style="text-align:center"><div style="font-size:44px;animation:rise .5s var(--spring)">✨</div><h3>What’s new in Daro School Online ${APP_VERSION}</h3></div>
  <div class="timeline" style="margin-top:12px;font-size:14px">
   <div>🚀 <b>AI & Future Skills</b> — understand AI, write good prompts with the KAZI recipe, grow skills machines can’t copy, and get ready for new jobs</div>
-  <div>🗂️ <b>Shule Office</b> — Docs, Sheets and Slides like Word, Excel and PowerPoint, with ✨ Shule AI helpers and a typing tutor</div>
+  <div>🗂️ <b>Daro Office</b> — Docs, Sheets and Slides like Word, Excel and PowerPoint, with ✨ Daro AI helpers and a typing tutor</div>
   <div>🔎 <b>School finder for everyone</b> — compare fees per year, girls/boys, faith and amenities without signing up</div>
   <div>⚡ <b>Faster to get around</b> — search any feature, quick actions and “Jump back in”</div>
   <div>🎤 <b>Voice search</b> in English and Kiswahili</div>
@@ -2956,15 +2956,15 @@ render();netState();setTimeout(()=>{if(location.hash.slice(1)==='home'||!locatio
 </script>
 <script>
 /* ===== v3: install the app on every device ===== */
-const APP_LINKS={site:'https://__DOMAIN__',app:'https://__DOMAIN__/app/',apk:'https://__DOMAIN__/download/ShuleConnect.apk',exe:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Setup.exe',dmg:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Mac.dmg',appimage:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnect-Linux.AppImage',iso:'https://github.com/__GH_REPO__/releases/latest/download/ShuleConnectOS.iso'};
+const APP_LINKS={site:'https://__DOMAIN__',app:'https://__DOMAIN__/app/',apk:'https://__DOMAIN__/download/DaroSchool.apk',exe:'https://github.com/__GH_REPO__/releases/latest/download/DaroSchool-Setup.exe',dmg:'https://github.com/__GH_REPO__/releases/latest/download/DaroSchool-Mac.dmg',appimage:'https://github.com/__GH_REPO__/releases/latest/download/DaroSchool-Linux.AppImage',iso:'https://github.com/__GH_REPO__/releases/latest/download/DaroSchoolOS.iso'};
 (()=>{if(!APP_LINKS.site.includes('__'))return;const S='https://rodgergaspel.github.io/shule-connect',R='https://github.com/Rodgergaspel/shule-connect/releases/latest/download/';
- Object.assign(APP_LINKS,{site:S+'/',app:S+'/app/',apk:R+'ShuleConnect.apk',exe:R+'ShuleConnect-Setup.exe',dmg:R+'ShuleConnect-Mac.dmg',appimage:R+'ShuleConnect-Linux.AppImage',iso:R+'ShuleConnectOS.iso'})})();
+ Object.assign(APP_LINKS,{site:S+'/',app:S+'/app/',apk:R+'DaroSchool.apk',exe:R+'DaroSchool-Setup.exe',dmg:R+'DaroSchool-Mac.dmg',appimage:R+'DaroSchool-Linux.AppImage',iso:R+'DaroSchoolOS.iso'})})();
 const linksReady=()=>!APP_LINKS.site.includes('__');
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Shule Connect is installed','home')});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Daro School Online is installed','home')});
 function devicePlatform(){const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document))return'ios';if(/CrOS/.test(u))return'chromeos';if(/Android/.test(u))return'android';if(/Windows/.test(u))return'windows';if(/Macintosh/.test(u))return'mac';if(/Linux/.test(u))return'linux';return'other'}
-function appInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/ShuleConnectApp/.test(navigator.userAgent)}catch(e){return false}}
+function appInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/DaroSchoolApp/.test(navigator.userAgent)}catch(e){return false}}
 async function installNow(){if(!deferredInstall){toast('Open your browser menu and choose “Install app”','home');return}deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;closeSheetAnim()}
 function getAppSheet(){const p=devicePlatform(),ok=linksReady();
  const row=(e,t,d,btn)=>`<div class="card row" style="gap:12px;margin-bottom:10px"><span style="font-size:28px">${e}</span><div style="flex:1;min-width:0"><b>${t}</b><div class="mut" style="font-size:12.5px">${d}</div></div>${btn}</div>`;
@@ -2977,10 +2977,10 @@ function getAppSheet(){const p=devicePlatform(),ok=linksReady();
   chromeos:row('💻','Chromebook','Open the web app in Chrome, then click Install in the address bar. Or install the Android app.',deferredInstall?'<button class="btn" style="padding:10px 14px;font-size:13.5px" onclick="installNow()">Install</button>':`<span style="display:flex;flex-direction:column;gap:6px">${a(APP_LINKS.app,'Open')}${a(APP_LINKS.apk,'APK')}</span>`),
   mac:row('🖥️','Mac & iMac','macOS 11 and newer. The first time, right-click the app and choose Open.',a(APP_LINKS.dmg,'Download')),
   linux:row('🐧','Linux','Ubuntu, Mint and most Linux computers.',a(APP_LINKS.appimage,'Download')),
-  os:row('🛡️','Shule Connect OS','Bootable ISO (about 1.8 GB). Write it to a USB stick with balenaEtcher or Rufus and start a PC or Intel Mac from it. Parent PIN, filtered internet.',a(APP_LINKS.iso,'Download'))};
+  os:row('🛡️','Daro School OS','Bootable ISO (about 1.8 GB). Write it to a USB stick with balenaEtcher or Rufus and start a PC or Intel Mac from it. Parent PIN, filtered internet.',a(APP_LINKS.iso,'Download'))};
  const base=['android','ios','windows','mac','chromeos','linux','web'],order=[...new Set([p==='other'?'web':p,...base])].concat('os');
- sheet(`<h3>Get the Shule Connect app</h3><p class="mut" style="margin-bottom:12px">${appInstalled()?'✅ You’re using the installed app.':'One account, the same data on every device.'}</p>${order.map(k=>L[k]).join('')}
- ${ok?`<p class="mut" style="font-size:12.5px;margin-top:4px">Website: <a href="${APP_LINKS.site}" target="_blank" rel="noopener">${APP_LINKS.site.replace('https://','')}</a></p>`:'<p class="mut" style="font-size:12.5px">Download links switch on when the app goes live on its own website.</p>'}<p class="mut" style="font-size:12.5px;margin-top:8px">🔒 <b>Parent Safe Mode</b> is built into the Windows, Mac and Linux apps: blocks unsuitable sites and keeps the learning home screen in front.</p><div id="ownerKit"></div><p class="mut" style="font-size:12px;text-align:center;margin-top:14px">Shule Connect · Created by Angel</p>`);
+ sheet(`<h3>Get the Daro School Online app</h3><p class="mut" style="margin-bottom:12px">${appInstalled()?'✅ You’re using the installed app.':'One account, the same data on every device.'}</p>${order.map(k=>L[k]).join('')}
+ ${ok?`<p class="mut" style="font-size:12.5px;margin-top:4px">Website: <a href="${APP_LINKS.site}" target="_blank" rel="noopener">${APP_LINKS.site.replace('https://','')}</a></p>`:'<p class="mut" style="font-size:12.5px">Download links switch on when the app goes live on its own website.</p>'}<p class="mut" style="font-size:12.5px;margin-top:8px">🔒 <b>Parent Safe Mode</b> is built into the Windows, Mac and Linux apps: blocks unsuitable sites and keeps the learning home screen in front.</p><div id="ownerKit"></div><p class="mut" style="font-size:12px;text-align:center;margin-top:14px">Daro School Online · Created by Angel</p>`);
  fetch('kit.html',{method:'HEAD'}).then(r=>{const k=document.getElementById('ownerKit');if(r.ok&&k)k.innerHTML='<a class="btn ghost full" style="margin-top:10px;text-decoration:none" href="kit.html">🧰 Owner: download the deploy kit</a>'}).catch(()=>{});
 }
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}

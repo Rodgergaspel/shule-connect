@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shule Connect OS: the only admin jobs the App Center may start (the launcher asks for the parent PIN first).
+# Daro School OS: the only admin jobs the App Center may start (the launcher asks for the parent PIN first).
 #   shule-apps android-setup VANILLA|GAPPS   download and set up Android (Waydroid), about 1 GB
 #   shule-apps android-lockdown              hide Android's own web browser (the family DNS filter still covers all apps)
 #   shule-apps android-reset                 remove Android and all Android apps
