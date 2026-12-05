@@ -30,7 +30,7 @@ After setup, your links are:
 | Chromebook | Open the web app in Chrome → Install (or the Android APK) |
 | Daro School OS | `…/releases/latest/download/DaroSchoolOS.iso` |
 
-With your own domain (step 6) they become `https://shuleconnect.africa`, `/app/`, `/download/DaroSchool.apk`.
+With your own domain (step 6) they become `https://daroschoolonline.com`, `/app/`, `/download/DaroSchool.apk`.
 
 ---
 
@@ -62,16 +62,22 @@ Test before telling anyone:
 - Chromebook: open the web app in Chrome → the **Install** icon at the right of the address bar.
 - Daro School OS: see the section below.
 
-## Step 6 — Your own domain (recommended, about KSh 1,000–1,500 a year)
-1. Buy a domain, e.g. `shuleconnect.africa` (check it is free at a KENIC registrar such as Truehost, HostPinnacle or Safaricom), or a `.com`.
-2. At the registrar's DNS settings add:
-   - `CNAME` record, name `www`, value `YOUR-NAME.github.io`
-   - four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-3. Repository → **Settings → Secrets and variables → Actions → Variables → New repository variable**: name `DOMAIN`, value `shuleconnect.africa`.
-4. Optional variable `WHATSAPP` with the number that receives school demo requests, e.g. `254723116088`.
-5. **Settings → Pages → Custom domain**: type `shuleconnect.africa` and **Save**.
-6. **Actions → Run workflow** again. Then **Settings → Pages**: tick **Enforce HTTPS** once it allows it (can take up to a day).
-7. Optional: rename the repository to `daro-school-online` (**Settings → General → Repository name**). Old GitHub links keep working through GitHub's redirect, but the free `github.io` address changes, so do this only after your domain works.
+## Step 6 — Your own domain: daroschoolonline.com (about US$10–15 a year)
+1. Buy `daroschoolonline.com` at any registrar that sells .com (for example Truehost, HostPinnacle, Namecheap or GoDaddy), if you have not already.
+2. On GitHub first: **Settings → Pages → Custom domain** → type `daroschoolonline.com` → **Save**. (GitHub asks for this before the DNS step, so nobody else can claim the domain.)
+3. **Settings → Secrets and variables → Actions → Variables → New repository variable**: name `DOMAIN`, value `daroschoolonline.com`. Optional variable `WHATSAPP`, e.g. `254723116088`.
+4. At the registrar, open the domain's **DNS / Zone editor** and add (delete any old `A` or `AAAA` records for `@`, and any parking page):
+   | Type | Host / Name | Value |
+   |---|---|---|
+   | A | @ | 185.199.108.153 |
+   | A | @ | 185.199.109.153 |
+   | A | @ | 185.199.110.153 |
+   | A | @ | 185.199.111.153 |
+   | CNAME | www | YOUR-NAME.github.io |
+5. **Actions → Build and deploy → Run workflow**. DNS changes take from a few minutes to 48 hours.
+6. When **Settings → Pages** shows the domain as working, tick **Enforce HTTPS** (the certificate can take up to a day).
+7. Optional: profile **Settings → Pages → Add a domain** to verify `daroschoolonline.com` with a TXT record, so no one else can ever use it on GitHub.
+8. Optional: rename the repository to `daro-school-online` (**Settings → General**) once the domain works.
 
 ## Step 7 — Updating the app later
 Change files (for example replace `site/app/index.html` with a newer version) and upload/commit again. The robot rebuilds the website, Android and Windows apps automatically. Installed web/iPhone apps update themselves; Android and Windows users download the new version.
